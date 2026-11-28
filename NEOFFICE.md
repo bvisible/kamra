@@ -85,6 +85,11 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   (the lines of the bill that its invoice in the accounts carries) and answers `kamra.ledger.issue_credit_note` itself, which takes the line
   (`charge`) and gives back that line's own VAT. Without `credit_lines` (upstream, books off) the panel asks the amount and the reason only, as
   the boxes did. Remove it the day upstream lets a credit note aim at a line.
+- **The arrival form asks where the guest lives** (`frontend/src/components/CheckInDialog.tsx`, five marked blocks: the type of the flow,
+  the state, the load, the save and two inputs; two strings in `fr.json`): for a hotel in Switzerland, the details of the guest gain the
+  country of residence and the region or canton, which the commune asks for the tourist tax. The hotel app answers `kamra.checkin.checkin_flow`
+  and `kamra.checkin.save_guest_details` itself (`guest.residence` in the flow, `residence_country` and `residence_region` in the save) and
+  keeps them in two fields of the guest. Without `guest.residence` (upstream, any other country) nothing is drawn and nothing is sent, as before.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 

@@ -7108,5 +7108,7 @@
   "Put on the bill by the restaurant's till and already invoiced there. The guest pays them with the bill at departure. To move one to another room or take it off, use the invoice history of the till.": "Portés sur la note de client par la caisse du restaurant et déjà facturés là-bas. Le client les règle avec sa note au départ. Pour en déplacer un vers une autre chambre ou le retirer de la chambre, utilisez l'historique des factures de la caisse.",
   "Line to credit": "Ligne à créditer",
   "The whole bill, shared over its lines": "La note entière, répartie au prorata sur ses lignes",
-  "Issue the credit note": "Émettre la note de crédit"
+  "Issue the credit note": "Émettre la note de crédit",
+  "Country of residence": "Pays de résidence",
+  "Region or canton of residence": "Région ou canton de résidence"
 }

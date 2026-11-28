@@ -93,6 +93,9 @@ interface Flow {
     id_used_count: number
     address: string
     has_photo: boolean
+    //// Neoffice — where the guest lives, asked on the arrival form of a hotel in Switzerland (the hotel app answers the flow with it; the
+    //// commune asks it for the tourist tax). Absent in upstream and for any other country: nothing is asked, as before.
+    residence?: { country: string | null; region: string | null; countries: string[]; cantons: string[] }
   }
   vocabulary: { id_types: string[] }
   steps: Step[]
@@ -319,6 +322,8 @@ export default function CheckInDialog(props: {
   // per-step drafts
   const [details, setDetails] = useState({ phone: "", email: "", nationality: "", id_type: "", id_number: "" })
   const [detailsDirty, setDetailsDirty] = useState(false)
+  //// Neoffice — the country and the region or canton the guest lives in (kept with the details, see saveDetails).
+  const [residence, setResidence] = useState({ country: "", region: "" })
   // what an ID scan read beyond the form's fields; saved with the details
   const [scanned, setScanned] = useState<IdRead | null>(null)
   const [payer, setPayer] = useState("")
@@ -356,6 +361,8 @@ export default function CheckInDialog(props: {
         id_type: f.guest.id_type ?? "",
         id_number: "",
       })
+      //// Neoffice — what the hotel app answered of where the guest lives (see the flow type above).
+      setResidence({ country: f.guest.residence?.country ?? "", region: f.guest.residence?.region ?? "" })
       setPayer((f.records.billing_check as { payer?: string } | undefined)?.payer ?? f.billing.payer)
       setKeyCount(f.keys.count || Math.max(1, Math.min(f.reservation.adults || 1, 4)))
       setKeyCards(f.keys.cards || "")
@@ -457,6 +464,10 @@ export default function CheckInDialog(props: {
       id_expiry_date: scanned?.id_expiry_date ?? undefined,
       address_line: scanned?.address || undefined,
       city: scanned?.city || undefined,
+      //// Neoffice — only where the hotel asks it (the answer of the flow carries `residence`).
+      ...(flow?.guest.residence
+        ? { residence_country: residence.country, residence_region: residence.region }
+        : {}),
     }, false)
     if (f) {
       setDetailsDirty(false)
@@ -823,6 +834,47 @@ export default function CheckInDialog(props: {
                     }}
                   />
                 </label>
+                {/* //// Neoffice — where the guest lives, for the tourist tax of the commune: the country from the list the hotel app
+                    sends, the region or canton typed or picked (the cantons are suggested for Switzerland). */}
+                {flow.guest.residence && (
+                  <>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-zinc-500">{t("Country of residence")}</span>
+                      <select
+                        className={inputCls}
+                        value={residence.country}
+                        onChange={(e) => {
+                          setResidence((d) => ({ ...d, country: e.target.value }))
+                          setDetailsDirty(true)
+                        }}
+                      >
+                        <option value="">{t("Choose…")}</option>
+                        {flow.guest.residence.countries.map((x) => (
+                          <option key={x} value={x}>{x}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-zinc-500">{t("Region or canton of residence")}</span>
+                      <input
+                        className={inputCls}
+                        value={residence.region}
+                        list="residence-regions"
+                        onChange={(e) => {
+                          setResidence((d) => ({ ...d, region: e.target.value }))
+                          setDetailsDirty(true)
+                        }}
+                      />
+                      {residence.country === "Switzerland" && (
+                        <datalist id="residence-regions">
+                          {flow.guest.residence.cantons.map((x) => (
+                            <option key={x} value={x} />
+                          ))}
+                        </datalist>
+                      )}
+                    </label>
+                  </>
+                )}
               </div>
               <IdDocumentField
                 method="kamra.api.upload_id_document"
