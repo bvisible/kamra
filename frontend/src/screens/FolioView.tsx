@@ -69,6 +69,9 @@ interface InvoiceData {
     payments_total: number
     balance: number
   }
+  //// Neoffice — the hotel's books name the lines of the bill that the invoice in the accounts carries (neohotel, `kamra.api.folio_invoice`):
+  //// a credit note may aim at one of them. Absent in upstream and where the books are off: the screen asks the amount only, as before.
+  credit_lines?: string[]
   property: {
     name: string
     legal_name: string | null
@@ -327,7 +330,10 @@ export default function FolioView() {
   const [allowanceKey, setAllowanceKey] = useState(0)
   // a manager's own allowance is signed with their PIN, asked when needed
   const [allowancePin, setAllowancePin] = useState<string | null>(null)
-  const [panel, setPanel] = useState<"company" | "share" | null>(null)
+  //// Neoffice — a panel for the credit note (the line to credit, the amount, the reason) in place of two window.prompt boxes: a credit
+  //// note can aim at one line of the bill and give back that line's own VAT. Without a line the call is the one upstream makes.
+  const [panel, setPanel] = useState<"company" | "share" | "credit" | null>(null)
+  const [credit, setCredit] = useState({ line: "", amount: "", reason: "" })
   const [shares, setShares] = useState<Record<string, string>>({})
   const { ensureUnlocked, status: pinStatus } = useCashierAuth()
   // Correct charged nights: Finance / Hotel Admin, when the property's
@@ -609,11 +615,9 @@ export default function FolioView() {
           ) : null}
           {!open && folio.invoice_number ? (
             <Button variant="outline" disabled={busy} onClick={() => {
-              const amt = window.prompt(t("Credit note amount"))
-              const reason = window.prompt(t("Reason"))
-              if (!amt || !reason) return
-              act(() => call("kamra.ledger.issue_credit_note",
-                withPin({ folio: folio.name, amount: Number(amt), reason })))
+              //// Neoffice — the two window.prompt boxes of upstream are the panel of the credit note (below), which may name a line.
+              setCredit({ line: "", amount: "", reason: "" })
+              setPanel(panel === "credit" ? null : "credit")
             }}>
               {t("Credit note")}
             </Button>
@@ -790,6 +794,56 @@ export default function FolioView() {
                 </div>
               </>
             )}
+          </div>
+        )
+      })()}
+
+      {panel === "credit" && !open && (() => {
+        //// Neoffice — the lines a credit note may aim at: the ones the invoice carries, that hold money and that no void has reversed.
+        const aimable = folio.charges.filter((c) => data.credit_lines?.includes(c.name) && Number(c.total) > 0 &&
+          !c.reversal_of && !folio.charges.some((r) => r.reversal_of === c.name))
+        return (
+          <div className="mb-4 space-y-2 rounded-lg border border-zinc-200 bg-white p-3 text-sm print:hidden">
+            <p className="font-medium text-zinc-800">{t("Credit note")}</p>
+            {data.credit_lines?.length ? (
+              <label className="flex items-center gap-2">
+                <span className="w-40">{t("Line to credit")}</span>
+                <select className={`${inputCls} flex-1`} value={credit.line}
+                  onChange={(e) => {
+                    const aimed = aimable.find((c) => c.name === e.target.value)
+                    setCredit({ ...credit, line: e.target.value, amount: aimed ? String(aimed.total) : credit.amount })
+                  }}>
+                  <option value="">{t("The whole bill, shared over its lines")}</option>
+                  {aimable.map((c) => (
+                    <option key={c.name} value={c.name}>{c.description} · {cur()}{inr(c.total)}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <label className="flex items-center gap-2">
+              <span className="w-40">{t("Credit note amount")}</span>
+              <input className={`${inputCls} w-32`} type="number" min={0} step="0.01" value={credit.amount}
+                onChange={(e) => setCredit({ ...credit, amount: e.target.value })} />
+            </label>
+            <label className="flex items-center gap-2">
+              <span className="w-40">{t("Reason")}</span>
+              <input className={`${inputCls} flex-1`} value={credit.reason}
+                onChange={(e) => setCredit({ ...credit, reason: e.target.value })} />
+            </label>
+            <div className="flex gap-2">
+              <Button variant="outline" disabled={busy || !Number(credit.amount) || !credit.reason.trim()}
+                onClick={() =>
+                  act(async () => {
+                    await call("kamra.ledger.issue_credit_note",
+                      withPin({ folio: folio.name, amount: Number(credit.amount), reason: credit.reason.trim(),
+                        ...(credit.line ? { charge: credit.line } : {}) }))
+                    setPanel(null)
+                  })
+                }>
+                {t("Issue the credit note")}
+              </Button>
+              <Button variant="ghost" onClick={() => setPanel(null)}>{t("Cancel")}</Button>
+            </div>
           </div>
         )
       })()}

@@ -79,6 +79,12 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   site put on the bill shown at their own rate, and adds an `issuer` to each row of `tax_summary` (« Invoiced by the hotel », « Invoiced
   by the till, invoice no. … »). The row's key becomes the rate and the issuer, so that two rows of one rate are two rows, and the issuer
   is written under the rate. A row without an issuer (every upstream row) is drawn as before. Remove it with the restaurant's till on the room.
+- **A credit note can aim at one line of the bill** (`frontend/src/screens/FolioView.tsx`, four marked blocks: the type of the answer, the state,
+  the button, a panel; three strings in `fr.json`): the two `window.prompt` boxes of the « Credit note » button become a panel (the
+  line to credit, the amount, the reason). The hotel app answers the call that draws the bill (`kamra.api.folio_invoice`) with `credit_lines`
+  (the lines of the bill that its invoice in the accounts carries) and answers `kamra.ledger.issue_credit_note` itself, which takes the line
+  (`charge`) and gives back that line's own VAT. Without `credit_lines` (upstream, books off) the panel asks the amount and the reason only, as
+  the boxes did. Remove it the day upstream lets a credit note aim at a line.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 
