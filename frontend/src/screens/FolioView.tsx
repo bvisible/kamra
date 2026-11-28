@@ -811,7 +811,8 @@ export default function FolioView() {
                 <select className={`${inputCls} flex-1`} value={credit.line}
                   onChange={(e) => {
                     const aimed = aimable.find((c) => c.name === e.target.value)
-                    setCredit({ ...credit, line: e.target.value, amount: aimed ? String(aimed.total) : credit.amount })
+                    //// Neoffice — the folio keeps a line's tax to the thousandth (56.7525): the amount offered is the price shown, to the cent
+                    setCredit({ ...credit, line: e.target.value, amount: aimed ? String(Math.round(Number(aimed.total) * 100) / 100) : credit.amount })
                   }}>
                   <option value="">{t("The whole bill, shared over its lines")}</option>
                   {aimable.map((c) => (
