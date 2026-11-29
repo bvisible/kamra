@@ -53,8 +53,10 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
 - **A country pack may price the levy of a night** (`kamra/localization/__init__.py`, `room_levy_for_night`, and one marked hunk in
   `kamra/folio.py`, `_post_room_levy`): Kamra's room levy is a percentage of the room rate; a Swiss tourist tax is a sum for each person
   and each night. A pack that defines `room_levy_for_night(prop_doc, reservation, night_rate)` returns the amount, the tax rate and the
-  words of the line (the Swiss pack of the hotel app, from the sums of its settings); a pack that does not, or that answers None (a Swiss
-  hotel with no sum set), leaves the percentage as it was, so no other country changes. The quote of a booking still knows the
+  words of the line (the Swiss pack of the hotel app, from the sums of its settings, or from the age table of the hotel); a pack that does
+  not, or that answers None (a Swiss hotel with no sum set), leaves the percentage as it was, so no other country changes. The date of the
+  night is passed as `date=` to a pack whose function declares that parameter (`inspect.signature`), so that a hotel may count a person's age
+  on the night and not on the day of arrival: a pack that does not declare it is called as before (two marked lines more). The quote of a booking still knows the
   percentage only: the tourist tax is on the bill, not in the price announced. Tests live in the hotel app
   (`test_the_tourist_tax_is_per_person_and_per_night.py`). Remove the day upstream lets a pack price the levy.
 - **The bill's charge form starts at a rate the pack offers, and the payment it proposes is in whole cents**

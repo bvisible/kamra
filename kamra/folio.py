@@ -630,10 +630,11 @@ def _post_room_levy(folios, reservation, date, night_rate):
 	prop = frappe.get_cached_doc("Property", reservation.property)
 	# //// Neoffice — a country pack may price the levy of a night itself: Switzerland's tourist tax is a sum for each person and each
 	# //// night, not a percentage of the room rate (`room_levy_for_night`, localization/__init__.py). A pack that has no say (every
-	# //// other country, and a Swiss hotel with no sum set) answers None and the percentage below applies as before. To remove when
-	# //// upstream lets a pack price the levy.
+	# //// other country, and a Swiss hotel with no sum set) answers None and the percentage below applies as before. The date of the night
+	# //// goes with it: a hotel may count a person's age on the night, not on the day of arrival. To remove when upstream lets a pack price
+	# //// the levy.
 	from kamra.localization import pack_for, room_levy_for_night
-	pack_levy = room_levy_for_night(pack_for(reservation.property), prop, reservation, night_rate)
+	pack_levy = room_levy_for_night(pack_for(reservation.property), prop, reservation, night_rate, date)
 	if pack_levy is not None:
 		if not pack_levy["amount"] or _charge_posted(reservation.name, "Room Levy", date):
 			return

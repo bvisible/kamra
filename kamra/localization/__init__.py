@@ -35,6 +35,7 @@ Optional official FX source. Absent means the open market feed
 """
 
 import importlib
+import inspect  # //// Neoffice — read by room_levy_for_night below (does the pack's function ask for the date of the night?)
 from datetime import date
 
 import frappe
@@ -91,11 +92,18 @@ def alcohol_default_tax_rate(pack, property: str | None) -> float | None:
 # //// Neoffice — added accessor (no upstream equivalent). A room levy is a percentage of the room rate in Kamra, and a Swiss tourist tax
 # //// is a sum for each person and each night. A pack may price the levy of a night itself (`room_levy_for_night(prop_doc,
 # //// reservation, night_rate)` -> {"amount", "gst_rate", "description"}); a pack that does not, or that answers None, leaves Kamra's
-# //// percentage as it was, so no other country changes. To remove when upstream lets a pack price the levy.
-def room_levy_for_night(pack, prop_doc, reservation, night_rate) -> dict | None:
+# //// percentage as it was, so no other country changes. The date of the night goes to a pack whose function asks for it (`date=`: Switzerland
+# //// counts a person's age on the night where the hotel says so); a pack that does not is called as before. To remove when upstream lets a
+# //// pack price the levy.
+def room_levy_for_night(pack, prop_doc, reservation, night_rate, date=None) -> dict | None:
 	"""The levy of one night as the pack prices it ({"amount", "gst_rate", "description"}); None when the pack has no say."""
 	fn = getattr(pack, "room_levy_for_night", None)
-	return fn(prop_doc, reservation, night_rate) if fn else None
+	# //// Neoffice — the night's date goes only to a pack that declares it; a pack of before is called as it always was.
+	if not fn:
+		return None
+	if date is not None and "date" in inspect.signature(fn).parameters:
+		return fn(prop_doc, reservation, night_rate, date=date)
+	return fn(prop_doc, reservation, night_rate)
 
 
 # //// Neoffice — added accessor (no upstream equivalent). The tax rate of a meal plan, by the plan's code (EP, CP, MAP, AP): a pack
