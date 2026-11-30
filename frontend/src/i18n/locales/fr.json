@@ -7110,5 +7110,9 @@
   "The whole bill, shared over its lines": "La note entière, répartie au prorata sur ses lignes",
   "Issue the credit note": "Émettre la note de crédit",
   "Country of residence": "Pays de résidence",
-  "Region or canton of residence": "Région ou canton de résidence"
+  "Region or canton of residence": "Région ou canton de résidence",
+  "Postcode of residence": "Code postal de résidence",
+  "Municipality of residence": "Commune de résidence",
+  "Place of birth": "Lieu de naissance",
+  "Guest bulletin: open to print and sign": "Fiche d'hôte : ouvrir pour imprimer et faire signer"
 }

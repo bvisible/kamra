@@ -92,6 +92,12 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   country of residence and the region or canton, which the commune asks for the tourist tax. The hotel app answers `kamra.checkin.checkin_flow`
   and `kamra.checkin.save_guest_details` itself (`guest.residence` in the flow, `residence_country` and `residence_region` in the save) and
   keeps them in two fields of the guest. Without `guest.residence` (upstream, any other country) nothing is drawn and nothing is sent, as before.
+- **The arrival form asks what the arrival bulletin needs, and offers the bulletin** (`frontend/src/components/CheckInDialog.tsx`, the same marked blocks
+  and one more, in the step of the registration card; four strings in `fr.json`): for a hotel in Switzerland the arrival form gains the postcode and
+  the municipality of the address and the place of birth (`guest.residence.postcode`, `.municipality`, `.place_of_birth` in the flow, `residence_postcode`,
+  `residence_municipality` and `place_of_birth` in the save, kept by the hotel app in three fields of the guest), and the step of the registration card
+  gains a link « Guest bulletin: open to print and sign » to `/guest-bulletin?reservation=…`, a page of the hotel app (the bulletin of the
+  ordinance on admission, in the language of the hotel). Without `guest.residence` (upstream, any other country) nothing is drawn and nothing is sent.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 

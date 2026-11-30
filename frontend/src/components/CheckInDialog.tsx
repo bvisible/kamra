@@ -95,7 +95,16 @@ interface Flow {
     has_photo: boolean
     //// Neoffice — where the guest lives, asked on the arrival form of a hotel in Switzerland (the hotel app answers the flow with it; the
     //// commune asks it for the tourist tax). Absent in upstream and for any other country: nothing is asked, as before.
-    residence?: { country: string | null; region: string | null; countries: string[]; cantons: string[] }
+    //// Neoffice — the arrival bulletin of a hotel in Switzerland also asks the municipality and postcode of the address and the place of birth.
+    residence?: {
+      country: string | null
+      region: string | null
+      municipality?: string | null
+      postcode?: string | null
+      place_of_birth?: string | null
+      countries: string[]
+      cantons: string[]
+    }
   }
   vocabulary: { id_types: string[] }
   steps: Step[]
@@ -322,8 +331,9 @@ export default function CheckInDialog(props: {
   // per-step drafts
   const [details, setDetails] = useState({ phone: "", email: "", nationality: "", id_type: "", id_number: "" })
   const [detailsDirty, setDetailsDirty] = useState(false)
-  //// Neoffice — the country and the region or canton the guest lives in (kept with the details, see saveDetails).
-  const [residence, setResidence] = useState({ country: "", region: "" })
+  //// Neoffice — the country and the region or canton the guest lives in, the municipality and postcode of the address and the place of birth
+  //// (kept with the details, see saveDetails).
+  const [residence, setResidence] = useState({ country: "", region: "", municipality: "", postcode: "", place_of_birth: "" })
   // what an ID scan read beyond the form's fields; saved with the details
   const [scanned, setScanned] = useState<IdRead | null>(null)
   const [payer, setPayer] = useState("")
@@ -362,7 +372,13 @@ export default function CheckInDialog(props: {
         id_number: "",
       })
       //// Neoffice — what the hotel app answered of where the guest lives (see the flow type above).
-      setResidence({ country: f.guest.residence?.country ?? "", region: f.guest.residence?.region ?? "" })
+      setResidence({
+        country: f.guest.residence?.country ?? "",
+        region: f.guest.residence?.region ?? "",
+        municipality: f.guest.residence?.municipality ?? "",
+        postcode: f.guest.residence?.postcode ?? "",
+        place_of_birth: f.guest.residence?.place_of_birth ?? "",
+      })
       setPayer((f.records.billing_check as { payer?: string } | undefined)?.payer ?? f.billing.payer)
       setKeyCount(f.keys.count || Math.max(1, Math.min(f.reservation.adults || 1, 4)))
       setKeyCards(f.keys.cards || "")
@@ -466,7 +482,13 @@ export default function CheckInDialog(props: {
       city: scanned?.city || undefined,
       //// Neoffice — only where the hotel asks it (the answer of the flow carries `residence`).
       ...(flow?.guest.residence
-        ? { residence_country: residence.country, residence_region: residence.region }
+        ? {
+            residence_country: residence.country,
+            residence_region: residence.region,
+            residence_municipality: residence.municipality,
+            residence_postcode: residence.postcode,
+            place_of_birth: residence.place_of_birth,
+          }
         : {}),
     }, false)
     if (f) {
@@ -873,6 +895,42 @@ export default function CheckInDialog(props: {
                         </datalist>
                       )}
                     </label>
+                    {/* //// Neoffice — what the arrival bulletin asks beyond the details above: the postcode and the municipality of the
+                        address, the place of birth. */}
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-zinc-500">{t("Postcode of residence")}</span>
+                      <input
+                        className={inputCls}
+                        value={residence.postcode}
+                        inputMode="numeric"
+                        onChange={(e) => {
+                          setResidence((d) => ({ ...d, postcode: e.target.value }))
+                          setDetailsDirty(true)
+                        }}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-zinc-500">{t("Municipality of residence")}</span>
+                      <input
+                        className={inputCls}
+                        value={residence.municipality}
+                        onChange={(e) => {
+                          setResidence((d) => ({ ...d, municipality: e.target.value }))
+                          setDetailsDirty(true)
+                        }}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-zinc-500">{t("Place of birth")}</span>
+                      <input
+                        className={inputCls}
+                        value={residence.place_of_birth}
+                        onChange={(e) => {
+                          setResidence((d) => ({ ...d, place_of_birth: e.target.value }))
+                          setDetailsDirty(true)
+                        }}
+                      />
+                    </label>
                   </>
                 )}
               </div>
@@ -1089,6 +1147,18 @@ export default function CheckInDialog(props: {
               >
                 <Printer className="size-5" aria-hidden /> {t("Open the card to show or print")}
               </a>
+              {/* //// Neoffice — the arrival bulletin of a hotel in Switzerland (the hotel app prints it, in the hotel's language): offered where
+                  the hotel asks where the guest lives, i.e. only for a Swiss hotel; upstream and every other country see nothing different. */}
+              {flow.guest.residence && (
+                <a
+                  href={`/guest-bulletin?reservation=${encodeURIComponent(r.name)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base font-medium text-zinc-800 hover:bg-zinc-50"
+                >
+                  <Printer className="size-5" aria-hidden /> {t("Guest bulletin: open to print and sign")}
+                </a>
+              )}
               {flow.grc.signed && !signature && (
                 <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                   {t("The guest already signed (online or earlier). Continue, or ask them to sign again below.")}
