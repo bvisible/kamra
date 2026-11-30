@@ -355,7 +355,13 @@ export default function CheckInDialog(props: {
   const [early, setEarly] = useState<RepricePreview | null>(null)
 
   const adopt = useCallback((f: Flow) => {
-    setFlow(f)
+    //// Neoffice — the steps of Kamra answer with its own flow, which has no `residence`: the question the hotel app asked when the flow was
+    //// loaded stays, so that a hotel in Switzerland keeps its arrival form and the link to its bulletin from one step to the next.
+    setFlow((before) =>
+      f.guest.residence === undefined && before?.guest.residence
+        ? { ...f, guest: { ...f.guest, residence: before.guest.residence } }
+        : f,
+    )
     setError(null)
     if (f.key_result?.message) setKeyMessage(f.key_result.message)
   }, [])
