@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react"
 import { AlertTriangle, CalendarClock, ChevronRight } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"
-import { openInDesk } from "../lib/framed"
+import { onFrameShownAgain, openInDesk } from "../lib/framed"
 import { cn } from "../lib/utils"
 
 type Line = { label: string; tone: "amber" | "red"; route: string }
@@ -15,9 +15,13 @@ const TONES = {
   red: "border-rose-200 bg-rose-50 text-rose-800 hover:border-rose-300",
 }
 
-/** `stamp`: changes with each reading of the day, and the lines are read again with it. */
+/** `stamp`: changes with each reading of the day, and the lines are read again with it. They are also read again when the desk shows the
+ *  frame again: coming back from the page of the month just handed in, the line must be gone at once. */
 export function StatementReminder({ stamp }: { stamp: unknown }) {
   const [lines, setLines] = useState<Line[]>([])
+  const [returns, setReturns] = useState(0)
+
+  useEffect(() => onFrameShownAgain(() => setReturns((n) => n + 1)), [])
 
   useEffect(() => {
     let current = true
@@ -27,7 +31,7 @@ export function StatementReminder({ stamp }: { stamp: unknown }) {
     return () => {
       current = false
     }
-  }, [stamp])
+  }, [stamp, returns])
 
   if (!lines.length) return null
   return (

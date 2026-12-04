@@ -31,7 +31,8 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
 - **The statement of the month on Today** (`frontend/src/components/StatementReminder.tsx`, added; marked lines in
   `screens/Today.tsx`; `openInDesk` in `lib/framed.ts`): the hotel app (`neohotel.hesta_page.today_lines`) answers whoever keeps the
   Swiss federal statistics with the month that is due, or whose e-mail did not leave; the front desk and a site without the app get
-  nothing. Each line opens the page of the month in the desk, without loading it again.
+  nothing. Each line opens the page of the month in the desk, without loading it again, and the lines are read again when the desk
+  shows the frame again (`onFrameShownAgain`: the frame is only kept aside, nothing mounts again).
 - **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. The 7,103 strings of
   `catalog.csv` are translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
   « clôture du jour »). Inside the desk's frame, the application follows the desk's language (`deskLanguage` in

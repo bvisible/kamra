@@ -76,6 +76,29 @@ export function openInDesk(
   desk.set_route(path.replace(/^\/app\//, "").split("/").map(decodeURIComponent))
 }
 
+/** Calls `shown` each time the frame comes back on screen. The desk keeps the frame aside while it shows another of its pages, so a screen
+ *  of this application is not mounted again when the reader comes back to it, and what it read before is still drawn. The size of the
+ *  frame is watched from the desk's side (same origin): put aside it has none. Returns the way to stop. */
+export function onFrameShownAgain(shown: () => void): () => void {
+  if (!isFramed()) return () => {}
+  try {
+    const frame = window.frameElement
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const Observer = (window.parent as any).ResizeObserver as typeof ResizeObserver | undefined
+    if (!frame || !Observer) return () => {}
+    let aside = false
+    const observer = new Observer(() => {
+      const gone = frame.getClientRects().length === 0
+      if (aside && !gone) shown()
+      aside = gone
+    })
+    observer.observe(frame)
+    return () => observer.disconnect()
+  } catch {
+    return () => {}
+  }
+}
+
 // What the Hotel space leaves out of the application's own menu (the table of Neoffice/Kamra-PMS note 17, validated by
 // Jérémy on 27.11): the restaurant is NeoResto's, the books are the ERP's, the assistant is Nora, the rest is not
 // offered with one hotel per instance. A hidden screen still opens from a link or the address: only the menu leaves it out.
