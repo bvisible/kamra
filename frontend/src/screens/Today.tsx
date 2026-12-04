@@ -47,6 +47,9 @@ import RoomDrawer, { type RoomTab } from "../components/RoomDrawer"
 import RoomChangeDialog from "../components/RoomChangeDialog"
 import CustomizeToday from "../components/CustomizeToday"
 import OpenTasksCard from "../components/OpenTasksCard"
+//// Neoffice — what the hotel owes by law and is due, said above the day (added file)
+import { StatementReminder } from "../components/StatementReminder"
+////
 import {
   cachedLayout,
   DEFAULT_TODAY_LAYOUT,
@@ -1218,6 +1221,11 @@ export default function Today() {
           {translate(error)}
         </div>
       )}
+
+      {/* //// Neoffice — the statement of the month that is due, for whoever keeps it: not a widget one can hide, it goes once the month
+          is handed in. Read again with each refresh of the day. */}
+      <StatementReminder stamp={snap} />
+      {/* //// */}
 
       {top.map((id) => (
         <div key={id}>{widgets[id]}</div>

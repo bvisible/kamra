@@ -54,6 +54,28 @@ export function readDeskTheme(): "light" | "dark" | null {
   }
 }
 
+/** Opens a page of the Neoffice desk from a link of this application. Framed in the desk, the desk is asked to move, with the part of the
+ *  address after « ? » in its route options as its own lines hand it over: nothing is loaded again. Anywhere else, and for a click that
+ *  asks for another tab, the link does it itself (give it `target="_top"`). */
+export function openInDesk(
+  event: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; preventDefault(): void },
+  route: string,
+): void {
+  if (!isFramed() || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
+  let desk
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    desk = (window.parent as any).frappe
+  } catch {
+    return
+  }
+  if (!desk?.set_route) return
+  event.preventDefault()
+  const [path, query] = route.split("?")
+  if (query) desk.route_options = Object.fromEntries(new URLSearchParams(query))
+  desk.set_route(path.replace(/^\/app\//, "").split("/").map(decodeURIComponent))
+}
+
 // What the Hotel space leaves out of the application's own menu (the table of Neoffice/Kamra-PMS note 17, validated by
 // Jérémy on 27.11): the restaurant is NeoResto's, the books are the ERP's, the assistant is Nora, the rest is not
 // offered with one hotel per instance. A hidden screen still opens from a link or the address: only the menu leaves it out.

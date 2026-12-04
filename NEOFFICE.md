@@ -28,6 +28,10 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   menu of the area it is in (`components/FramedStrip.tsx`), talks to the desk (`kamra:route` from the frame, `kamra:navigate`
   to it: `components/FramedBridge.tsx`) and wears the desk's theme (`lib/theme.ts`). Files: `frontend/src/lib/framed.ts`,
   `components/FramedBridge.tsx`, `components/FramedStrip.tsx`, and marked lines in `AppShell.tsx`, `main.tsx`, `index.css`.
+- **The statement of the month on Today** (`frontend/src/components/StatementReminder.tsx`, added; marked lines in
+  `screens/Today.tsx`; `openInDesk` in `lib/framed.ts`): the hotel app (`neohotel.hesta_page.today_lines`) answers whoever keeps the
+  Swiss federal statistics with the month that is due, or whose e-mail did not leave; the front desk and a site without the app get
+  nothing. Each line opens the page of the month in the desk, without loading it again.
 - **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. The 7,103 strings of
   `catalog.csv` are translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
   « clôture du jour »). Inside the desk's frame, the application follows the desk's language (`deskLanguage` in
