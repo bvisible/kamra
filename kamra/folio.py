@@ -614,6 +614,13 @@ def _post_room_night(reservation, date, folios=None) -> bool:
 				+ (reservation.children or 0) * float(mp.price_per_child or 0)
 			)
 		if meal_amount:
+			# //// Neoffice — the meal plan's price is the one the guest is shown: where the property's prices hold the tax, the line is
+			# //// billed before tax, as the quote counts it. Upstream wrote the shown price as the amount before tax and added the tax once
+			# //// more (neoffice-maintenance#4036). The tax rate of the plan: a country pack may say it by the plan's code (_meal_plan_gst).
+			from kamra.pricing import rates_include_tax, room_rate_digits
+			meal_gst = _meal_plan_gst(reservation.property, mp.code)
+			if rates_include_tax(reservation.property):
+				meal_amount = round(meal_amount / (1 + float(meal_gst) / 100), room_rate_digits(reservation.property))
 			_append_charge(folios, reservation, "Meal Plan", {
 				"posting_date": date,
 				"charge_type": "Meal Plan",
@@ -623,7 +630,7 @@ def _post_room_night(reservation, date, folios=None) -> bool:
 				"rate": meal_amount,
 				"amount": meal_amount,
 				# //// Neoffice — the rate of the plan (breakfast, half board), not always the restaurant's: see _meal_plan_gst
-				"gst_rate": _meal_plan_gst(reservation.property, mp.code),
+				"gst_rate": meal_gst,
 				"auto_posted": 1,
 			})
 
