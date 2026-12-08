@@ -7118,5 +7118,5 @@
   "Unusual against this property's history": "Inhabituel par rapport à l'historique de l'établissement",
   "status|Open case": "Cas ouvert",
   "Email night audit alerts to": "Envoyer par e-mail les alertes de la clôture du jour à",
-  "One address per line: only these are emailed when the audit fails, is held or is late. Blank: the accounts with the Hotel Admin or Finance role.": "Une adresse par ligne : seules celles-ci reçoivent un e-mail lorsque la clôture du jour échoue, est suspendue ou est en retard. Vide : les comptes ayant le rôle Administrateur hôtel ou Finances."
+  "One address per line: only these are emailed when the audit fails, is held or is late. Blank: the accounts with the Hotel Admin role, and for a held or late audit also those with the Finance role.": "Une adresse par ligne : seules celles-ci reçoivent un e-mail lorsque la clôture du jour échoue, est suspendue ou est en retard. Vide : les comptes ayant le rôle Administrateur hôtel et, pour une clôture suspendue ou en retard, aussi ceux ayant le rôle Finances."
 }

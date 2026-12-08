@@ -15,13 +15,16 @@ logs every change to the Activity log. Nothing else should write these.
 """
 
 import json
+
+# //// Neoffice — to drop invisible characters from the settings of EMAIL_LISTS
+import unicodedata
 from dataclasses import dataclass, field
 
 import frappe
 from frappe import _
 
 # //// Neoffice — to accept only email addresses in the settings of EMAIL_LISTS
-from frappe.utils import escape_html, validate_email_address
+from frappe.utils import validate_email_address
 
 from kamra.authz import ADMIN, assert_property_access, require_perm
 
@@ -249,7 +252,8 @@ MODULES: tuple[Module, ...] = (
 				# //// account holding Hotel Admin or Finance, and a hotel could not choose the addresses
 				S("night_audit_alert_emails", "Email night audit alerts to", "textarea",
 				  hint="One address per line: only these are emailed when the audit fails, is held or is late. "
-				       "Blank: the accounts with the Hotel Admin or Finance role."),
+				       "Blank: the accounts with the Hotel Admin role, and for a held or late audit also those with "
+				       "the Finance role."),
 			)),
 			Section("auditchecks", "Night audit checklist",
 			        "Checks run before the night audit closes the day (Finance → End of Day). "
@@ -817,15 +821,29 @@ def settings_schema(property: str) -> dict:
 EMAIL_LISTS = ("night_audit_alert_emails",)
 
 
+# //// Neoffice — a list that replaces the staff accounts must hold addresses that take mail. Frappe's check alone
+# //// is not enough: of two addresses separated by a space it returns the first, and it accepts a trailing dot or
+# //// parts longer than mail servers take.
+def _takes_mail(address: str) -> bool:
+	if validate_email_address(address) != address:
+		return False
+	local, _at, domain = address.rpartition("@")
+	return (len(local) <= 64 and len(address) <= 254 and not domain.endswith(".")
+	        and all(len(label) <= 63 for label in domain.split(".")))
+
+
 def _validate(spec: S, val):
-	# //// Neoffice — every entry must be an address as typed, kept one per line. Frappe's check alone is not enough:
-	# //// of two addresses separated by a space it returns the first, and the second is never emailed.
+	# //// Neoffice — every entry must be an address as typed, kept one per line. Characters nobody sees (a
+	# //// zero-width space comes with a paste) are dropped first. The screen strips tags from an error and shows
+	# //// entities as written, so the brackets of "Name <address>" are shown as single guillemets.
 	if spec.key in EMAIL_LISTS:
-		addresses = parse_list(str(val or "").replace(";", "\n"))
+		typed = "".join(c for c in str(val or "") if unicodedata.category(c) != "Cf")
+		addresses = parse_list(typed.replace(";", "\n"))
 		for address in addresses:
-			if validate_email_address(address) != address:
-				frappe.throw(_("{0} is not a valid Email Address").format(escape_html(address)),
-				             frappe.InvalidEmailAddressError)
+			# //// Neoffice — refused when no server would take it, and shown without its angle brackets
+			if not _takes_mail(address):
+				shown = address.replace("<", "\u2039").replace(">", "\u203a")
+				frappe.throw(_("{0} is not a valid Email Address").format(shown), frappe.InvalidEmailAddressError)
 		return "\n".join(addresses)
 	if spec.type == "check":
 		return 1 if val in (1, "1", True, "true") else 0

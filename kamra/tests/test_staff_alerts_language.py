@@ -196,3 +196,23 @@ class NightAuditAlertAddressesTestCase(AuditTestCase):
 			with self.subTest(wrong=wrong), self.assertRaises(frappe.ValidationError):
 				settings_mod.save_settings(PROP_A, "front-desk", {KEY: wrong})
 		self.assertEqual(settings_mod.get_setting(PROP_A, KEY), f"{DESK}\n{BOSS}")
+
+	def test_an_address_no_server_would_take_is_refused(self):
+		frappe.set_user(FRENCH)  # nosemgrep: frappe-setuser -- the hotel admin saves, the base class restores
+		for wrong in (f"{DESK}.", f"{'x' * 65}@yopmail.com", f"desk@{'d' * 64}.com"):
+			with self.subTest(wrong=wrong), self.assertRaises(frappe.ValidationError):
+				settings_mod.save_settings(PROP_A, "front-desk", {KEY: wrong})
+		self.assertFalse(settings_mod.get_setting(PROP_A, KEY))
+
+	def test_invisible_characters_of_a_pasted_address_are_dropped(self):
+		frappe.set_user(FRENCH)  # nosemgrep: frappe-setuser -- the hotel admin saves, the base class restores
+		typed = f"\u200b{DESK}\u200b\n{BOSS}\ufeff"
+		saved = settings_mod.save_settings(PROP_A, "front-desk", {KEY: typed})
+		self.assertEqual(saved["values"][KEY], f"{DESK}\n{BOSS}")
+
+	def test_the_refusal_shows_what_was_typed_with_no_markup_and_no_entity(self):
+		# the screen strips tags and shows entities as they are written
+		frappe.set_user(FRENCH)  # nosemgrep: frappe-setuser -- the hotel admin saves, the base class restores
+		with self.assertRaises(frappe.ValidationError) as refused:
+			settings_mod.save_settings(PROP_A, "front-desk", {KEY: f"The Boss <{BOSS}>"})
+		self.assertIn(f"The Boss \u2039{BOSS}\u203a", str(refused.exception))

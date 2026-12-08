@@ -107,9 +107,10 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   in `fr.json`): upstream gives the badge and the « Open case » button one key, so French could only say one of the two. The badge asks
   for `status|Open case`; a dictionary without it shows the English words. Remove it the day upstream separates the two.
 - **A hotel chooses who is emailed the night audit alerts** (`kamra/night_audit.py`, `kamra/folio.py`, `kamra/settings.py`, marked; two
-  strings in `fr.json` and `de.json`): upstream emails the failed, held and late night audit to every account with the Hotel Admin or
-  Finance role. The front desk setting `night_audit_alert_emails` (one address per line), once filled, replaces those accounts for the
-  email only; the in-app notification stays theirs. Blank, nothing changes. The notices about company emails are not concerned.
+  strings in `fr.json` and `de.json`): upstream emails a failed night audit to the accounts with the Hotel Admin role, and a held or late
+  one also to those with the Finance role. The front desk setting `night_audit_alert_emails` (one address per line), once filled,
+  replaces those accounts for the email only (an address no mail server would take is refused);
+  the in-app notification stays theirs. Blank, nothing changes. The notices about company emails are not concerned.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 
