@@ -222,6 +222,8 @@ website_redirects = []
 before_install = "kamra.compat_v15.ensure_columns"
 before_migrate = ["kamra.compat_v15.ensure_columns"]
 after_install = "kamra.install.after_install"
+# //// Neoffice: the agent account is no person; without this it marks frappe's setup wizard done on a new site (maintenance#3490)
+service_users = ["agent@kamra.local"]
 after_migrate = ["kamra.install.after_migrate"]
 
 # Uninstallation
