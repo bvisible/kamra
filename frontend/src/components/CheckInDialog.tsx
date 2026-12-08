@@ -15,6 +15,7 @@ import { serverError } from "../lib/resource"
 import { toFullPath } from "../lib/routing"
 import { fmtMoney, sellsAlcohol } from "../lib/money"
 import { useT, t as translateUI, useUILanguage } from "../lib/i18n"
+import { countryOptions } from "../lib/countryNames" //// Neoffice
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
 import { Badge } from "./ui/badge"
@@ -319,7 +320,7 @@ export default function CheckInDialog(props: {
   onDone: () => void
   onClose: () => void
 }) {
-  const { t, tn } = useT()
+  const { t, tn, lang } = useT() //// Neoffice: lang, for the country names
   const [flow, setFlow] = useState<Flow | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -877,8 +878,9 @@ export default function CheckInDialog(props: {
                         }}
                       >
                         <option value="">{t("Choose…")}</option>
-                        {flow.guest.residence.countries.map((x) => (
-                          <option key={x} value={x}>{x}</option>
+                        {/* //// Neoffice — the countries are named in the language of the screen (maintenance#3480) */}
+                        {countryOptions(flow.guest.residence.countries, lang).map(([value, label]) => (
+                          <option key={value} value={value}>{label}</option>
                         ))}
                       </select>
                     </label>

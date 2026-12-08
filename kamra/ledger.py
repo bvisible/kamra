@@ -1151,7 +1151,8 @@ def city_ledger_settle(account: str, amount: float, mode: str = "Bank Transfer",
 	from kamra.credit import _is_agent
 	amount = round(float(amount or 0), 2)
 	if amount <= 0:
-		frappe.throw("Amount must be positive.")
+		# //// Neoffice — upstream does not offer this refusal to translation (maintenance#3480).
+		frappe.throw(frappe._("Amount must be positive."))
 	key = (idempotency_key or "").strip()[:140] or None
 	_lock_account(account)
 	if key:
@@ -1869,7 +1870,8 @@ def issue_credit_note(folio: str, amount: float, reason: str,
 	if not doc.invoice_number:
 		frappe.throw("Credit notes need a closed invoice as the original.")
 	if float(amount) <= 0:
-		frappe.throw("Amount must be positive.")
+		# //// Neoffice — upstream does not offer this refusal to translation (maintenance#3480).
+		frappe.throw(frappe._("Amount must be positive."))
 	if not (reason or "").strip():
 		frappe.throw("A reason is required.")
 	bd = get_business_date(doc.property)

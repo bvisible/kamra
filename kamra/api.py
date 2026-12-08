@@ -1428,7 +1428,8 @@ def hk_post_consumable(room: str, charge_type: str, description: str,
 	if charge_type not in ("Minibar", "Laundry"):
 		frappe.throw("Housekeeping can only post Minibar or Laundry.")
 	if float(amount) <= 0:
-		frappe.throw("Amount must be positive.")
+		# //// Neoffice — upstream does not offer this refusal to translation (maintenance#3480).
+		frappe.throw(_("Amount must be positive."))
 	res = frappe.db.get_value(
 		"Reservation",
 		{"room": room, "status": "Checked In"},
@@ -1666,7 +1667,8 @@ def add_folio_payment(folio: str, mode: str, amount: float,
 	if kind not in ("Payment", "Advance", "Security Deposit"):
 		frappe.throw("kind must be Payment, Advance or Security Deposit.")
 	if float(amount) <= 0:
-		frappe.throw("Amount must be positive.")
+		# //// Neoffice — upstream does not offer this refusal to translation (maintenance#3480).
+		frappe.throw(_("Amount must be positive."))
 	_pin_guard(folio, pin)
 	key = (idempotency_key or "").strip() or None
 	if key:
@@ -1705,7 +1707,8 @@ def add_folio_payment(folio: str, mode: str, amount: float,
 		      "exchange_rate": r["rate"]}
 		amount = fx_to_home(fx["fx_amount"], r["rate"])
 		if amount <= 0:
-			frappe.throw("Amount must be positive.")
+			# //// Neoffice — upstream does not offer this refusal to translation (maintenance#3480).
+			frappe.throw(_("Amount must be positive."))
 	currency = currency_home
 	if fx and mode == "Cash":
 		# foreign notes are not home cash: their own mode on the folio and
@@ -7047,6 +7050,14 @@ def correct_charged_nights(reservation: str, reason: str | None = None,
 	from kamra.crs import assert_property_access
 	assert_property_access(doc.property)
 	from kamra.settings import get_setting
+	# //// Neoffice — the folio screen asks for this list (dry_run) every time it opens: upstream refused with a 417
+	# //// whenever there was nothing to correct by construction, an error on each opening (maintenance#3480).
+	if cint(dry_run) and (
+		get_setting(doc.property, "charged_night_rate_change") != "Correct back-dated rates"
+		or not doc.get("auto_price") or not doc.room_type
+		or doc.status not in ("Checked In", "Checked Out")
+	):
+		return {"nights": [], "lines": 0, "current_amount": float(doc.amount_after_tax or 0)}
 	if get_setting(doc.property, "charged_night_rate_change") != "Correct back-dated rates":
 		frappe.throw(_("Correcting charged nights is off. Choose Correct back-dated "
 		               "rates under Settings, Stay policies, Rate changes in house."))
