@@ -50,7 +50,9 @@ def disabled_by_config() -> bool:
 	if os.environ.get("DO_NOT_TRACK", "").strip().lower() not in ("", *OFF_VALUES):
 		return True
 	conf = frappe.conf.get("kamra_telemetry")
-	return conf is not None and str(conf).strip().lower() in OFF_VALUES
+	# //// Neoffice: upstream is on by default and posts to the vendor once a day from every site where the app is installed,
+	# //// hotel switched on or not. A Neoffice instance sends nothing unless its site config asks for it (kamra_telemetry: 1).
+	return conf is None or str(conf).strip().lower() in OFF_VALUES
 
 
 def enabled() -> bool:

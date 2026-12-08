@@ -2,6 +2,10 @@ import frappe
 
 AGENT_EMAIL = "agent@kamra.local"
 AGENT_ROLE = "Kamra Agent"
+# //// Neoffice: the account the public pages act as shows in the user list and in the chat. Upstream names it after its
+# //// engine and its agent ("Kamra Agent"); we show the product (the role and the address are technical names and stay).
+AGENT_NAME = ("NeoHôtel", "Service")
+UPSTREAM_AGENT_NAME = ("Kamra", "Agent")
 
 
 # business roles a hotel assigns to staff that no doctype perm creates
@@ -108,8 +112,8 @@ def ensure_agent_identity():
 		user = frappe.get_doc({
 			"doctype": "User",
 			"email": AGENT_EMAIL,
-			"first_name": "Kamra",
-			"last_name": "Agent",
+			"first_name": AGENT_NAME[0],  # //// Neoffice: the product's name (AGENT_NAME)
+			"last_name": AGENT_NAME[1],
 			"enabled": 1,
 			"user_type": "System User",
 			"send_welcome_email": 0,
@@ -120,6 +124,10 @@ def ensure_agent_identity():
 	else:
 		user = frappe.get_doc("User", AGENT_EMAIL)
 		dirty = False
+		# //// Neoffice: an account made under the engine's name takes the product's; a name the hotel gave it stays.
+		if (user.first_name, user.last_name) == UPSTREAM_AGENT_NAME:
+			user.first_name, user.last_name = AGENT_NAME
+			dirty = True
 		if not user.enabled:
 			user.enabled = 1
 			dirty = True

@@ -48,10 +48,9 @@ const BanquetRegisters = lazy(() => import("./screens/BanquetRegisters"))
 const BanquetCatalogue = lazy(() => import("./screens/BanquetCatalogue"))
 const BanquetFunction = lazy(() => import("./screens/BanquetFunction"))
 const BanquetDocument = lazy(() => import("./screens/BanquetDocument"))
-const Agents = lazy(() => import("./screens/Agents"))
+//// Neoffice — upstream's assistant (screens/Agents) and shop (screens/Marketplace) are not loaded: see lib/neoffice.ts
 const Activity = lazy(() => import("./screens/Activity"))
 const AppLauncher = lazy(() => import("./screens/AppLauncher"))
-const Marketplace = lazy(() => import("./screens/Marketplace"))
 const Reports = lazy(() => import("./screens/Reports"))
 const ReportsHub = lazy(() => import("./screens/ReportsHub"))
 const InHouse = lazy(() => import("./screens/InHouse"))
@@ -213,10 +212,12 @@ export default function App() {
           <Route element={<AppShell />}>
           <Route index element={<Home />} />
           <Route path="apps" element={<AppLauncher />} />
-          <Route path="marketplace" element={<Marketplace />} />
-          <Route path="agents" element={<Agents />} />
+          {/* //// Neoffice — an old link to the assistant or the shop lands on the day's screen (lib/neoffice.ts) */}
+          <Route path="marketplace" element={<Navigate to="/" replace />} />
+          <Route path="agents" element={<Navigate to="/" replace />} />
           <Route path="activity" element={<Activity />} />
-          <Route path="assistant" element={<Agents />} />
+          {/* //// Neoffice — as marketplace and agents above */}
+          <Route path="assistant" element={<Navigate to="/" replace />} />
           <Route path="calendar" element={<CalendarScreen />} />
           <Route path="tape" element={<TapeChart />} />
           <Route

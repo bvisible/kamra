@@ -3,8 +3,8 @@
 
 This repository is a fork of [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms) (Apache-2.0), kept by bVisible /
 Neoservice to run Kamra inside Neoffice. It is not the Kamra project and is not endorsed or supported by it.
-Following [TRADEMARK.md](TRADEMARK.md), the name "Kamra" stays with upstream: the product built on this fork will carry
-another name and will say it is based on Kamra PMS.
+Following [TRADEMARK.md](TRADEMARK.md), the name "Kamra" stays with upstream: the product built on this fork is called
+NeoHôtel and says it is based on Kamra PMS.
 
 ## Branch
 
@@ -111,6 +111,20 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   one also to those with the Finance role. The front desk setting `night_audit_alert_emails` (one address per line), once filled,
   replaces those accounts for the email only (an address no mail server would take is refused);
   the in-app notification stays theirs. Blank, nothing changes. The notices about company emails are not concerned.
+- **The product shows as NeoHôtel** (`frontend/src/lib/neoffice.ts`, added; decided on 08.12.2026): the translator renames the
+  engine in every sentence it draws (`productName`), so upstream's own strings follow without an edit; the technical names
+  (`/kamra`, the app, DocTypes, roles, `X-Kamra-*` headers) and upstream's paid services (« Kamra Verify », « Kamra Connect »)
+  stay. Marked besides: the brand blocks, the tab title, the manifest, the icon (Neoffice's: NeoHôtel has no mark of its own),
+  `hooks.py`'s titles, a few server messages, and the service account's name (`install.py`: « NeoHôtel Service »; a name the
+  hotel gave it stays). The version footer, the update banner, « Latest on GitHub » and « How to upgrade » are removed; System
+  Health says « Based on Kamra PMS » with the engine's version. After a merge of upstream: `npm run brand:check` in `frontend/`.
+- **Upstream's agent is not offered** (Nora is the assistant of Neoffice): the screens `/assistant`, `/agents` and
+  `/marketplace` lead back to Today and leave every menu (`HIDDEN_SCREENS`), the help chat and the « Ask … Agent » button of
+  End of Day are gone, the settings pages of the agent's key and of usage reporting are not listed (`HIDDEN_SETTINGS`), nor
+  is the paid concierge offered. The service account itself stays: the public booking page and the guest check-in act as it.
+- **Nothing is sent to upstream by itself** (`kamra/telemetry.py`, `kamra/health.py`): upstream reports usage to kamrapms.com
+  every day, on by default, from any site with the app installed, and looks for a newer release on GitHub twice a day. Both are
+  off unless `site_config.json` says `kamra_telemetry: 1` / `kamra_update_check: 1`.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 

@@ -47,12 +47,19 @@ class HealthTestCase(AuditTestCase):
 		super().setUp()
 		self._cached = frappe.cache.get_value(health.CACHE_KEY)
 		frappe.cache.delete_value(health.CACHE_KEY)
+		# //// Neoffice: releases are looked at only when the site asks; these tests are about that site
+		self._check_conf = frappe.conf.get("kamra_update_check")
+		frappe.conf["kamra_update_check"] = 1
 
 	def tearDown(self):
 		frappe.cache.delete_value(health.CACHE_KEY)
 		if self._cached is not None:
 			frappe.cache.set_value(health.CACHE_KEY, self._cached,
 			                       expires_in_sec=health.FAIL_TTL)
+		# //// Neoffice
+		frappe.conf.pop("kamra_update_check", None)
+		if self._check_conf is not None:
+			frappe.conf["kamra_update_check"] = self._check_conf
 		super().tearDown()
 
 	def by_id(self, out):
@@ -200,6 +207,17 @@ class HealthTestCase(AuditTestCase):
 		with patch("kamra.health.urlopen", side_effect=URLError("offline")):
 			health.poll_github_releases()  # must not raise in the scheduler
 		self.assertFalse(frappe.cache.get_value(health.CACHE_KEY)["ok"])
+
+	# //// Neoffice: what a Neoffice instance does, with nothing in its site config
+	def test_no_release_is_looked_at_unless_the_site_asks(self):
+		frappe.conf.pop("kamra_update_check", None)
+		with patch("kamra.health.urlopen") as opener:
+			health.poll_github_releases()
+			latest = health._fetch_github_latest()
+		opener.assert_not_called()
+		self.assertFalse(health._is_behind(latest))
+		self.assertEqual(health._version_check(latest)["status"], "info")
+		self.assertNotIn("GitHub", health._version_check(latest)["detail"])
 
 	# update nag -------------------------------------------------------------
 

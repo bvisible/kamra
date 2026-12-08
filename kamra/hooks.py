@@ -1,18 +1,20 @@
 from kamra.compat_v15 import keep_empty_times  # //// Neoffice: Frappe 15 fills empty Time fields (compat_v15.py)
 keep_empty_times()
 app_name = "kamra"
-app_title = "Kamra"
+# //// Neoffice: upstream's TRADEMARK.md asks a changed fork offered as a service to carry its own name and say what it is
+# //// based on. The technical name stays `kamra` (frontend/src/lib/neoffice.ts).
+app_title = "NeoHôtel"
 app_publisher = "HeyKoala"
 app_description = (
-	"Open-source, AI-native hotel PMS — front desk, direct booking, "
-	"housekeeping, folios and GST billing, with an MCP tool layer so AI "
-	"agents can run the property."
+	# //// Neoffice: the product, and what it is built on
+	"NeoHôtel, the hotel application of Neoffice, based on Kamra PMS (Apache-2.0): front desk, direct booking, "
+	"housekeeping, folios and billing."
 )
 app_email = "hello@kamrapms.com"
 app_license = "apache-2.0"
 
 # Branding shown in the Desk navbar, app switcher and marketplace listing.
-app_logo_url = "/assets/kamra/kamra-mark.svg"
+app_logo_url = "/assets/kamra/frontend/neoffice-icon.svg"  # //// Neoffice: the product's mark
 app_icon = "octicon octicon-home"
 app_color = "#1E7B4F"
 
@@ -21,8 +23,8 @@ app_color = "#1E7B4F"
 add_to_apps_screen = [
 	{
 		"name": "kamra",
-		"logo": "/assets/kamra/kamra-mark.svg",
-		"title": "Kamra",
+		"logo": "/assets/kamra/frontend/neoffice-icon.svg",  # //// Neoffice: the product's mark and name
+		"title": "NeoHôtel",
 		"route": "/kamra",
 	}
 ]

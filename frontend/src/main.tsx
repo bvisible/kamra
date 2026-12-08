@@ -7,6 +7,7 @@ import { initTheme } from "./lib/theme"
 import { isFramed } from "./lib/framed" //// Neoffice
 import { initLang } from "./lib/dir"
 import { asset } from "./lib/asset"
+import { PRODUCT_MARK } from "./lib/neoffice" //// Neoffice
 import { AuthProvider } from "./lib/auth"
 import { CashierAuthProvider } from "./lib/cashierAuth"
 import { ROUTER_BASENAME } from "./lib/routing"
@@ -23,7 +24,7 @@ function setIcon(rel: string, href: string, type?: string) {
   if (type) link.type = type
   document.head.appendChild(link)
 }
-setIcon("icon", "kamra-mark.svg", "image/svg+xml")
+setIcon("icon", PRODUCT_MARK, "image/svg+xml") //// Neoffice: the product's mark (the two PNG are Neoffice's too)
 setIcon("icon", "favicon-32.png", "image/png")
 setIcon("apple-touch-icon", "apple-touch-180.png")
 

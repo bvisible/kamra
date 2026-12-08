@@ -289,8 +289,9 @@ def _unauthorized() -> Response:
 		{
 			"error": "invalid_token",
 			"error_description": (
-				"Sign in with OAuth, or send a Kamra API key "
-				"(Authorization: token <api_key>:<api_secret>), to use Kamra MCP."),
+				# //// Neoffice: the product's name
+				"Sign in with OAuth, or send a NeoHôtel API key "
+				"(Authorization: token <api_key>:<api_secret>), to use NeoHôtel MCP."),
 		},
 		401,
 	)
@@ -326,7 +327,8 @@ def _dispatch_method(method: str, params: dict, grant) -> dict:
 		return {
 			"protocolVersion": version,
 			"capabilities": {"tools": {"listChanged": False}},
-			"serverInfo": {"name": "kamra", "version": str(TOOL_COUNT), "title": "Kamra PMS"},
+			# //// Neoffice: the product's name
+			"serverInfo": {"name": "kamra", "version": str(TOOL_COUNT), "title": "NeoHôtel"},
 			"instructions": INSTRUCTIONS,
 		}
 	if method in ("notifications/initialized", "notifications/cancelled"):

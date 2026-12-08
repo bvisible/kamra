@@ -12,6 +12,7 @@ import { subscribeRealtime } from "../lib/realtime"
 import { Badge } from "../components/ui/badge"
 import { cn } from "../lib/utils"
 import { asset } from "../lib/asset"
+import { PRODUCT_MARK } from "../lib/neoffice" //// Neoffice
 import Login from "./Login"
 import HkLaundry from "./HkLaundry"
 import { serverError } from "../lib/resource"
@@ -404,7 +405,7 @@ export default function HkApp() {
   return (
     <div className="min-h-screen bg-zinc-50 pb-20">
       <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-3">
-        <img src={asset("kamra-mark.svg")} alt="" className="size-6" aria-hidden />
+        <img src={asset(PRODUCT_MARK)} alt="" className="size-6" aria-hidden />{/* //// Neoffice: the product's mark */}
         <span className="font-semibold">{t("Housekeeping")}</span>
         <span className="ml-auto flex items-center gap-3">
           <button

@@ -80,6 +80,7 @@ import { useEffect, useState } from "react"
 import { call } from "./api"
 
 import { hasPerm, type Can } from "./can"
+import { HIDDEN_SCREENS } from "./neoffice" //// Neoffice
 
 /** "Night audit" is what most hotels call End of Day; EOD is what they type. */
 const EOD_KEYWORDS = ["End of day", "EOD", "Close the day", "Roll the date"]
@@ -495,6 +496,8 @@ export const appPerm = (id: string) => `app_${id.replace(/-/g, "_")}`
 
 /** Is this menu item for this user? Its permission, else its role list. */
 export function itemVisible(item: AppNavItem, roles: string[], can: Can = null): boolean {
+  //// Neoffice — the menu, the framed menu and the search all ask here: the screens Neoffice does not offer are in none
+  if (item.to && HIDDEN_SCREENS.includes(item.to)) return false
   if (item.perm) return hasPerm(can, roles, item.perm[0], item.perm[1], item.roles)
   return !item.roles || item.roles.some((r) => roles.includes(r))
 }

@@ -2,8 +2,9 @@ import { useEffect, useState } from "react"
 
 import { login, requestPasswordReset, serverError } from "../lib/api"
 import { asset } from "../lib/asset"
+import { PRODUCT_MARK, PRODUCT_NAME } from "../lib/neoffice" //// Neoffice
 import { Button } from "../components/ui/button"
-import { getSiteInfo, versionLabel } from "../lib/siteInfo"
+import { getSiteInfo } from "../lib/siteInfo" //// Neoffice: no version label
 import { getLang, setLang, type Lang } from "../lib/dir"
 import { useOfferedLanguages, useT, t as translate } from "../lib/i18n"
 
@@ -32,8 +33,8 @@ export default function Login(props: { onSuccess: () => void }) {
   const [mode, setMode] = useState<"sign-in" | "forgot">("sign-in")
   const [resetSent, setResetSent] = useState(false)
   // Demo accounts only exist on the seeded demo site; hide them elsewhere.
+  //// Neoffice — upstream keeps the version it shows here
   const [demoMode, setDemoMode] = useState(false)
-  const [version, setVersion] = useState<string | null>(null)
   const [langState, setLangState] = useState<Lang>(lang || getLang())
 
   useEffect(() => {
@@ -42,8 +43,8 @@ export default function Login(props: { onSuccess: () => void }) {
 
   useEffect(() => {
     getSiteInfo().then((info) => {
+      //// Neoffice — no version kept: none is shown under the sign-in card
       setDemoMode(Boolean(info.demo_mode))
-      setVersion(versionLabel(info))
     })
   }, [])
 
@@ -92,15 +93,14 @@ export default function Login(props: { onSuccess: () => void }) {
           </p>
         )}
         <div className="mb-6 flex flex-col items-center gap-2">
-          <img src={asset("kamra-mark.svg")} alt="Kamra" className="size-16" />
+          {/* //// Neoffice — the product's mark and name (lib/neoffice.ts), where upstream draws its own */}
+          <img src={asset(PRODUCT_MARK)} alt={PRODUCT_NAME} className="size-16" />
           <span
             className="text-2xl font-semibold tracking-[0.02em] text-[#1C3F38]"
             style={{ fontFamily: "Montserrat, ui-sans-serif, system-ui, sans-serif" }}
           >
-            kamra
-            <span className="ml-1.5 align-middle text-[10px] font-semibold tracking-[0.4em] text-[#1E7B4F]">
-              PMS
-            </span>
+            {/* //// Neoffice — the product's name */}
+            {PRODUCT_NAME}
           </span>
           <label className="mt-1 flex items-center gap-2 text-xs text-[#6f7a71]">
             <span>{t("Language")}</span>
@@ -269,11 +269,7 @@ export default function Login(props: { onSuccess: () => void }) {
           </div>
         </div>
         )}
-        {version && (
-          <p className="mt-6 text-center text-[11px] text-[#6f7a71]">
-            Kamra PMS v{version}
-          </p>
-        )}
+        {/* //// Neoffice — upstream prints the engine's version under the form */}
       </div>
     </div>
   )

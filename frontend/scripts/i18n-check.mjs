@@ -61,7 +61,13 @@ const output = ts.transpileModule(fs.readFileSync(path.join(root, "src/lib/i18n.
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
 const api = {}
+// //// Neoffice: the translator shows the product's name (lib/neoffice.ts); loaded here the way the translator is
+const neoffice = {}
+new Function("exports", ts.transpileModule(fs.readFileSync(path.join(root, "src/lib/neoffice.ts"), "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText)(neoffice)
 new Function("require", "exports", output)((name) => {
+  if (name === "./neoffice") return neoffice // //// Neoffice
   if (name === "react") return require("react")
   if (name === "./dir") return { getLang: () => language }
   if (name === "./locales") return { dictionaryFor: (key) => dictionaries[key] ?? {} }

@@ -1970,7 +1970,8 @@ def email_custom_report(
 		content = _to_csv(meta)
 		fname = _filename(meta, "csv")
 
-	title = _tr(meta.get("title") or "Kamra report", lang)
+	# //// Neoffice: the product's name
+	title = _tr(meta.get("title") or "NeoHôtel report", lang)
 	esc = frappe.utils.escape_html
 	frappe.sendmail(
 		recipients=emails,

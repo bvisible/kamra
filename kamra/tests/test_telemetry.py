@@ -26,11 +26,13 @@ class TestTelemetry(AuditTestCase):
 		frappe.db.set_default(tm.OFF_KEY, "0")
 		frappe.db.set_default(tm.REG_KEY, "")
 		self._conf = frappe.conf.pop("kamra_telemetry", None)
+		frappe.conf["kamra_telemetry"] = 1  # //// Neoffice: off unless asked; these tests are about the switched-on site
 		self._env = patch.dict(os.environ, {"KAMRA_TELEMETRY": "", "DO_NOT_TRACK": ""})
 		self._env.start()
 
 	def tearDown(self):
 		self._env.stop()
+		frappe.conf.pop("kamra_telemetry", None)  # //// Neoffice
 		if self._conf is not None:
 			frappe.conf["kamra_telemetry"] = self._conf
 		super().tearDown()
@@ -87,8 +89,16 @@ class TestTelemetry(AuditTestCase):
 			self.assertFalse(tm.enabled())
 			self.assertTrue(tm.telemetry_status()["disabled_by_config"])
 		finally:
-			frappe.conf.pop("kamra_telemetry", None)
+			frappe.conf["kamra_telemetry"] = 1  # //// Neoffice: back to the switched-on site
 		self.assertTrue(tm.enabled())
+
+	# //// Neoffice: what a Neoffice instance does, with nothing in its site config
+	def test_nothing_is_sent_unless_the_site_asks_for_it(self):
+		frappe.conf.pop("kamra_telemetry", None)
+		with patch("requests.post") as post:
+			self.assertTrue(tm.disabled_by_config())
+			self.assertFalse(tm.send_heartbeat())
+		post.assert_not_called()
 
 	# registration -----------------------------------------------------------
 

@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
-import UpdateNag from "./components/UpdateNag"
+import { PRODUCT_MARK, PRODUCT_NAME } from "./lib/neoffice" //// Neoffice
 import ErrorBoundary from "./components/ErrorBoundary"
 import SetupNag from "./components/SetupNag"
 import { Avatar } from "./components/ui/avatar"
@@ -50,7 +50,7 @@ import { useKiosk } from "./lib/kiosk"
 import { FramedBridge } from "./components/FramedBridge" //// Neoffice: framed in a tab of the desk
 import { isFramed } from "./lib/framed" //// Neoffice
 import FramedStrip from "./components/FramedStrip" //// Neoffice
-import { getSiteInfo, versionLabel } from "./lib/siteInfo"
+import { getSiteInfo } from "./lib/siteInfo" //// Neoffice: no version label under the menu
 import AlertSettings from "./components/AlertSettings"
 import NotificationHost from "./components/NotificationHost"
 import NotificationBell from "./components/NotificationBell"
@@ -64,7 +64,7 @@ const BookingDialog = lazy(() =>
 const CommandPalette = lazy(() =>
   import("./components/CommandPalette").then((m) => ({ default: m.CommandPalette })),
 )
-const HelpPanel = lazy(() => import("./components/HelpPanel"))
+//// Neoffice — upstream's help chat is its assistant under another door: not loaded (Nora is the assistant)
 
 export interface BookingInitial {
   room_type?: string
@@ -391,16 +391,15 @@ export default function AppShell() {
   const [properties, setProperties] = useState<PropertyRow[]>([])
   const [property, setProperty] = useState(getCurrentProperty())
   const [demoMode, setDemoMode] = useState(false)
-  const [build, setBuild] = useState<string | null>(null)
-  // co-branding: the hotel's name and logo on top, Kamra PMS kept beneath
+  //// Neoffice — « the product's name » below was upstream's own name
+  // co-branding: the hotel's name and logo on top, the product's name kept beneath
   const [brand, setBrand] = useState<{ name: string | null; logo: string | null }>({ name: null, logo: null })
   const [navOpen, setNavOpen] = useState(false)
 
   useEffect(() => {
     getSiteInfo().then((info) => {
-      setBuild(versionLabel(info))
       setBrand({ name: info.brand_name ?? null, logo: info.brand_logo ?? null })
-      document.title = info.brand_name ? `${info.brand_name} · Kamra PMS` : "Kamra PMS"
+      document.title = info.brand_name ? `${info.brand_name} · ${PRODUCT_NAME}` : PRODUCT_NAME //// Neoffice
     })
   }, [])
 
@@ -617,19 +616,18 @@ export default function AppShell() {
       aria-label={t("Home")}
       className="flex items-center gap-2 rounded-lg px-1 outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
     >
-      <img src={brand.logo || asset("kamra-mark.svg")} alt="" className="size-7 object-contain" aria-hidden />
+      {/* //// Neoffice — the product's mark and name (lib/neoffice.ts); the hotel's own logo and name still come first */}
+      {/* //// Neoffice — the product's mark (lib/neoffice.ts) */}
+      <img src={brand.logo || asset(PRODUCT_MARK)} alt="" className="size-7 object-contain" aria-hidden />
       {brand.name ? (
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-sm font-semibold text-zinc-900">{brand.name}</span>
-          <span className="block text-[10px] font-semibold tracking-[0.2em] text-brand-600">KAMRA PMS</span>
+          {/* //// Neoffice — the product's name, kept under the hotel's */}
+          <span className="block text-[10px] font-semibold tracking-[0.08em] text-brand-600">{PRODUCT_NAME}</span>
         </span>
       ) : (
-        <span className="text-lg font-semibold tracking-tight text-zinc-900">
-          kamra
-          <span className="ml-1 align-middle text-[10px] font-semibold tracking-[0.2em] text-brand-600">
-            PMS
-          </span>
-        </span>
+        //// Neoffice — the product's name
+        <span className="text-lg font-semibold tracking-tight text-zinc-900">{PRODUCT_NAME}</span>
       )}
     </NavLink>
   )
@@ -650,19 +648,14 @@ export default function AppShell() {
     </div>
   ) : null
 
+  //// Neoffice — no engine version under the menu: versions are Neoffice's, and System Health says what the product is
+  //// built on.
   const navFooter = (
     <>
       <div className="mt-auto pt-6">
         <AlertSettings />
       </div>
-      {build ? (
-        <p
-          className="px-2.5 pt-2 text-[11px] text-zinc-400"
-          title={t("The Kamra version this site is running")}
-        >
-          Kamra v{build}
-        </p>
-      ) : null}
+      {/* //// Neoffice — upstream draws its version and a link to its site here */}
     </>
   )
 
@@ -675,16 +668,10 @@ export default function AppShell() {
       {demoMode && !kiosk && (
         <div className="bg-amber-500 px-4 py-1.5 text-center text-xs font-medium text-amber-950">
           {t("Shared playground, not your hotel. Data is wiped every night.")}
-          {" "}
-          <a
-            href="https://kamrapms.com"
-            className="underline underline-offset-2 hover:text-black"
-          >
-            {t("Get your own Kamra →")}
-          </a>
+          {/* //// Neoffice — upstream links its own hosting offer here */}
         </div>
       )}
-      {!kiosk && !demoMode && <UpdateNag />}
+      {/* //// Neoffice — no « a newer release is available » banner: Neoffice updates the app (see kamra/health.py) */}
       {!kiosk && !demoMode && <SetupNag />}
       <div className="flex min-h-0 flex-1">
       {!kiosk && (
@@ -815,10 +802,10 @@ export default function AppShell() {
         </main>
       </div>
 
+      {/* //// Neoffice — upstream draws its help chat (its agent) and its update banner around here */}
       {/* Never float over the till / kitchen pass in focus mode. */}
       {!kiosk && (
         <Suspense fallback={null}>
-          <HelpPanel />
           <CommandPalette />
         </Suspense>
       )}

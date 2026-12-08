@@ -32,6 +32,7 @@ import { Badge } from "../../components/ui/badge"
 import { call, getCurrentProperty } from "../../lib/api"
 import { useT, t as translate } from "../../lib/i18n"
 import { useLocale } from "../../lib/money"
+import { HIDDEN_SETTINGS } from "../../lib/neoffice" //// Neoffice
 import { serverError } from "../../lib/resource"
 import { cn } from "../../lib/utils"
 import { ModulesPage, StaffPage } from "./AccessPages"
@@ -204,6 +205,9 @@ export default function SettingsHub() {
       icon: MODULE_ICON[m.id] ?? LayoutGrid, off: m.toggle && !m.enabled,
     }))
     const custom = CUSTOM_PAGES.filter((p) => {
+      //// Neoffice — the agent's key and the vendor's usage reporting are not offered: out of the menu, the search and, as
+      //// an address outside the menu is sent to the first page, out of reach (lib/neoffice.ts)
+      if (HIDDEN_SETTINGS.includes(p.id)) return false
       if (p.group === "personal") return true
       if (!schema.is_admin) return false
       if (p.id === "zatca") return country === "Saudi Arabia"

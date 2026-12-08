@@ -4,6 +4,7 @@ import { Button } from "../../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card"
 import { call } from "../../lib/api"
 import { useT } from "../../lib/i18n"
+import { HIDDEN_SETTINGS } from "../../lib/neoffice" //// Neoffice
 import { serverError } from "../../lib/resource"
 import { Switch } from "./ModulePage"
 
@@ -199,6 +200,9 @@ function RegistrationCard({ registration, onChanged }: { registration: Registrat
  *  from what the wizard already knows. Shown after the property is created
  *  (guided Import step and Finish setup). Renders nothing for non-admins. */
 export function UsageSetupCard({ prefill }: { prefill: Partial<Registration> }) {
+  //// Neoffice — the setup asks nothing for the vendor's directory: no usage reporting here (lib/neoffice.ts). The condition
+  //// is a constant, so the hooks below keep their order.
+  if (HIDDEN_SETTINGS.includes("usage")) return null
   const { t } = useT()
   const [status, setStatus] = useState<Status | null>(null)
   const [done, setDone] = useState(false)

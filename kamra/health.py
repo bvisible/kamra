@@ -55,6 +55,10 @@ def _cmp_semver(a: str, b: str) -> int | None:
 
 
 def _fetch_github_latest() -> dict:
+	# //// Neoffice: no look at upstream's releases unless the site asks (kamra_update_check: 1): Neoffice updates the app
+	# //// itself, so there is no « newer version » to tell a hotel about, and no call to make from its instance.
+	if not frappe.conf.get("kamra_update_check"):
+		return {"ok": False, "tag": None, "name": None, "url": "", "published_at": None, "error": "off"}
 	# //// Neoffice: Frappe 15 keeps a missing key (None) in frappe.local.cache and a write with a lifetime does not
 	# update it, so a counter or cache read before its first write stays empty in the same process: expires=True reads Redis.
 	cached = frappe.cache.get_value(CACHE_KEY, expires=True)
@@ -225,6 +229,9 @@ def _timezone_check() -> dict:
 
 def _version_check(latest: dict) -> dict:
 	installed = KAMRA_VERSION
+	# //// Neoffice: releases are not looked at (_fetch_github_latest): the version, and nothing to compare it with
+	if latest.get("error") == "off":
+		return _check("version", "Version", "info", f"Installed {installed}.")
 	tag = latest.get("tag")
 	url = latest.get("url") or GITHUB_RELEASES
 	if not latest.get("ok") or not tag:
