@@ -7116,5 +7116,7 @@
   "Place of birth": "Lieu de naissance",
   "Guest bulletin: open to print and sign": "Fiche d'hôte : ouvrir pour imprimer et faire signer",
   "Unusual against this property's history": "Inhabituel par rapport à l'historique de l'établissement",
-  "status|Open case": "Cas ouvert"
+  "status|Open case": "Cas ouvert",
+  "Email night audit alerts to": "Envoyer par e-mail les alertes de la clôture du jour à",
+  "One address per line: only these are emailed when the audit fails, is held or is late. Blank: the accounts with the Hotel Admin or Finance role.": "Une adresse par ligne : seules celles-ci reçoivent un e-mail lorsque la clôture du jour échoue, est suspendue ou est en retard. Vide : les comptes ayant le rôle Administrateur hôtel ou Finances."
 }

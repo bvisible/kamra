@@ -58,6 +58,8 @@ AUDIT_ROLES = ("Front Desk", "Finance", "Night Auditor", "Hotel Admin", "Kamra A
 
 RUN_AND_REPORT = "Run and report exceptions"
 HOLD_AND_ALERT = "Hold and alert"
+# //// Neoffice — the front desk setting naming who is emailed the night audit alerts (see alert_staff)
+ALERT_EMAILS = "night_audit_alert_emails"
 
 # check key -> the setting that makes it blocking (on by default)
 BLOCKABLE = {
@@ -1272,7 +1274,9 @@ def record_run(property: str, trigger: str, fn):
 			# //// Neoffice — built per reader (see alert_staff)
 			alert_staff(property, ("Hotel Admin",),
 			            lambda: _("Night audit failed - {0}").format(name),
-			            lambda: _("{0}: the scheduled night audit failed: {1}").format(name, msg))
+			            lambda: _("{0}: the scheduled night audit failed: {1}").format(name, msg),
+			            # //// Neoffice — emailed to the addresses the hotel named, if any
+			            email_setting=ALERT_EMAILS)
 		frappe.db.commit()  # nosemgrep: frappe-manual-commit -- the failure log must survive the caller's rollback
 		raise
 	if out is None:
@@ -1355,8 +1359,9 @@ def next_auto_run(property: str, bd, now) -> str | None:
 # --- scheduled hold ------------------------------------------------------------
 
 # //// Neoffice — `subject` and `body` may be functions: the text is then built in each reader's language
+# //// Neoffice — `email_setting`: see the block that reads it
 def alert_staff(property: str, roles: tuple[str, ...], subject: str | Callable[[], str],
-                body: str | Callable[[], str]) -> int:
+                body: str | Callable[[], str], email_setting: str | None = None) -> int:
 	"""In-app notification (the bell) plus email to every enabled user holding
 	one of `roles`. WhatsApp is deliberately not used here. Best effort: one
 	recipient failing never stops the rest. Returns the recipient count.
@@ -1372,6 +1377,10 @@ def alert_staff(property: str, roles: tuple[str, ...], subject: str | Callable[[
 	users = frappe.get_all("User", filters={
 		"name": ("in", list(users) or [""]), "enabled": 1,
 		"user_type": "System User"}, fields=["name", "email"])
+	# //// Neoffice — a hotel may name who is emailed, in the setting `email_setting`: its addresses then replace the
+	# //// accounts of `roles` for the email only (the in-app notification stays theirs). Blank, nothing changes.
+	from kamra.settings import list_setting
+	named = list_setting(property, email_setting) if email_setting else []
 	for u in users:
 		# //// Neoffice — everything this person gets is written under this person's language
 		with print_language(get_user_lang(u.name)):
@@ -1385,13 +1394,24 @@ def alert_staff(property: str, roles: tuple[str, ...], subject: str | Callable[[
 				                }).insert(ignore_permissions=True)
 			except Exception:
 				frappe.log_error(title=f"Night audit alert (in-app) failed: {u.name}")
-			# //// Neoffice — (indented under print_language, with the translated texts)
-			if u.email:
+			# //// Neoffice — (indented under print_language, with the translated texts); no email to the account when
+			# //// the hotel named its own addresses
+			if u.email and not named:
 				try:
 					frappe.sendmail(recipients=[u.email], subject=title,
 					                message=message, delayed=True)
 				except Exception:
 					frappe.log_error(title=f"Night audit alert (email) failed: {u.name}")
+	# //// Neoffice — the named addresses, one email each, in the language of the account that has the address, else
+	# //// in the language of the site
+	for address in named:
+		user = frappe.db.get_value("User", {"email": address}, "name")
+		with print_language(get_user_lang(user) if user else frappe.db.get_default("lang")):
+			try:
+				frappe.sendmail(recipients=[address], subject=said(subject),
+				                message=said(body), delayed=True)
+			except Exception:
+				frappe.log_error(title=f"Night audit alert (email) failed: {address}")
 	# and the Kamra bell, for the finance team of this property
 	from kamra.notifications import record
 	# //// Neoffice — one line that everybody reads: the language of the site
@@ -1424,7 +1444,9 @@ def hold_and_alert(property: str, bd: str, blockers: list[dict]) -> dict:
 			lambda: _("Night audit held - {0}").format(name),
 			lambda: _("{0}: Night audit for {1} was held - {2}. The business date was not rolled. Resolve or "
 			          "acknowledge the checks and run the audit from End of Day.").format(
-				name, formatdate(bd), "; ".join(f"{_(c['title'])}: {c['count']}" for c in blockers)))
+				name, formatdate(bd), "; ".join(f"{_(c['title'])}: {c['count']}" for c in blockers)),
+			# //// Neoffice — emailed to the addresses the hotel named, if any
+			email_setting=ALERT_EMAILS)
 	except Exception:
 		frappe.log_error(title=f"Night audit hold alert failed: {property}")
 	return {"held": True, "business_date": bd,

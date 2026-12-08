@@ -1905,6 +1905,8 @@ def _nightly_audit_property(property: str, today) -> dict | None:
 			lambda: _("Night audit behind - {0}").format(name),
 			lambda: _("{0}: The business date is {1}, {2} days behind today. The scheduled night audit only "
 			          "catches up {3} days on its own. Check in-house stays and arrivals, then close the open "
-			          "days from End of Day.").format(name, formatdate(bd), behind, NIGHTLY_CATCH_UP_DAYS))
+			          "days from End of Day.").format(name, formatdate(bd), behind, NIGHTLY_CATCH_UP_DAYS),
+			# //// Neoffice — emailed to the addresses the hotel named, if any
+			email_setting=na.ALERT_EMAILS)
 		return {"skipped": True, "business_date": str(bd), "message": msg}
 	return run_night_audit(property, mode="scheduled")

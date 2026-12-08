@@ -20,6 +20,9 @@ from dataclasses import dataclass, field
 import frappe
 from frappe import _
 
+# //// Neoffice — to accept only email addresses in the settings of EMAIL_LISTS
+from frappe.utils import escape_html, validate_email_address
+
 from kamra.authz import ADMIN, assert_property_access, require_perm
 
 CACHE_KEY = "kamra_settings"
@@ -242,6 +245,11 @@ MODULES: tuple[Module, ...] = (
 				S("night_audit_grace_minutes", "Wait after that time", "number", 0,
 				  min=0, max=120, unit="min",
 				  hint="Extra delay, for a bar or restaurant still posting after the set time."),
+				# //// Neoffice — added setting (no upstream equivalent): upstream emails the night audit alerts to every
+				# //// account holding Hotel Admin or Finance, and a hotel could not choose the addresses
+				S("night_audit_alert_emails", "Email night audit alerts to", "textarea",
+				  hint="One address per line: only these are emailed when the audit fails, is held or is late. "
+				       "Blank: the accounts with the Hotel Admin or Finance role."),
 			)),
 			Section("auditchecks", "Night audit checklist",
 			        "Checks run before the night audit closes the day (Finance → End of Day). "
@@ -805,7 +813,20 @@ def settings_schema(property: str) -> dict:
 	}
 
 
+# //// Neoffice — textareas that hold email addresses and nothing else
+EMAIL_LISTS = ("night_audit_alert_emails",)
+
+
 def _validate(spec: S, val):
+	# //// Neoffice — every entry must be an address as typed, kept one per line. Frappe's check alone is not enough:
+	# //// of two addresses separated by a space it returns the first, and the second is never emailed.
+	if spec.key in EMAIL_LISTS:
+		addresses = parse_list(str(val or "").replace(";", "\n"))
+		for address in addresses:
+			if validate_email_address(address) != address:
+				frappe.throw(_("{0} is not a valid Email Address").format(escape_html(address)),
+				             frappe.InvalidEmailAddressError)
+		return "\n".join(addresses)
 	if spec.type == "check":
 		return 1 if val in (1, "1", True, "true") else 0
 	if spec.type == "number":
