@@ -674,19 +674,22 @@ def lock_channel_rates(doc, total_after_tax, nightly=None) -> None:
 	# the room rate keeps the decimals the property's own bookings keep
 	digits = room_rate_digits(doc.property)
 	levy_inside = rates_include_levy(doc.property)
+	from kamra.localization import tax_day  # //// Neoffice — the night's date, for a pack whose rates are dated
+
 	for i, (d, w) in enumerate(zip(dates, weights, strict=True)):
 		gross = round(total - running, 2) if i == nights - 1 else round(w * scale, 2)
 		running += gross
-		if levy_inside:
-			# the OTA's total is the guest's price: the levy comes out of it too
-			pre, gst = room_net_rate(doc.property, rt, gross, tax_included=True)
-		else:
-			gst = Decimal(str(room_gst_rate(doc.property, rt, Decimal(str(gross)))))
-			pre = Decimal(str(gross)) / (1 + gst / 100)
-			gst2 = Decimal(str(room_gst_rate(doc.property, rt, pre)))
-			if gst2 != gst:  # the slab follows the pre-tax rate
-				gst = gst2
+		with tax_day(d):  # //// Neoffice — the rate of this night, not of the day the booking comes in
+			if levy_inside:
+				# the OTA's total is the guest's price: the levy comes out of it too
+				pre, gst = room_net_rate(doc.property, rt, gross, tax_included=True)
+			else:
+				gst = Decimal(str(room_gst_rate(doc.property, rt, Decimal(str(gross)))))
 				pre = Decimal(str(gross)) / (1 + gst / 100)
+				gst2 = Decimal(str(room_gst_rate(doc.property, rt, pre)))
+				if gst2 != gst:  # the slab follows the pre-tax rate
+					gst = gst2
+					pre = Decimal(str(gross)) / (1 + gst / 100)
 		rows.append({"stay_date": d, "rate": round(float(pre), digits),
 		             "gst_rate": float(gst), "meal_amount": 0,
 		             "demand_premium_pct": 0})

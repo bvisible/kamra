@@ -535,7 +535,16 @@ def _append_charge(folios, reservation, charge_type, line, is_alcohol=0):
 	folios[name].append("charges", line)
 
 
+# //// Neoffice — the lines of a night (room, extra bed, meal plan, levy) take the rates of that night's date, also when it is posted
+# //// late, after a change of rate (neoffice-maintenance#3513). Upstream's function is unchanged below, under this name.
 def post_room_night(reservation, date, folios=None) -> bool:
+	from kamra.localization import tax_day
+
+	with tax_day(date):
+		return _post_room_night(reservation, date, folios)
+
+
+def _post_room_night(reservation, date, folios=None) -> bool:
 	"""Post one night's room (and meal plan) charge, routed by the
 	company's billing rules. Skips dates already posted - safe to call
 	from both audit and checkout. Pass `folios` (a dict) to batch saves

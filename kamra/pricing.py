@@ -13,6 +13,8 @@ from frappe import _
 from frappe.utils import add_days, cint, date_diff, getdate, nowdate
 
 from kamra.localization import default_currency, pack_for
+from kamra.localization import tax_day  # //// Neoffice — the night's date, for a pack whose rates are dated
+from kamra.localization import tax_day  # //// Neoffice — the night's date, for a pack whose rates are dated
 
 
 def _dec(v) -> Decimal:
@@ -988,7 +990,8 @@ def quote(
 				rate = (pkg_base_rate - accum) if i == billable_nights - 1 else base_per_night
 				accum += rate
 
-				rate, gst = room_net_rate(property, rt, rate, night_over_cap)
+				with tax_day(d):  # //// Neoffice — the rate of this night, not of today
+					rate, gst = room_net_rate(property, rt, rate, night_over_cap)
 				if night_over_cap:
 					net = (night_over_cap / (Decimal(1) + gst / Decimal(100))
 					       if inclusive else night_over_cap)
@@ -1049,7 +1052,8 @@ def quote(
 					rate = extra_night_rate
 					label = f"{pkg.package_name} (Diária Adicional)"
 
-				rate, gst = room_net_rate(property, rt, rate, night_over_cap)
+				with tax_day(d):  # //// Neoffice — the rate of this night, not of today
+					rate, gst = room_net_rate(property, rt, rate, night_over_cap)
 				if night_over_cap:
 					net = (night_over_cap / (Decimal(1) + gst / Decimal(100))
 					       if inclusive else night_over_cap)
@@ -1104,7 +1108,8 @@ def quote(
 				            _dec(tier["min_rate"]) if tier else Decimal(0))
 				floor = min(rate, floor)
 				off = max(off, floor)
-				net_off, _gst_off = room_net_rate(property, rt, off, night_over_cap)
+				with tax_day(date):  # //// Neoffice — the rate of this night, not of today
+					net_off, _gst_off = room_net_rate(property, rt, off, night_over_cap)
 				# what a displayed amount is worth before tax (and levy) on this night
 				share = net_off / off if (inclusive or levy_inside) and off else Decimal(1)
 				saved = rate - off
@@ -1117,7 +1122,8 @@ def quote(
 			# with 2,000 of extra beds is a 9,000 night, so 18%, not 5%.
 			# the configured price is what the guest is shown: back the levy
 			# and / or the tax out of it to get the taxable room rate
-			rate, gst = room_net_rate(property, rt, rate, night_over_cap)
+			with tax_day(date):  # //// Neoffice — the rate of this night, not of today
+				rate, gst = room_net_rate(property, rt, rate, night_over_cap)
 			if night_over_cap:
 				net = (night_over_cap / (Decimal(1) + gst / Decimal(100))
 				       if inclusive else night_over_cap)
@@ -1144,7 +1150,8 @@ def quote(
 			property, rate_plan, check_in_time, check_out_time, nightly_gross)
 		if day_use_meta:
 			gross = _dec(day_use_meta["amount"])
-			rate, gst = room_net_rate(property, rt, gross, night_over_cap)
+			with tax_day(check_in_date):  # //// Neoffice — the rate of the day of use
+				rate, gst = room_net_rate(property, rt, gross, night_over_cap)
 			nightly[0] = {
 				"date": str(check_in_date), "rate": float(rate),
 				"gst_rate": float(gst),
@@ -1179,19 +1186,20 @@ def quote(
 
 	billable_nights = max(nights, 1)
 	meal_total = Decimal(0)
+	meal_tax = Decimal(0)  # //// Neoffice — summed night by night below, was one rate on the whole stay
 	if meal_plan:
 		mp = frappe.get_doc("Meal Plan", meal_plan)
 		# //// Neoffice — the quote taxes the plan at the rate the folio will (a country pack may say it by the plan's code): see
 		# //// kamra.folio._meal_plan_gst. A plan with no pack rate keeps the rate of the restaurant, as before.
 		from kamra.folio import _meal_plan_gst
-		FNB_GST = _meal_plan_gst(property, mp.code)
-		meal_total = billable_nights * (
-			adults * _dec(mp.price_per_adult)
-			+ children * _dec(mp.price_per_child)
-		)
-		if inclusive:
-			meal_total /= Decimal(1) + _dec(FNB_GST) / Decimal(100)
-	meal_tax = meal_total * _dec(FNB_GST) / Decimal(100)
+		a_night = adults * _dec(mp.price_per_adult) + children * _dec(mp.price_per_child)
+		# //// Neoffice — each night at the rate of its date: a stay across a change of rate has two (neoffice-maintenance#3513)
+		for i in range(billable_nights):
+			with tax_day(add_days(check_in_date, i)):
+				FNB_GST = _meal_plan_gst(property, mp.code)
+			net = a_night / (Decimal(1) + _dec(FNB_GST) / Decimal(100)) if inclusive else a_night
+			meal_total += net
+			meal_tax += net * _dec(FNB_GST) / Decimal(100)
 
 	subtotal = room_total + meal_total
 

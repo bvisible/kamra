@@ -36,9 +36,24 @@ Optional official FX source. Absent means the open market feed
 
 import importlib
 import inspect  # //// Neoffice — read by room_levy_for_night below (does the pack's function ask for the date of the night?)
+from contextlib import contextmanager  # //// Neoffice — tax_day below
 from datetime import date
 
 import frappe
+
+
+# //// Neoffice — upstream asks a pack for a tax rate with no date, so a pack whose rates change on a date (Switzerland) could only
+# //// answer for the day the question was asked: a night quoted today for after the change took today's rate (neoffice-maintenance#3513).
+# //// While the block lasts, `frappe.flags.tax_day` is the night being priced or posted; a pack that dates its rates reads it, every
+# //// other pack ignores it. To remove when upstream passes the date of the night to the pack.
+@contextmanager
+def tax_day(day):
+	before = frappe.flags.get("tax_day")
+	frappe.flags.tax_day = str(day)
+	try:
+		yield
+	finally:
+		frappe.flags.tax_day = before
 
 
 def pack_for(property: str | None = None):
