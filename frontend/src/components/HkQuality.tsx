@@ -86,7 +86,10 @@ export function RoomStatusCases({ staff }: { staff: { user: string; full_name: s
             <li key={c.name} className="py-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">{t("Open case")}</span>
+                  {/* //// Neoffice — upstream gives this badge and the button above the same key "Open case", two senses of one
+                      word (a case still open, open a case): French wrote the button as a state. The badge names its sense, so
+                      "Open case" stays the button's key, which is how the other dictionaries translated it. */}
+                  <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">{t("status|Open case")}</span>
                   <b>{c.room_number}</b> · {translate(c.issue)}
                   <span className="text-zinc-400"> · {t("Owner: {who}", { who: name(c.case_owner) })}</span>
                 </span>

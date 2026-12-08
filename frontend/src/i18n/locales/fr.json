@@ -4399,14 +4399,14 @@
   "Open AI settings": "Ouvrir les réglages IA",
   "Open and close tills on": "Ouvrez et fermez les tiroirs-caisses sur",
   "Open balance": "Solde ouvert",
-  "Open bill": "Note ouverte",
+  "Open bill": "Ouvrir la note",
   "Open bill - take payment, settle, invoice →": "Ouvrir la note de client : encaisser, solder, facturer →",
   "Open billing": "Ouvrir la facturation",
   "Open Billing": "Ouvrir Facturation",
   "Open bills": "Notes ouvertes",
   "Open bills · {n}": "Factures ouvertes · {n}",
   "Open bills (": "Notes ouvertes (",
-  "Open case": "Cas ouvert",
+  "Open case": "Ouvrir un cas",
   "Open cashier tills": "Caisses encore ouvertes",
   "Open cashiers": "Caisses ouvertes",
   "Open Claude": "Ouvrir Claude",
@@ -4437,7 +4437,7 @@
   "Open group bill (closed) →": "Ouvrir la note de groupe (clôturée) →",
   "Open group folio": "Ouvrir la note de groupe",
   "Open group folio (bill this event)": "Ouvrir la note de groupe (facturer cet événement)",
-  "Open groups": "Groupes ouverts",
+  "Open groups": "Ouvrir les groupes",
   "Open Groups & Blocks": "Ouvrir Groupes et blocs",
   "Open help": "Ouvrir l'aide",
   "Open in Google Maps": "Ouvrir dans Google Maps",
@@ -7115,5 +7115,6 @@
   "Municipality of residence": "Commune de résidence",
   "Place of birth": "Lieu de naissance",
   "Guest bulletin: open to print and sign": "Fiche d'hôte : ouvrir pour imprimer et faire signer",
-  "Unusual against this property's history": "Inhabituel par rapport à l'historique de l'établissement"
+  "Unusual against this property's history": "Inhabituel par rapport à l'historique de l'établissement",
+  "status|Open case": "Cas ouvert"
 }

@@ -103,6 +103,9 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   `residence_municipality` and `place_of_birth` in the save, kept by the hotel app in three fields of the guest), and the step of the registration card
   gains a link « Guest bulletin: open to print and sign » to `/guest-bulletin?reservation=…`, a page of the hotel app (the bulletin of the
   ordinance on admission, in the language of the hotel). Without `guest.residence` (upstream, any other country) nothing is drawn and nothing is sent.
+- **The badge of an open room status case has its own key** (`frontend/src/components/HkQuality.tsx`, one marked block; two strings
+  in `fr.json`): upstream gives the badge and the « Open case » button one key, so French could only say one of the two. The badge asks
+  for `status|Open case`; a dictionary without it shows the English words. Remove it the day upstream separates the two.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 
