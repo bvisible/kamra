@@ -6,6 +6,21 @@ AGENT_ROLE = "Kamra Agent"
 # //// engine and its agent ("Kamra Agent"); we show the product (the role and the address are technical names and stay).
 AGENT_NAME = ("NeoHôtel", "Service")
 UPSTREAM_AGENT_NAME = ("Kamra", "Agent")
+# //// Neoffice: this account is the app's own, not a person of the hotel. Neoffice's subscription counts desk accounts
+# //// and leaves out every account marked in this field, as it does an external accountant's; an app's own account is
+# //// marked "service". The field and its choices belong to Neoffice's theme: without them the account stays unmarked,
+# //// since a value the field does not offer would refuse the save.
+ACCOUNT_MARK_FIELD = "neo_external_account"
+SERVICE_MARK = "service"
+
+
+# //// Neoffice: see ACCOUNT_MARK_FIELD
+def service_mark() -> dict:
+	"""The mark to write on the service account, empty on a site whose User cannot hold it."""
+	field = frappe.get_meta("User").get_field(ACCOUNT_MARK_FIELD)
+	if field and SERVICE_MARK in (field.options or "").split("\n"):
+		return {ACCOUNT_MARK_FIELD: SERVICE_MARK}
+	return {}
 
 
 # business roles a hotel assigns to staff that no doctype perm creates
@@ -118,6 +133,8 @@ def ensure_agent_identity():
 			"user_type": "System User",
 			"send_welcome_email": 0,
 			"roles": [{"role": AGENT_ROLE}],
+			# //// Neoffice: marked from its first save, so that a site at its limit of accounts does not refuse it
+			**service_mark(),
 		})
 		user.flags.no_welcome_mail = True
 		user.insert(ignore_permissions=True)
@@ -134,6 +151,11 @@ def ensure_agent_identity():
 		if AGENT_ROLE not in {r.role for r in user.roles}:
 			user.append("roles", {"role": AGENT_ROLE})
 			dirty = True
+		# //// Neoffice: an account made before the mark takes it (service_mark)
+		for fieldname, value in service_mark().items():
+			if user.get(fieldname) != value:
+				user.set(fieldname, value)
+				dirty = True
 		if dirty:
 			user.save(ignore_permissions=True)
 

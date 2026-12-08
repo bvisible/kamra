@@ -122,6 +122,8 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   `/marketplace` lead back to Today and leave every menu (`HIDDEN_SCREENS`), the help chat and the « Ask … Agent » button of
   End of Day are gone, the settings pages of the agent's key and of usage reporting are not listed (`HIDDEN_SETTINGS`), nor
   is the paid concierge offered. The service account itself stays: the public booking page and the guest check-in act as it.
+  It is marked as an app's own account (`install.py`: `neo_external_account = "service"`, a field of Neoffice's theme),
+  so it takes none of the desk accounts of the subscription.
 - **Nothing is sent to upstream by itself** (`kamra/telemetry.py`, `kamra/health.py`): upstream reports usage to kamrapms.com
   every day, on by default, from any site with the app installed, and looks for a newer release on GitHub twice a day. Both are
   off unless `site_config.json` says `kamra_telemetry: 1` / `kamra_update_check: 1`.
