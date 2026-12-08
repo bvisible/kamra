@@ -192,7 +192,7 @@ def _apps_check() -> dict:
 		"apps",
 		"Installed apps",
 		"passed",
-		f"kamra + frappe present.{extra}",
+		f"NeoHôtel + Frappe present.{extra}",  # //// Neoffice: the product's name, read on System Health
 	)
 
 
