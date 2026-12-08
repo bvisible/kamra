@@ -241,12 +241,18 @@ def _send_bulk(property: str, accounts: list[str], kind: str, month: str | None,
 			frappe.log_error(title=f"Bulk {kind} email failed for {account}")
 			failed.append(account)
 	from kamra.night_audit import alert_staff
-	what = _("month-end bills for {0}").format(month) if kind == "monthly" else _("statements")
-	lines = [_("Sent {0} to {1} companies.").format(what, len(sent))]
-	if failed:
-		names = frappe.get_all("City Ledger Account", filters={"name": ("in", failed)}, pluck="company")
-		lines.append(_("Not sent, see the Error Log: {0}").format(", ".join(names)))
-	alert_staff(property, ("Finance",), _("Company emails at {0}").format(property), "<br>".join(lines))
+	names = frappe.get_all("City Ledger Account", filters={"name": ("in", failed)},
+	                       pluck="company") if failed else []
+
+	# //// Neoffice — built per reader (see alert_staff): this runs in a background job, which speaks English
+	def body():
+		what = _("month-end bills for {0}").format(month) if kind == "monthly" else _("statements")
+		lines = [_("Sent {0} to {1} companies.").format(what, len(sent))]
+		if failed:
+			lines.append(_("Not sent, see the Error Log: {0}").format(", ".join(names)))
+		return "<br>".join(lines)
+
+	alert_staff(property, ("Finance",), lambda: _("Company emails at {0}").format(property), body)
 	return {"sent": sent, "failed": failed}
 
 
@@ -467,15 +473,21 @@ def send_property_reminders(property: str) -> dict:
 			             "stage": stage, "amount": amount})
 	if sent or no_email:
 		from kamra.night_audit import alert_staff
-		stages = {"pre": _("due in 3 days"), "due": _("due today"),
-		          "late": _("15 days overdue")}
-		lines = [_("{0}: reminder sent for {1} ({2})").format(
-			s["company"], s["folio"], stages[s["stage"]]) for s in sent]
-		if no_email:
-			lines.append(_("Not sent, no billing contact email: {0}").format(
-				", ".join(no_email)))
+
+		# //// Neoffice — built per reader (see alert_staff): the daily job speaks English
+		def body():
+			stages = {"pre": _("due in 3 days"), "due": _("due today"),
+			          "late": _("15 days overdue")}
+			lines = [_("{0}: reminder sent for {1} ({2})").format(
+				s["company"], s["folio"], stages[s["stage"]]) for s in sent]
+			if no_email:
+				lines.append(_("Not sent, no billing contact email: {0}").format(
+					", ".join(no_email)))
+			return "<br>".join(lines)
+
+		# //// Neoffice — subject and body are built per reader
 		alert_staff(property, ("Finance",),
-		            _("Payment reminders at {0}").format(property), "<br>".join(lines))
+		            lambda: _("Payment reminders at {0}").format(property), body)
 	return {"sent": sent, "no_email": no_email}
 
 

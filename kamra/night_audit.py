@@ -40,9 +40,17 @@ import inspect
 import json
 import re
 
+# //// Neoffice — the staff alerts are built per reader (alert_staff)
+from collections.abc import Callable
+
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, getdate, now_datetime
+
+# //// Neoffice — the language of each reader
+from frappe.translate import get_user_lang, print_language
+
+# //// Neoffice — formatdate: the day written the way the site writes it, in the alerts
+from frappe.utils import cint, flt, formatdate, getdate, now_datetime
 
 from kamra.authz import require_perm, require_roles
 
@@ -1261,8 +1269,10 @@ def record_run(property: str, trigger: str, fn):
 		           "Skipped" if refused else "Failed", msg, started)
 		if not refused and trigger == "Scheduled":
 			name = frappe.db.get_value("Property", property, "property_name") or property
-			alert_staff(property, ("Hotel Admin",), f"Night audit failed - {name}",
-			            f"{name}: the scheduled night audit failed: {msg}")
+			# //// Neoffice — built per reader (see alert_staff)
+			alert_staff(property, ("Hotel Admin",),
+			            lambda: _("Night audit failed - {0}").format(name),
+			            lambda: _("{0}: the scheduled night audit failed: {1}").format(name, msg))
 		frappe.db.commit()  # nosemgrep: frappe-manual-commit -- the failure log must survive the caller's rollback
 		raise
 	if out is None:
@@ -1344,34 +1354,50 @@ def next_auto_run(property: str, bd, now) -> str | None:
 
 # --- scheduled hold ------------------------------------------------------------
 
-def alert_staff(property: str, roles: tuple[str, ...], subject: str, body: str) -> int:
+# //// Neoffice — `subject` and `body` may be functions: the text is then built in each reader's language
+def alert_staff(property: str, roles: tuple[str, ...], subject: str | Callable[[], str],
+                body: str | Callable[[], str]) -> int:
 	"""In-app notification (the bell) plus email to every enabled user holding
 	one of `roles`. WhatsApp is deliberately not used here. Best effort: one
-	recipient failing never stops the rest. Returns the recipient count."""
+	recipient failing never stops the rest. Returns the recipient count.
+	`subject` and `body` are a text, or a function that returns it."""
+	# //// Neoffice — each person reads the alert in their own language. Upstream sends the text the caller built,
+	# //// and these callers are background jobs, which speak English: a French-speaking hotel was mailed in English
+	# //// every night. A function is called once per reader, under that reader's language.
+	def said(text):
+		return text() if callable(text) else text
+
 	users = set(frappe.get_all("Has Role", filters={
 		"role": ("in", list(roles)), "parenttype": "User"}, pluck="parent"))
 	users = frappe.get_all("User", filters={
 		"name": ("in", list(users) or [""]), "enabled": 1,
 		"user_type": "System User"}, fields=["name", "email"])
 	for u in users:
-		try:
-			frappe.get_doc({"doctype": "Notification Log", "for_user": u.name,
-			                "type": "Alert", "subject": subject,
-			                "email_content": body,
-			                "document_type": "Property", "document_name": property,
-			                }).insert(ignore_permissions=True)
-		except Exception:
-			frappe.log_error(title=f"Night audit alert (in-app) failed: {u.name}")
-		if u.email:
+		# //// Neoffice — everything this person gets is written under this person's language
+		with print_language(get_user_lang(u.name)):
+			title, message = said(subject), said(body)
 			try:
-				frappe.sendmail(recipients=[u.email], subject=subject,
-				                message=body, delayed=True)
+				# //// Neoffice — the translated title and message, not what the caller passed
+				frappe.get_doc({"doctype": "Notification Log", "for_user": u.name,
+				                "type": "Alert", "subject": title,
+				                "email_content": message,
+				                "document_type": "Property", "document_name": property,
+				                }).insert(ignore_permissions=True)
 			except Exception:
-				frappe.log_error(title=f"Night audit alert (email) failed: {u.name}")
+				frappe.log_error(title=f"Night audit alert (in-app) failed: {u.name}")
+			# //// Neoffice — (indented under print_language, with the translated texts)
+			if u.email:
+				try:
+					frappe.sendmail(recipients=[u.email], subject=title,
+					                message=message, delayed=True)
+				except Exception:
+					frappe.log_error(title=f"Night audit alert (email) failed: {u.name}")
 	# and the Kamra bell, for the finance team of this property
 	from kamra.notifications import record
-	record(property, "finance", subject, doctype="Property", name=property,
-	       route="/end-of-day")
+	# //// Neoffice — one line that everybody reads: the language of the site
+	with print_language(frappe.db.get_default("lang")):
+		record(property, "finance", said(subject), doctype="Property", name=property,
+		       route="/end-of-day")
 	return len(users)
 
 
@@ -1391,8 +1417,14 @@ def hold_and_alert(property: str, bd: str, blockers: list[dict]) -> dict:
 	                                        for c in blockers]})
 	try:
 		name = frappe.db.get_value("Property", property, "property_name") or property
-		alert_staff(property, ("Hotel Admin", "Finance"),
-		            f"Night audit held - {name}", f"{name}: {msg}")
+		# //// Neoffice — built per reader (see alert_staff), the names of the checks included; `msg` above stays
+		# //// the English line of the activity log
+		alert_staff(
+			property, ("Hotel Admin", "Finance"),
+			lambda: _("Night audit held - {0}").format(name),
+			lambda: _("{0}: Night audit for {1} was held - {2}. The business date was not rolled. Resolve or "
+			          "acknowledge the checks and run the audit from End of Day.").format(
+				name, formatdate(bd), "; ".join(f"{_(c['title'])}: {c['count']}" for c in blockers)))
 	except Exception:
 		frappe.log_error(title=f"Night audit hold alert failed: {property}")
 	return {"held": True, "business_date": bd,

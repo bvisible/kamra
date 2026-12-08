@@ -1897,7 +1897,14 @@ def _nightly_audit_property(property: str, today) -> dict | None:
 		       f"days on its own. Check in-house stays and arrivals, then close "
 		       f"the open days from End of Day.")
 		log.warning(f"Night audit not run for {property}: {msg}")
-		na.alert_staff(property, ("Hotel Admin", "Finance"),
-		               f"Night audit behind - {name}", f"{name}: {msg}")
+		# //// Neoffice — the mail is built per reader (see alert_staff); the log line above stays in English
+		from frappe import _
+		from frappe.utils import formatdate
+		na.alert_staff(
+			property, ("Hotel Admin", "Finance"),
+			lambda: _("Night audit behind - {0}").format(name),
+			lambda: _("{0}: The business date is {1}, {2} days behind today. The scheduled night audit only "
+			          "catches up {3} days on its own. Check in-house stays and arrivals, then close the open "
+			          "days from End of Day.").format(name, formatdate(bd), behind, NIGHTLY_CATCH_UP_DAYS))
 		return {"skipped": True, "business_date": str(bd), "message": msg}
 	return run_night_audit(property, mode="scheduled")
