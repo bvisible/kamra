@@ -127,6 +127,9 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
 - **Nothing is sent to upstream by itself** (`kamra/telemetry.py`, `kamra/health.py`): upstream reports usage to kamrapms.com
   every day, on by default, from any site with the app installed, and looks for a newer release on GitHub twice a day. Both are
   off unless `site_config.json` says `kamra_telemetry: 1` / `kamra_update_check: 1`.
+- **A new browser starts on the account's hotel** (`lib/api.ts`, `components/PropertyGate.tsx`, `HkApp.tsx`, `onboarding.py`,
+  marked): upstream starts on its demonstration property, which no Neoffice site has (a 500 in the settings, no room in the
+  housekeeping app). On a phone the language list is a globe alone (`AppShell.tsx`), so the top bar fits.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 

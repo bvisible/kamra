@@ -9,6 +9,7 @@ import {
   useOutletContext,
 } from "react-router-dom"
 import AppShell, { type ShellContext } from "./AppShell"
+import PropertyGate from "./components/PropertyGate" //// Neoffice
 const Login = lazy(() => import("./screens/Login"))
 const UpdatePassword = lazy(() => import("./screens/UpdatePassword"))
 import { useAuth } from "./lib/auth"
@@ -209,7 +210,8 @@ export default function App() {
             into /kamra); signed-in change-password uses the same screen */}
         <Route path="update-password" element={<UpdatePassword />} />
         <Route element={<RequireAuth />}>
-          <Route element={<AppShell />}>
+          {/* //// Neoffice — the desk waits for the account's hotel (components/PropertyGate.tsx) */}
+          <Route element={<PropertyGate><AppShell /></PropertyGate>}>
           <Route index element={<Home />} />
           <Route path="apps" element={<AppLauncher />} />
           {/* //// Neoffice — an old link to the assistant or the shop lands on the day's screen (lib/neoffice.ts) */}

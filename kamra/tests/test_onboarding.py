@@ -74,6 +74,11 @@ class OnboardingTestCase(AuditTestCase):
 		keys = {i["key"]: i for i in onboarding.setup_checklist(NAME)["items"]}
 		self.assertTrue(keys["outlets"]["done"])
 
+	# //// Neoffice — added test: a browser may name a hotel the site does not have
+	def test_a_hotel_the_site_does_not_have_is_refused_not_a_crash(self):
+		with self.assertRaises(frappe.DoesNotExistError):
+			onboarding.setup_checklist("UT No Such Hotel")
+
 	def test_all_done_is_one_hundred_percent_shape(self):
 		self.setup()
 		out = onboarding.setup_checklist(NAME)

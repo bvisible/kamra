@@ -7,6 +7,7 @@ import {
   logout,
   uploadTo,
   whoami,
+  chooseProperty, //// Neoffice
 } from "../lib/api"
 import { subscribeRealtime } from "../lib/realtime"
 import { Badge } from "../components/ui/badge"
@@ -96,7 +97,9 @@ export default function HkApp() {
           w.user === "Administrator" ||
             hasPerm(w.can ?? null, w.roles ?? [], "Housekeeping Task", "supervise", SUPERVISOR_ROLES),
         )
-        setAuth(w.user === "Guest" ? "anon" : "ok")
+        //// Neoffice — know the account's hotel before the queue is asked for (lib/api.ts)
+        if (w.user === "Guest") setAuth("anon")
+        else chooseProperty().finally(() => setAuth("ok"))
       })
       .catch((e) => {
         // an unreachable server is not a sign-out - keep trying quietly

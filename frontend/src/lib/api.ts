@@ -577,6 +577,17 @@ export interface PropertyRow {
 export const myProperties = () =>
   call<PropertyRow[]>("kamra.api.my_properties")
 
+//// Neoffice — upstream starts on its demonstration property when this browser has stored none. No Neoffice site
+//// has it: a new browser asked about a hotel that does not exist (the settings answered 500, the housekeeping app
+//// showed no room). Take the account's first hotel before any screen asks about one.
+export const hasStoredProperty = () => Boolean(localStorage.getItem("kamra_property"))
+
+export async function chooseProperty() {
+  if (hasStoredProperty()) return
+  const [first] = await myProperties().catch(() => [] as PropertyRow[])
+  if (first) setCurrentProperty(first.name)
+}
+
 export const getSnapshot = (date?: string) =>
   call<Snapshot>("kamra.api.front_desk_snapshot", {
     property: getCurrentProperty(),

@@ -81,6 +81,10 @@ def setup_checklist(property: str) -> dict:
 		"Property", property,
 		["country", "currency", "gstin", "property_kind", "booking_engine_enabled", "setup_wants"],
 		as_dict=True)
+	# //// Neoffice — upstream read the fields of a property it had not found: a browser naming a hotel the site does
+	# //// not have got a 500
+	if not prop:
+		frappe.throw(_("{0} {1} not found").format(_("Property"), property), frappe.DoesNotExistError)
 	mods = _modules(property)
 	wants = set((prop.setup_wants or "").split(","))
 	n = lambda dt, **f: frappe.db.count(dt, {"property": property, **f})  # noqa: E731
