@@ -1550,7 +1550,9 @@ export function NightAuditScheduleCard({ property }: { property: string }) {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-start justify-between gap-3">
+        {/* //// Neoffice — upstream keeps the button beside the title: in French it pushed the page past a 360 px
+            phone. On a phone it goes under the title. */}
+        <div className="flex items-start justify-between gap-3 max-sm:flex-wrap">
           <div>
             <CardTitle>{t("Night audit runs")}</CardTitle>
             {data && (
