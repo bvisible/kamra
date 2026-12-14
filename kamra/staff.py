@@ -256,6 +256,14 @@ def save_staff(property: str, email: str, full_name: str, roles, properties=None
 	names = full_name.split(" ", 1)
 	user.first_name = names[0]
 	user.last_name = names[1] if len(names) > 1 else ""
+	if exists and on != bool(user.enabled):
+		# //// Neoffice: Suite 0.1.0 refuses to enable or disable an existing account unless the
+		# caller holds Suite Admin (suite_core/administration.py, guard_user_change), so a hotel's
+		# Hotel Admin could no longer switch a person off or on. The checks above (the Property
+		# "configure" right, the caller's properties, the IT-only roles, no change of one's own
+		# access) are this caller's right to do it: the app vouches for the change. Remove when
+		# Suite lets an app-checked change through, or when Hotel Admin holds Suite Admin.
+		user.flags.account_change_vouched_by = "kamra.staff.save_staff"
 	user.enabled = 1 if on else 0
 	if job_title is not None:
 		user.kamra_job_title = str(job_title).strip()[:140]

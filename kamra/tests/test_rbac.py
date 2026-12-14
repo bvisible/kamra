@@ -20,6 +20,9 @@ import json
 import os
 import pkgutil
 
+# //// Neoffice: the test of the Suite guard below spies on the document's save
+from unittest.mock import patch
+
 import frappe
 from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase
@@ -423,6 +426,37 @@ class RbacTestCase(IntegrationTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			self._save_staff("rbac.sock@test.local", ["Hotel Admin"])
 		self._save_staff("rbac.sock@test.local", [ROLE])  # its own role is fine
+
+	# //// Neoffice: added test, no upstream equivalent (upstream has no Suite guard on User.enabled)
+	def test_a_hotel_admin_who_is_no_suite_admin_turns_an_account_off_and_on(self):
+		"""Suite 0.1.0 refuses to enable or disable an existing account unless the
+		caller holds Suite Admin, whatever the app checked before. The hotel's
+		staff manager is no Suite Admin: the app vouches for the change it has
+		already authorised, and only for a change of `enabled`.
+		Where Suite is not installed the first two checks are the only proof."""
+		from kamra.staff import save_staff
+		target = _user("rbac.switch@test.local", "Front Desk")
+		gm = _user("rbac.gm@test.local", "Hotel Admin")
+		self.assertNotIn("Suite Admin", frappe.get_roles(gm))
+		vouched = []
+		real_save = frappe.core.doctype.user.user.User.save
+
+		def spy(doc, *args, **kwargs):
+			vouched.append(doc.flags.get("account_change_vouched_by"))
+			return real_save(doc, *args, **kwargs)
+
+		def run(enabled, full_name="Rbac Person"):
+			return save_staff(property=_property(HOME), email=target, full_name=full_name,
+			                  roles=json.dumps(["Front Desk"]), enabled=enabled)
+
+		self.as_user(gm)
+		with patch.object(frappe.core.doctype.user.user.User, "save", spy):
+			run(0)
+			self.assertEqual(frappe.db.get_value("User", target, "enabled"), 0)
+			run(1)
+			self.assertEqual(frappe.db.get_value("User", target, "enabled"), 1)
+			run(1, "Rbac Renamed")  # no change of `enabled`: nothing to vouch for
+		self.assertEqual(vouched, ["kamra.staff.save_staff", "kamra.staff.save_staff", None])
 
 	def test_a_role_with_rights_outside_kamra_is_not_hotel_assignable(self):
 		from kamra.staff import role_names
