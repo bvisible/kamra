@@ -458,6 +458,26 @@ class RbacTestCase(IntegrationTestCase):
 			run(1, "Rbac Renamed")  # no change of `enabled`: nothing to vouch for
 		self.assertEqual(vouched, ["kamra.staff.save_staff", "kamra.staff.save_staff", None])
 
+	# //// Neoffice: added test, no upstream equivalent (upstream has no Suite guard on User.enabled)
+	def test_a_hotel_admin_cannot_switch_off_a_site_administrator_or_a_person_who_is_no_hotel_staff(self):
+		"""The vouch for a change of `enabled` covers the hotel's own staff only: an account that holds Suite Admin,
+		and an account that holds no Kamra role, stay with Suite's guard, which refuses a caller who is no Suite
+		Admin. Nothing of the account changes."""
+		from kamra.staff import save_staff
+		admin = _user("rbac.siteadmin@test.local", "Front Desk", "Suite Admin")
+		other = _user("rbac.nonhotel@test.local", "HR Manager")
+		gm = _user("rbac.gm2@test.local", "Hotel Admin")
+		self.assertNotIn("Suite Admin", frappe.get_roles(gm))
+		self.as_user(gm)
+		for target, roles in ((admin, ["Front Desk"]), (other, ["Front Desk"])):
+			with self.assertRaises(frappe.PermissionError, msg=target):
+				save_staff(property=_property(HOME), email=target, full_name="Rbac Person",
+				           roles=json.dumps(roles), enabled=0)
+			self.assertEqual(frappe.db.get_value("User", target, "enabled"), 1, target)
+		# the roles of the refused accounts are what they were
+		self.assertIn("Suite Admin", frappe.get_roles(admin))
+		self.assertNotIn("Front Desk", frappe.get_roles(other))
+
 	def test_a_role_with_rights_outside_kamra_is_not_hotel_assignable(self):
 		from kamra.staff import role_names
 		_grant(*SOP)

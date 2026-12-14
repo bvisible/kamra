@@ -72,6 +72,8 @@ def role_names() -> tuple:
 	"""Built-in roles, then the hotel's own (see custom_roles)."""
 	return ROLE_NAMES + tuple(custom_roles())
 IT_ONLY = ("System Manager",)
+# //// Neoffice: the roles of an account that only a Suite Admin switches on or off, whatever Kamra checked
+SUITE_ADMINISTRATION = ("Suite Admin", "System Manager")
 NEVER_LISTED = ("Administrator", "Guest")
 
 
@@ -263,7 +265,10 @@ def save_staff(property: str, email: str, full_name: str, roles, properties=None
 		# "configure" right, the caller's properties, the IT-only roles, no change of one's own
 		# access) are this caller's right to do it: the app vouches for the change. Remove when
 		# Suite lets an app-checked change through, or when Hotel Admin holds Suite Admin.
-		user.flags.account_change_vouched_by = "kamra.staff.save_staff"
+		# //// Neoffice: the vouch is for the hotel's own staff only (a Kamra role, no administrator's
+		# role): an administrator's account, or one that is no hotel staff, stays with Suite's guard.
+		if before["roles"] and not set(held) & set(SUITE_ADMINISTRATION):
+			user.flags.account_change_vouched_by = "kamra.staff.save_staff"
 	user.enabled = 1 if on else 0
 	if job_title is not None:
 		user.kamra_job_title = str(job_title).strip()[:140]
