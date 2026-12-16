@@ -15,4 +15,5 @@ these files cannot.
 | `frontend/public/apple-touch-180.png`, `frontend/public/favicon-32.png` | Upstream's icons replaced by the Neoffice icon of the design system: the product shows as NeoHôtel, which has no mark of its own. An image cannot carry a marker. |
 | `frontend/public/manifest.webmanifest` | The installed application is named NeoHôtel, with the Neoffice icon (`npm run brand:check` holds it). JSON cannot carry a marker. |
 | `frontend/package.json` | One script added, `brand:check` (`scripts/neoffice-brand-check.mjs`). JSON cannot carry a marker. |
+| `package.json` | Root `build` script guarded as in our other forks: an instance keeps the committed app (`[skip-build]`), only `FORCE_REBUILD=1` builds. Upstream's runs `npm install` and Vite on every `bench build`, and Vite empties `kamra/public/frontend` first. JSON cannot carry a marker. |
 | `kamra/translations/es.csv`, `pt.csv`, `ar.csv`, `zh.csv` | The lines whose English source is a server message renamed to NeoHôtel carry the new name on both sides, so the translation still applies. CSV cannot carry a marker. |
