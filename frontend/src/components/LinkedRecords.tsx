@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Building2,
-  ExternalLink,
+  ExternalLink, //// Neoffice — the way to the invoice of the bill, below
   PartyPopper,
   Receipt,
   UserCircle2,
@@ -27,7 +27,7 @@ interface Links {
     status: string
     balance: number
     invoice_number: string | null
-    invoice_url?: string | null
+    invoice_url?: string | null //// Neoffice — the bill's invoice in the accounts (neohotel answers it)
   }[]
   company: string | null
   group_booking: string | null

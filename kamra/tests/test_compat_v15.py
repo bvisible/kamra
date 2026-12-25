@@ -105,3 +105,47 @@ class CompatV15TestCase(AuditTestCase):
 				continue
 			found |= {(d["name"], x["fieldname"]) for x in d.get("fields", []) if "_seen" in (x.get("fieldname") or "")}
 		self.assertEqual(found, restored)
+
+	def test_a_role_holds_the_rights_kamra_ships_and_no_other(self):
+		"""A new Custom DocPerm is born with "read" and "export" on: housekeeping read the till's sessions (compat_v15.seed_grants)."""
+		wrong = []
+		for doctype, d in compat_v15._shipped_doctypes().items():
+			rights = compat_v15.RIGHTS | {t["perm_type"] for t in compat_v15._shipped_types() if t["doc_type"] == doctype}
+			shipped, held = {}, {}
+			for into, rows in ((shipped, d.get("permissions") or []),
+			                   (held, frappe.get_all("Custom DocPerm", filters={"parent": doctype}, fields=["*"]))):
+				for r in rows:
+					into.setdefault((r["role"], frappe.utils.cint(r.get("permlevel")), frappe.utils.cint(r.get("if_owner"))), set()).update(
+						x for x in rights if frappe.utils.cint(r.get(x)))
+			wrong += [(doctype, *key, sorted(held.get(key, set()) ^ given)) for key, given in shipped.items()
+			          if held.get(key, set()) != given]
+		self.assertEqual(wrong, [])
+
+	def test_what_the_copy_gave_beyond_is_taken_back_and_nothing_else(self):
+		row = frappe.db.get_value("Custom DocPerm", {"parent": "Cashier Session", "role": "Housekeeping", "permlevel": 0})
+		kept = frappe.db.get_value("Custom DocPerm", {"parent": "Folio", "role": "Front Desk", "permlevel": 0, "read": 1})
+		before = frappe.db.get_value("Custom DocPerm", kept, "*", as_dict=True)
+		frappe.db.set_value("Custom DocPerm", row, {"read": 1, "export": 1})
+		self.assertGreaterEqual(compat_v15.take_back_unshipped(), 2)
+		self.assertEqual(frappe.db.get_value("Custom DocPerm", row, ["read", "export"]), (0, 0))
+		self.assertEqual(frappe.db.get_value("Custom DocPerm", kept, "*", as_dict=True), before)
+		self.assertEqual(compat_v15.take_back_unshipped(), 0)
+
+	def test_no_custom_right_is_asked_of_frappe_itself(self):
+		"""Merge guard: Frappe 15 answers no to every custom right, and hdel() takes one key: both go through this file or a loop."""
+		root, custom, left = pathlib.Path(frappe.get_app_path("kamra")), set(compat_v15.ptype_names()), []
+		for f in sorted(root.rglob("*.py")):
+			if "tests" in f.parts or f.name == "compat_v15.py":
+				continue
+			for node in ast.walk(ast.parse(f.read_text())):
+				if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+					continue
+				what = ast.unparse(node.func)
+				asked = [a.value for a in [*node.args, *(k.value for k in node.keywords if k.arg == "ptype")]
+				         if isinstance(a, ast.Constant)]
+				if what in ("frappe.has_permission", "frappe.permissions.has_permission") and custom.intersection(
+						a for a in asked if isinstance(a, str)):
+					left.append(f"{f.relative_to(root)}:{node.lineno} {what}")
+				if node.func.attr == "hdel" and len(node.args) == 2 and isinstance(node.args[1], (ast.List, ast.ListComp, ast.Tuple)):
+					left.append(f"{f.relative_to(root)}:{node.lineno} hdel of several keys")
+		self.assertEqual(left, [])

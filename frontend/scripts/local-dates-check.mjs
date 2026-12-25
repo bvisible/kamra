@@ -27,6 +27,7 @@ function load(file, imports = {}) {
   return api
 }
 const i18n = load("src/lib/i18n.ts", {
+  "./neoffice": load("src/lib/neoffice.ts"), //// Neoffice — the product's name in every sentence, which i18n.ts imports here
   react: require("react"),
   "./dir": { getLang: () => language },
   "./locales": { dictionaryFor: (key) => dictionaries[key] ?? {} },

@@ -1,0 +1,1 @@
+import{j as i}from"./vendor-DUQ6bMAr.js";import{N as s}from"./nationalities-BQeiTKYs.js";function m(o){return i.jsx("datalist",{id:o.id,children:s.map(([t,r])=>i.jsx("option",{value:t,label:r},t))})}export{m as N};

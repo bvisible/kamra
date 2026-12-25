@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import hmac
 import json
+from urllib.parse import unquote
 
 import frappe
 from werkzeug.wrappers import Response
 
+from kamra.compat_v15 import response_headers  # //// Neoffice
 from kamra.mcp_oauth import (
 	authorization_server_doc,
 	handle_authorize_get,
@@ -28,7 +30,7 @@ from kamra.mcp_oauth import (
 )
 from kamra.mcp_access import (
 	access_refusal,
-	mcp_level,
+	grant_level,
 	permitted_tools,
 	property_policy,
 	tool_refusal,
@@ -79,6 +81,10 @@ def authenticate():
 	request = getattr(frappe.local, "request", None)
 	if not request or request.path != "/mcp" or mcp_disabled():
 		return
+	if frappe.form_dict.get("cmd"):
+		# Frappe would run `cmd` as an endpoint and never reach the MCP
+		# dispatcher: the token is good for MCP calls and nothing else
+		return
 	grant = _bearer(request)
 	if grant and frappe.db.get_value("User", grant.user, "enabled"):
 		frappe.set_user(grant.user)  # nosemgrep: frappe-setuser -- validated Kamra OAuth bearer, scoped to /mcp; Frappe still enforces the user's IP restrictions
@@ -107,7 +113,7 @@ def after_request(request, response):
 	challenge = _auth_challenge()
 	response.headers["WWW-Authenticate"] = challenge
 	# Frappe applies these headers after its own set_authenticate_headers().
-	frappe.local.response_headers["WWW-Authenticate"] = challenge
+	response_headers(frappe.local)["WWW-Authenticate"] = challenge  # //// Neoffice — Frappe 15 too (compat_v15.py)
 
 
 def _auth_challenge() -> str:
@@ -252,7 +258,7 @@ def _api_key(request):
 
 	from kamra.authz import restricted_properties
 	allowed = restricted_properties(user)
-	wanted = (request.headers.get("X-Kamra-Property") or "").strip()
+	wanted = unquote((request.headers.get("X-Kamra-Property") or "").strip()).strip()
 	if wanted:
 		if (allowed is not None and wanted not in allowed) or \
 				not frappe.db.exists("Property", wanted):
@@ -337,7 +343,7 @@ def _dispatch_method(method: str, params: dict, grant) -> dict:
 		return {}
 	if method == "tools/list":
 		tools = permitted_tools(allowed_tools(property=grant.property),
-		                        mcp_level(grant.user), property_policy(grant.property))
+		                        grant_level(grant), property_policy(grant.property))
 		return {"tools": mcp_tool_list(tools)}
 	if method == "tools/call":
 		return _tools_call(params, grant)
@@ -353,7 +359,7 @@ def _tools_call(params: dict, grant) -> dict:
 			"content": [{"type": "text", "text": f"Unknown tool: {name}"}],
 			"isError": True,
 		}
-	refused = tool_refusal(spec, mcp_level(grant.user), property_policy(grant.property))
+	refused = tool_refusal(spec, grant_level(grant), property_policy(grant.property))
 	if refused:
 		return {"content": [{"type": "text", "text": refused}], "isError": True}
 	try:

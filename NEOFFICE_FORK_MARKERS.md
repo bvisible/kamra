@@ -7,8 +7,8 @@ these files cannot.
 | Artifact | Why |
 |---|---|
 | `kamra/public/frontend/**` | The built single-page app, committed as upstream commits it. Rebuilt with `npm run build` in `frontend/` after a change to `frontend/` or a merge. |
-| `frontend/src/i18n/locales/fr.json` | Added file, data only: the French dictionary (7,104 keys, one per entry of `catalog.csv`), translated with the vocabulary of the hotel space, then reviewed. JSON cannot carry a `////` comment; the rule is in `NEOFFICE.md`. `npm run i18n:coverage` lists any string of `catalog.csv` still missing here. The names of the End of Day checks are those of the staff alert e-mails (`neohotel/locale/fr.po`), so the screen and the e-mail say the same words, with one entry beyond the catalogue (`Unusual against this property's history`); an entry where « Open » names a state is never written as an order, and a button that opens something is never written as a state. |
-| `frontend/src/i18n/locales/de.json` | Upstream's German dictionary with a few Neoffice entries (the reception's card of the meals the restaurant's till put on the rooms, `components/MealsOnTheRooms.tsx`; the two sentences of System Health under the product's name; the setting of the night audit alerts), translated with the hotel space's vocabulary. JSON cannot carry a `////` comment; the reason is here and in `NEOFFICE.md`. |
+| `frontend/src/i18n/locales/fr.json` | Added file, data only: the French dictionary (7,514 keys, one per entry of `catalog.csv` and a few of our own), translated with the vocabulary of the hotel space, then reviewed. JSON cannot carry a `////` comment; the rule is in `NEOFFICE.md`. `npm run i18n:coverage` lists any string of `catalog.csv` still missing here. The names of the End of Day checks are those of the staff alert e-mails (`neohotel/locale/fr.po`), so the screen and the e-mail say the same words, with one entry beyond the catalogue (`Unusual against this property's history`); an entry where « Open » names a state is never written as an order, and a button that opens something is never written as a state. |
+| `frontend/src/i18n/locales/de.json` | Upstream's German dictionary with a few Neoffice entries (the reception's card of the meals the restaurant's till put on the rooms, `components/MealsOnTheRooms.tsx`; the two sentences of System Health under the product's name; the setting of the night audit alerts) and the 122 entries v2.8.13 left without German, translated with the hotel space's vocabulary. JSON cannot carry a `////` comment; the reason is here and in `NEOFFICE.md`. |
 | `frontend/src/i18n/catalog.csv` | Upstream catalogue of the UI strings with one Neoffice row: `Individual`, the booking type the server keeps in English, shown translated in the « Type » column of the reservations list (`screens/configs.ts`, marked; translated in the catalogue's languages and in French). CSV cannot carry a `////` comment; the reason is here. |
 | `frontend/src/i18n/languages.json` | Upstream registry of UI languages with one Neoffice row: `fr` (Français), so the desk's French users get French in the framed Hotel space. JSON cannot carry a `////` comment; the reason is here. |
 | `kamra/kamra/doctype/property/property.json` | Upstream's Indian defaults of a new hotel removed (`timezone` Asia/Kolkata, `country` India, `currency` INR): a new hotel takes the instance's zone, country and currency in `Property.before_insert` (marked there), and never moves the ERP's clock (`on_update`, marked). A first hotel had put a whole ERP on Calcutta time (neoffice-maintenance#3433, 27.11.2026). Also the `5000` default of `security_deposit_amount` removed (a leftover of India: a new hotel asked a refundable deposit of 5,000 in its own currency on every stay; a hotel that wants a deposit sets it). JSON cannot carry a marker. |
@@ -17,3 +17,26 @@ these files cannot.
 | `frontend/package.json` | Two scripts added, `brand:check` (`scripts/neoffice-brand-check.mjs`) and `desk-language:check` (`scripts/neoffice-desk-language-check.mjs`). JSON cannot carry a marker. |
 | `package.json` | Root `build` script guarded as in our other forks: an instance keeps the committed app (`[skip-build]`), only `FORCE_REBUILD=1` builds. Upstream's runs `npm install` and Vite on every `bench build`, and Vite empties `kamra/public/frontend` first. JSON cannot carry a marker. |
 | `kamra/translations/es.csv`, `pt.csv`, `ar.csv`, `zh.csv` | The lines whose English source is a server message renamed to NeoHôtel carry the new name on both sides, so the translation still applies. CSV cannot carry a marker. |
+
+## Contracts: what a merge must not undo
+
+Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, « What upstream sets for a whole site is held to the hotel ».
+
+| Contract | Rule | Pattern | Why |
+| --- | --- | --- | --- |
+| `kamra/hooks.py` | absent | `^website_context` | Kamra's icon and splash screen would replace those of every site it is installed on |
+| `kamra/hooks.py` | absent | `^\s*"frappe\..*"kamra\.sso\.` | the sign-in and the password reset of an instance are the ERP's, not the hotel's |
+| `kamra/hooks.py` | absent | `^_key\["validate"\]` | a shop or a portal may let its customers make an account with a sign-in key |
+| `kamra/hooks.py` | absent | `^website_redirects = \[\s*[{*]` | upstream's redirects would send a site's own /book page and every password link into /kamra |
+| `kamra/hooks.py` | present | `"kamra\.compat_v15\.prepare_process"` | Frappe 15 keeps the hooks in its cache: what compat_v15 changes in Frappe is set before each request and job |
+| `kamra/guest_contact.py` | present | `not is_hotel_request\(path, form\)` | the phones, prints and exports of the ERP are not the hotel's to mask |
+| `kamra/guest_contact.py` | present | `doc\.meta\.module != "Kamra"` | the hook runs on every document of the site |
+| `kamra/session_guard.py` | present | `startswith\(\("kamra\.", "neohotel\."\)\)` | a queued job of the ERP runs even when its account was switched off since |
+| `kamra/authz.py` | present | `"attached_to_doctype": \["in", list\(_GUEST_FILES\)\]` | Frappe's own rule answers for the private files of the ERP |
+| `kamra/compat_v15.py` | present | `^def guard_guest_files` | Frappe 15 has no `extend_doctype_class`: without it a guest's ID scan is open to whoever reads the booking |
+
+## Merge record
+
+| Date | Upstream line | From | To | Notes |
+| --- | --- | --- | --- | --- |
+| 2026-12-25 | `main` | v2.8.3 (`63fd19b9a`) | v2.8.13 (`4cbbfd77d`) | Whole merge. Ours removed because upstream carries it: the idempotency key of the booking page, the rate the charge form starts at, the first hotel of a new browser, the tax taken out of a meal at billing. |

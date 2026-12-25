@@ -16,11 +16,14 @@ TARGETS = ("Custom DocPerm",)
 STANDARD = frozenset((
 	"select", "read", "write", "create", "delete", "submit", "cancel", "amend", "print", "email", "report",
 	"import", "export", "share", "if_owner", "permlevel"))
+RIGHTS = STANDARD - {"if_owner", "permlevel"}
 
 
+@functools.lru_cache(maxsize=1)
 def native() -> bool:
-	"""True on Frappe 16, which has the Permission Type doctype."""
-	return bool(frappe.db.exists("DocType", "Permission Type"))
+	"""True on Frappe 16, which has the Permission Type doctype. Read from Frappe's code, once: asked of the database at every check of
+	a right, it cost a query each time, and read the installed apps while a test held another answer in their place."""
+	return (pathlib.Path(frappe.__file__).parent / "core/doctype/permission_type").is_dir()
 
 
 @functools.lru_cache(maxsize=1)
@@ -49,6 +52,11 @@ def granted_roles(pt) -> list:
 		return frappe.get_all("DocPerm", pluck="role", filters={"parent": pt.doc_type, "permlevel": 0, pt.perm_type: 1})
 	rows = _shipped_doctypes().get(pt.doc_type, {}).get("permissions", [])
 	return [r["role"] for r in rows if cint(r.get(pt.perm_type)) and not cint(r.get("permlevel"))]
+def shipped_grants(doctype: str) -> list | None:
+	"""Frappe 15: the level 0 permission rows `doctype` ships with, custom rights included. None on Frappe 16 (DocPerm has them)."""
+	if native():
+		return None
+	return [r for r in _shipped_doctypes().get(doctype, {}).get("permissions", []) if not cint(r.get("permlevel"))]
 def custom_rights(meta) -> set:
 	"""Frappe 15: the custom rights the signed-in user holds on `meta` (get_role_permissions reports standard rights only)."""
 	if native():
@@ -86,6 +94,73 @@ def keep_empty_times() -> None:
 	create_new._kamra_empty_times = True
 
 
+def guard_guest_files() -> None:
+	"""Frappe 15 has no `extend_doctype_class`: the hook that keeps a guest's ID scan to those who may open it on screen
+	(kamra.authz.GuestFile) is read by nobody there. The same two rules are put on Frappe's own File, once per process."""
+	from frappe.core.doctype.file.file import File
+	if int(frappe.__version__.split(".")[0]) >= 16 or getattr(File, "_kamra_guest_files", False):
+		return
+	from kamra.authz import _GUEST_FILES
+	may_download, may_attach = File.is_downloadable, File.validate_private_file_access
+	def is_downloadable(self):
+		needs = self.is_private and _GUEST_FILES.get(self.attached_to_doctype)
+		return bool(may_download(self) and (not needs or has_permission(self.attached_to_doctype, needs)))
+	def validate_private_file_access(self):
+		may_attach(self)
+		rows = self.file_url and frappe.get_all("File", pluck="name", filters={
+			"file_url": self.file_url, "is_private": 1, "name": ["!=", self.name or ""],
+			"attached_to_doctype": ["in", list(_GUEST_FILES)]})
+		if rows and not any(frappe.get_doc("File", row).is_downloadable() for row in rows):
+			raise frappe.PermissionError
+	File.is_downloadable, File.validate_private_file_access = is_downloadable, validate_private_file_access
+	File._kamra_guest_files = True
+
+
+def prepare_process(**kwargs) -> None:
+	"""before_request and before_job: what this file changes in Frappe 15 itself, in this process. hooks.py alone does not do
+	it: Frappe keeps the hooks of every app in its cache, and a worker that reads them there never runs hooks.py."""
+	keep_empty_times()
+	guard_guest_files()
+
+
+def response_headers(local=None):
+	"""The headers a page adds to its answer. Frappe 15 has no place for them: kept here, and put on by send_response_headers."""
+	local = frappe.local if local is None else local
+	if hasattr(local, "response_headers"):
+		return local.response_headers
+	if not hasattr(local, "kamra_response_headers"):
+		from werkzeug.datastructures import Headers
+		local.kamra_response_headers = Headers()
+	return local.kamra_response_headers
+
+
+def send_response_headers(request=None, response=None) -> None:
+	"""after_request, last of Kamra's: Frappe 16 does it by itself, and response_headers() keeps nothing here."""
+	kept = getattr(frappe.local, "kamra_response_headers", None)
+	if kept and response is not None:
+		response.headers.update(kept)
+
+
+def session_data(text: str | None) -> dict:
+	"""What a session's row holds: JSON on Frappe 16, the text of a Python dict on Frappe 15."""
+	import frappe.sessions
+	return frappe.parse_json(text or "{}") if native() else frappe.safe_eval(text or "{}")
+
+
+def stored_sid(sid):
+	"""The name a session is kept under, in `Sessions` and in the cache: its id on Frappe 15, a hash of it on the latest Frappe 16."""
+	import frappe.sessions
+	return frappe.sessions.hash_sid(sid) if hasattr(frappe.sessions, "hash_sid") else sid
+
+
+def outside_tests():
+	"""For the tests: the block runs as on a real site (Frappe 16 reads frappe.in_test, Frappe 15 frappe.flags.in_test)."""
+	from unittest.mock import patch
+	if hasattr(frappe, "in_test"):
+		return patch.object(frappe, "in_test", False)
+	return patch.dict(frappe.local.flags, in_test=False)
+
+
 def ensure_columns() -> int:
 	"""Frappe 15: one check column per Permission Type on DocPerm and Custom DocPerm, before the doctypes sync."""
 	if native():
@@ -116,12 +191,34 @@ def seed_grants() -> int:
 		if frappe.db.exists("Custom DocPerm", {"parent": d["name"]}):
 			continue
 		for row in d["permissions"]:
-			frappe.get_doc({**{k: v for k, v in row.items() if k not in ("doctype", "name")},
+			# a new Custom DocPerm is born with "read" and "export" on: what the JSON does not give is said, or it is given
+			frappe.get_doc({**dict.fromkeys(RIGHTS, 0), **{k: v for k, v in row.items() if k not in ("doctype", "name")},
 			                "doctype": "Custom DocPerm", "parent": d["name"], "parenttype": "DocType",
 			                "parentfield": "permissions"}).insert(ignore_permissions=True)
 			made += 1
 		frappe.clear_cache(doctype=d["name"])
 	return made
+
+
+def take_back_unshipped() -> int:
+	"""What seed_grants gave by mistake until v2.8.13: "read" and "export", on by default on a new Custom DocPerm, stayed on for the
+	roles Kamra gives neither (housekeeping read the till's sessions, the revenue manager the bills). Run once, by a patch, on either
+	version of Frappe: the rows a site made on Frappe 15 follow it to Frappe 16."""
+	changed = 0
+	for doctype, d in _shipped_doctypes().items():
+		for shipped in d.get("permissions") or []:
+			# a role may hold two rows, one of them for the records it owns (`if_owner`): each is judged on its own
+			row = {"parent": doctype, "role": shipped["role"], "permlevel": cint(shipped.get("permlevel")),
+			       "if_owner": cint(shipped.get("if_owner"))}
+			for right in ("read", "export"):
+				if cint(shipped.get(right)):
+					continue
+				for name in frappe.get_all("Custom DocPerm", pluck="name", filters={**row, right: 1}):
+					frappe.db.set_value("Custom DocPerm", name, right, 0)
+					changed += 1
+	if changed:
+		frappe.clear_cache()
+	return changed
 
 
 def has_permission(doctype, ptype="read", doc=None, user=None, **kwargs):

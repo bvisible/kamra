@@ -17,6 +17,11 @@ existing pack keeps working untouched:
   service_code_for(prop_doc, charge_type) -> dict | None   (per-LINE SAC/HSN)
   tax_split(prop_doc, buyer_tax_id) -> list[(label, share)]
   amount_in_words(prop_doc, amount) -> str
+  tax_parts(prop_doc, rate) -> list[(label, share)]   (the split for ONE
+      rate on the bill, where a country prints each tax of a rate apart)
+
+Optional, for a stay long enough to be exempt from room tax (the US
+permanent-resident rule): long_stay_exempt(property, nights) -> bool
 
 Optional country integrations - absent means "not offered in this country",
 and the accessors refuse rather than fall back to another country's:
@@ -36,31 +41,25 @@ Optional official FX source. Absent means the open market feed
 
 import importlib
 import inspect  # //// Neoffice — read by room_levy_for_night below (does the pack's function ask for the date of the night?)
-from contextlib import contextmanager  # //// Neoffice — tax_day below
 from datetime import date
 
 import frappe
 
-
-# //// Neoffice — upstream asks a pack for a tax rate with no date, so a pack whose rates change on a date (Switzerland) could only
-# //// answer for the day the question was asked: a night quoted today for after the change took today's rate (neoffice-maintenance#3513).
-# //// While the block lasts, `frappe.flags.tax_day` is the night being priced or posted; a pack that dates its rates reads it, every
-# //// other pack ignores it. To remove when upstream passes the date of the night to the pack.
-@contextmanager
-def tax_day(day):
-	before = frappe.flags.get("tax_day")
-	frappe.flags.tax_day = str(day)
-	try:
-		yield
-	finally:
-		frappe.flags.tax_day = before
+from kamra.neoffice_tax_day import tax_day  # noqa: F401  # //// Neoffice — the night's date, read from here by its callers
 
 
 def pack_for(property: str | None = None):
+	"""The country pack for a property. An empty or missing country uses the
+	generic pack — not India — so a property that has not said where it is
+	never picks up India-only terms (OCI, Aadhaar, UPI) or treats every
+	nationality as foreign against India's home nationality."""
 	country = None
 	if property:
 		country = frappe.get_cached_value("Property", property, "country")
-	return pack_for_country(country or "India")
+	if not (country or "").strip():
+		from kamra.localization import generic
+		return generic
+	return pack_for_country(country)
 
 
 def pack_for_country(country: str):
@@ -71,7 +70,7 @@ def pack_for_country(country: str):
 		try:
 			return importlib.import_module(path)
 		except ModuleNotFoundError:
-			pass
+			pass  # no pack for this country: use generic
 	from kamra.localization import generic
 	return generic
 
@@ -170,13 +169,40 @@ def money_text(property: str | None, amount) -> str:
 		value = float(amount or 0)
 	except (TypeError, ValueError):
 		return f"{symbol}{amount}"
-	return f"{'-' if value < 0 else ''}{symbol}{group_digits(abs(value), currency == 'INR')}"
+	number = group_digits(abs(value), currency == "INR", exact_digits(currency, value))
+	return f"{'-' if value < 0 else ''}{symbol}{number}"
 
 
-def group_digits(value: float, lakh: bool = False) -> str:
+def exact_digits(currency: str | None, value: float) -> int:
+	"""Decimals that print `value` in this currency: the currency's own, or
+	two when it carries a fraction the currency doesn't show."""
+	from kamra.ledger import currency_digits
+	digits = currency_digits(currency) if currency else 2
+	if abs(value - round(value, digits)) > 1e-9:
+		digits = max(digits, 2)
+	return digits
+
+
+def amount_digits(property: str, amount) -> int:
+	"""exact_digits for an amount in the property's currency."""
+	from kamra.ledger import home_currency
+	return exact_digits(home_currency(property), float(amount or 0))
+
+
+def amount_text(property: str | None, amount) -> str:
+	"""An amount for server-written text, in the property's own digits and
+	without a symbol: 20,000 for UGX, 20.50 for USD, 12.345 for KWD."""
+	value = float(amount or 0)
+	digits = amount_digits(property, value) if property else 2
+	return f"{value:,.{digits}f}"
+
+
+def group_digits(value: float, lakh: bool = False, digits: int = 2) -> str:
 	"""11025 -> 11,025 and 28360.4 -> 28,360.40; with lakh, 120000 -> 1,20,000
 	as the desk shows rupees."""
-	text = f"{value:,.2f}".removesuffix(".00")
+	text = f"{value:,.{digits}f}"
+	if digits:
+		text = text.removesuffix("." + "0" * digits)
 	if not lakh:
 		return text
 	whole, _, frac = text.replace(",", "").partition(".")
@@ -205,6 +231,23 @@ def tax_split(pack, prop_doc, buyer_tax_id: str | None = None):
 	return pack.invoice_context(prop_doc)["split"]
 
 
+def tax_parts(pack, prop_doc, buyer_tax_id, rate):
+	"""How the tax at one rate on this bill is named and divided. A pack
+	whose rates are sums of several taxes (US: state, county and city
+	lodging tax on a room) names each; otherwise the bill's tax_split."""
+	fn = getattr(pack, "tax_parts", None)
+	if fn:
+		return fn(prop_doc, rate)
+	return tax_split(pack, prop_doc, buyer_tax_id)
+
+
+def long_stay_exempt(pack, property: str | None, nights) -> bool:
+	"""Is a stay of this many nights exempt from room tax? No pack says so
+	unless it implements long_stay_exempt."""
+	fn = getattr(pack, "long_stay_exempt", None)
+	return bool(fn and nights and fn(property, int(nights)))
+
+
 def invoice_tax_note(pack) -> str:
 	"""A line under the invoice on how tax is shown (India: GST inclusive),
 	or "" where the pack has none."""
@@ -225,11 +268,13 @@ def amount_in_words(pack, prop_doc, amount) -> str:
 # A pack declares ID_TYPES / PAYMENT_MODES / DEFAULT_* as module constants.
 # The desk offers Cash, Card and Bank Transfer everywhere. A pack may add
 # its own instant / wallet modes (INSTANT_PAYMENT_MODES, e.g. India's UPI,
-# Indonesia's QRIS): each must also be an option on Folio Payment, Cashier
-# Transaction, Banquet Receipt and POS Order, and the till keeps them in
+# Indonesia's QRIS, China's Alipay and WeChat Pay): each must also be an
+# option on Folio Payment, Cashier Transaction, Banquet Receipt and POS Order, and the till keeps them in
 # their own bucket (Cashier Session.system_upi).
 
 GENERIC_ID_TYPES = ["Passport", "National ID", "Driving License", "Other"]
+# country-neutral visa kinds for a foreign guest; India adds OCI Card
+GENERIC_VISA_TYPES = ["Visa", "e-Visa"]
 GENERIC_PAYMENT_MODES = ["Cash", "Card", "Bank Transfer"]
 # modes that are not a country's: any property may record them
 CORE_PAYMENT_MODES = ("Cash", "Foreign Cash", "Card", "Bank Transfer", "OTA Prepaid",
@@ -249,6 +294,26 @@ def withholding_taxes(pack) -> list[dict]:
 
 def id_types(pack) -> list[str]:
 	return list(getattr(pack, "ID_TYPES", None) or GENERIC_ID_TYPES)
+
+
+def visa_types(pack) -> list[str]:
+	"""Visa / entry-document kinds a foreign guest may present here.
+	India lists OCI Card; every other pack stays on Visa / e-Visa."""
+	return list(getattr(pack, "VISA_TYPES", None) or GENERIC_VISA_TYPES)
+
+
+def visa_labels(pack) -> dict:
+	"""Section copy for the foreign-guest visa fields. A pack may name its
+	own (India: Visa / OCI); otherwise the wording stays country-neutral."""
+	types = visa_types(pack)
+	return {
+		"types": types,
+		"section": getattr(pack, "VISA_SECTION", None) or "Visa",
+		"hint": getattr(pack, "VISA_HINT", None)
+		        or "A foreign guest: record the visa they entered on.",
+		"number": getattr(pack, "VISA_NUMBER_LABEL", None) or "Visa number",
+		"photo": getattr(pack, "VISA_PHOTO_LABEL", None) or "Photograph the visa",
+	}
 
 
 def instant_payment_modes(pack) -> list[str]:
@@ -277,6 +342,31 @@ def outlet_payment_modes(pack) -> list[str]:
 	        if m in ("Cash", "Card", "Bank Transfer") or m in instant]
 
 
+def other_payment_methods(property: str) -> list[str]:
+	"""The property's own ways to pay (#814), one per line in Finance settings,
+	e.g. "Alipay via Lakala". They post as Other, non-cash in the till, with
+	the name kept on the payment. A name that is already a mode is dropped."""
+	from kamra.settings import get_setting
+	taken = {*CORE_PAYMENT_MODES, *payment_modes(pack_for(property)), "UPI",
+	         "QRIS", "Alipay", "WeChat Pay"}
+	out: list[str] = []
+	for line in str(get_setting(property, "other_payment_methods") or "").splitlines():
+		name = " ".join(line.split())[:40]
+		if name and name not in taken and name not in out:
+			out.append(name)
+	return out[:20]
+
+
+def resolve_payment_mode(property: str, mode: str | None,
+                         note: str | None = None) -> tuple[str | None, str | None]:
+	"""A property's own method becomes (Other, "<method> · <note>"); any other
+	mode comes back as given."""
+	if mode and mode not in CORE_PAYMENT_MODES and mode in other_payment_methods(property):
+		note = (note or "").strip()
+		return "Other", (f"{mode} · {note}" if note else mode)[:140]
+	return mode, note
+
+
 def assert_payment_mode(property: str, mode: str | None) -> None:
 	"""Refuse a country's own mode (UPI and alike) where the property's
 	pack does not offer it. The shared money writers call this."""
@@ -294,10 +384,16 @@ def default_currency(pack) -> str:
 
 
 def front_desk_vocabulary(pack) -> dict:
+	visa = visa_labels(pack)
 	return {
 		"id_types": id_types(pack),
 		# a help line per ID type, e.g. which copy of a national ID is fine
 		"id_type_hints": dict(getattr(pack, "ID_TYPE_HINTS", None) or {}),
+		"visa_types": visa["types"],
+		"visa_section": visa["section"],
+		"visa_hint": visa["hint"],
+		"visa_number_label": visa["number"],
+		"visa_photo_label": visa["photo"],
 		"payment_modes": payment_modes(pack),
 		"instant_payment_modes": instant_payment_modes(pack),
 		"outlet_payment_modes": outlet_payment_modes(pack),
@@ -346,6 +442,22 @@ def is_minor(pack, age) -> bool:
 		return False
 
 
+def is_foreign_national(pack, nationality: str | None) -> bool:
+	"""A guest whose stated nationality is not the property country's own
+	("Indian" or a passport's "IND" in India). Blank is not foreign: the
+	desk has not said. A pack with no home nationality (the generic pack,
+	or a property whose country is empty) cannot tell locals from
+	foreigners, so nobody is treated as foreign."""
+	nat = (nationality or "").strip().casefold()
+	if not nat:
+		return False
+	home = {(getattr(pack, "DEFAULT_NATIONALITY", "") or "").strip().casefold(),
+	        (home_country_iso3(pack) or "").strip().casefold()} - {""}
+	if not home:
+		return False
+	return nat not in home
+
+
 def minor_id_kept(pack, nationality: str | None) -> bool:
 	"""May ID details be recorded for a minor of this nationality?"""
 	if minor_ids(pack) == "all":
@@ -384,6 +496,18 @@ def validate_id_type(property: str | None, id_type: str | None):
 		frappe.throw(
 			frappe._("Unknown ID type {0}. Use one of: {1}.").format(
 				id_type, ", ".join(allowed)))
+
+
+def validate_visa_type(property: str | None, visa_type: str | None):
+	"""A visa / entry-document type must be one this property's country
+	pack lists. Empty clears the field; India alone accepts OCI Card."""
+	if not visa_type:
+		return
+	allowed = visa_types(pack_for(property))
+	if visa_type not in allowed:
+		frappe.throw(
+			frappe._("Pick a visa type: {0}.").format(
+				", ".join(frappe._(v) for v in allowed)))
 
 
 # ── country integrations: payment gateways, tax returns, verification ────
@@ -576,6 +700,11 @@ def on_invoice_cancelled(pack, folio_name: str, invoice_number: str,
 
 def on_pos_bill_paid(pack, order_name: str, tax_rate: float):
 	return _hook(pack, "on_pos_bill_paid", order_name, tax_rate)
+
+
+def on_pos_refund(pack, refund_name: str):
+	"""Money went back on a paid outlet bill (kamra.pos_refunds)."""
+	return _hook(pack, "on_pos_refund", refund_name)
 
 
 def invoice_title(pack) -> str:

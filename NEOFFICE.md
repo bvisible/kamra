@@ -8,7 +8,7 @@ NeoHôtel and says it is based on Kamra PMS.
 
 ## Branch
 
-`version-15` is the only branch: upstream `main` at v2.8.3 plus the changes listed here. Upstream stays reachable
+`version-15` is the only branch: upstream `main` at v2.8.13 plus the changes listed here. Upstream stays reachable
 through the `upstream` remote.
 
 ## What differs from upstream
@@ -21,9 +21,29 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   (`last_seen`, `void_seen`), a reserved word in an `order_by`, three `["in", ["", None]]` filters that did not match
   NULL. Tests: `kamra/tests/test_compat_v15.py`. Measured on Frappe 15: evaluation harness 312/312, reception journey
   13/13, full suite 1,550 of 1,563 (the rest fail on Frappe 16 too, or are tests that call Frappe 16 functions).
+  Since v2.8.13 also: the guests' files (upstream hangs their guard on `extend_doctype_class`, a hook of Frappe 16:
+  `guard_guest_files` puts the same two rules on Frappe 15's own File), the headers a page adds to its answer (the page's security
+  policy, the MCP challenge: `response_headers`, `send_response_headers`; without them every page of `/kamra` was an error on Frappe 15),
+  what a session's row holds (`session_data`), the page « Roles & permissions » (`shipped_grants`: what
+  "back to the defaults" means where DocPerm has no column for a custom right), and `prepare_process`, called before every request
+  and job: Frappe keeps the hooks of the apps in its cache, so a worker may never import `hooks.py`.
+  A new Custom DocPerm is born with "read" and "export" on: `seed_grants` says every right it copies, and the patch
+  `patches/neoffice/take_back_unshipped_rights` takes back what the copy had given beyond Kamra's own rights before v2.8.13 (30 reads,
+  among them the till's sessions to housekeeping). `sync_permission_types` (`install.py`, marked) says them too, on either version.
+- **The latest Frappe 16 keeps a session under a hash of its id** (`kamra/csrf.py`, `kamra/session_guard.py`, `stored_sid`, marked): upstream
+  looks the id itself up, so a token shared by two tabs and the end of a switched-off account's sessions found nothing there. Remove
+  when upstream does it.
 - **Remove it all when Neoffice runs Frappe 16**: delete `kamra/compat_v15.py`, `kamra/tests/test_compat_v15.py` and
   the marked lines.
 
+- **What upstream sets for a whole site is held to the hotel** (Kamra is installed on every instance of an ERP, hotel or not;
+  decided at the merge of v2.8.13, `kamra/guest_contact.py`, `kamra/session_guard.py`, `kamra/authz.py`, `kamra/hooks.py`, marked):
+  the phone and email masked for a role without Guest: View Contact are those the hotel serves (`is_hotel_request`: Kamra's methods, a
+  record or a report of its module), upstream masks every answer of the site and refuses every print view and Desk export; a queued
+  job of a switched-off account is dropped when it is the hotel's; a private file is held to the desk when it belongs to a stay or a guest.
+  Left out: `website_context` (Kamra's icon and splash screen on every site), the `kamra.sso` overrides of Frappe's sign-in and password
+  reset, and the rule that no sign-in key may let a visitor make an account. Tests: `kamra/tests/test_neoffice_shared_site.py`. The
+  contracts in `NEOFFICE_FORK_MARKERS.md` turn red if a merge brings them back. Remove when Kamra is installed only where a hotel is.
 - **Framed in the Neoffice desk** (`?embed=1`): the application leaves out its own menu, top bar, search and nags, draws a one-row
   menu of the area it is in (`components/FramedStrip.tsx`), talks to the desk (`kamra:route` from the frame, `kamra:navigate`
   to it: `components/FramedBridge.tsx`) and wears the desk's theme (`lib/theme.ts`). Files: `frontend/src/lib/framed.ts`,
@@ -33,14 +53,15 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   Swiss federal statistics with the month that is due, or whose e-mail did not leave; the front desk and a site without the app get
   nothing. Each line opens the page of the month in the desk, without loading it again, and the lines are read again when the desk
   shows the frame again (`onFrameShownAgain`: the frame is only kept aside, nothing mounts again).
-- **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. The 7,103 strings of
+- **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. The 7,469 strings of
   `catalog.csv` are translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
   « clôture du jour »). Inside the desk's frame, the application follows the desk's language (`deskLanguage` in
   `frontend/src/lib/dir.ts`, marked `//// Neoffice`). A new string of the catalogue needs its French entry in `fr.json`: `npm run i18n:coverage` lists the missing ones.
 - **The public booking page of a hotel outside India** (`kamra/public_api.py`, `frontend/src/screens/PublicBooking.tsx`,
   `PublicListing.tsx`, `BookingEngine.tsx`, `components/BookingLinks.tsx`): no leftover security deposit of 5,000, the region
   ("Lausanne, null"), the "Powered by Kamra" line removed (the name is reserved), the booking link under `/kamra/book` (a bare
-  `/book` is the Neoffice theme's page on an instance), one idempotency key per booking attempt (`lib/bookingAttempt.ts`), a
+  `/book` is the Neoffice theme's page on an instance), one idempotency key per booking attempt on the listing page
+  (`lib/bookingAttempt.ts`; upstream does it on the booking page since v2.8.13), a
   regional number locale and a currency symbol set apart from the figure, the real country in the structured data, and "Pay at
   hotel" forced where the country has no payment gateway (the "Payments" screen offers nothing else and says why). Tests:
   `kamra/tests/test_neoffice_public_booking.py`. Remove the payment rule the day a gateway exists for the country.
@@ -64,15 +85,13 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   on the night and not on the day of arrival: a pack that does not declare it is called as before (two marked lines more). The quote of a booking still knows the
   percentage only: the tourist tax is on the bill, not in the price announced. Tests live in the hotel app
   (`test_the_tourist_tax_is_per_person_and_per_night.py`). Remove the day upstream lets a pack price the levy.
-- **The bill's charge form starts at a rate the pack offers, and the payment it proposes is in whole cents**
-  (`frontend/src/screens/FolioView.tsx`, three marked hunks): the charge form held a rate of 5 % (India's) whatever the pack lists, so a
-  Swiss clerk saw « VAT 0 % » and sent 5, which the server refused for every charge type but food and the minibar; it now shows and
-  sends the first rate of the pack when the held one is none of them. The balance the form proposed to pay (and to refund) had the
-  thousandths of the folio's tax (258.212): rounded to the cent. Found by the independent test of the Swiss pack of the hotel app. Remove
-  the first the day upstream starts the form from the pack's rates, the second the day the folio rounds its tax lines.
+- **The payment a bill proposes is in whole cents** (`frontend/src/screens/FolioView.tsx`, marked): the balance the form proposed to
+  pay (and to refund) had the thousandths of the folio's tax (258.212): rounded to the cent. Remove it the day the folio rounds its tax
+  lines. (The charge form that started at India's 5 % is upstream's to say since v2.8.13: it asks for a rate of the pack.)
 - **A country pack may tax a meal plan by its code** (`kamra/localization/__init__.py`, `meal_plan_tax_rate`; `kamra/folio.py`, the helper
-  `_meal_plan_gst` and one marked line in `post_room_night`; `kamra/pricing.py`, one marked hunk in `quote`): Kamra taxed every meal plan
-  at the rate of the restaurant, in the folio and in the quote of a booking. A pack that defines `meal_plan_tax_rate(property, plan_code)`
+  `_meal_plan_gst` and one marked line in `post_room_night`; `kamra/pricing.py`, `kamra/kamra/doctype/reservation/reservation.py` and the
+  patches `v40.lock_confirmed_night_rates` and `v48.take_tax_out_of_meal_nights`, marked): Kamra taxed every meal plan
+  at the rate of the restaurant, in the folio, in the quote of a booking and in the price it locks for each night. A pack that defines `meal_plan_tax_rate(property, plan_code)`
   says the rate by the plan's code (the Swiss pack of the hotel app: the lodging rate for the continental plan, the breakfast, and the
   standard rate for a half or full board); every other pack keeps the rate of its restaurant, so no other country changes. Tests live in
   the hotel app (`test_the_breakfast_is_taxed_with_the_night.py`). Remove the day upstream lets a pack tax a meal plan.
@@ -132,9 +151,9 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
 - **Nothing is sent to upstream by itself** (`kamra/telemetry.py`, `kamra/health.py`): upstream reports usage to kamrapms.com
   every day, on by default, from any site with the app installed, and looks for a newer release on GitHub twice a day. Both are
   off unless `site_config.json` says `kamra_telemetry: 1` / `kamra_update_check: 1`.
-- **A new browser starts on the account's hotel** (`lib/api.ts`, `components/PropertyGate.tsx`, `HkApp.tsx`, `onboarding.py`,
-  marked): upstream starts on its demonstration property, which no Neoffice site has (a 500 in the settings, no room in the
-  housekeeping app). On a phone the language list is a globe alone (`AppShell.tsx`), so the top bar fits.
+- **A new browser starts on the account's hotel** (`components/PropertyGate.tsx`, `hasStoredProperty` in `lib/api.ts`, marked): upstream
+  takes the account's first hotel by itself since v2.8.13 (`pickOwnProperty`), but its desk draws a first screen on the
+  demonstration property before the answer (a 500 in the settings): the desk waits for it. On a phone the language list is a globe alone (`AppShell.tsx`), so the top bar fits.
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 

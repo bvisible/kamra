@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react" //// Neoffice: useRef, for the booking attempt
 import { clampGuests, maxCapacity } from "../lib/occupancy"
+import { CountInput } from "../components/CountInput"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
   ArrowLeft,
@@ -11,6 +12,7 @@ import {
   Users,
 } from "lucide-react"
 import { callGuest } from "../lib/api"
+import TrackingConsent from "../components/TrackingConsent"
 import { serverError } from "../lib/resource"
 import { attemptFor, type BookingAttempt } from "../lib/bookingAttempt" //// Neoffice
 import { accentVars } from "../lib/accents"
@@ -49,12 +51,15 @@ interface Showcase {
     name: string
     property_name: string
     description: string | null
+    permit_id?: string | null
     logo_url: string | null
     hero_image: string | null
     brand_accent: string | null
     payment_mode: string
     cleaning_fee: number
     pets_allowed?: number
+    ga4_measurement_id?: string | null
+    meta_pixel_id?: string | null
     pet_charge?: number
     pet_charge_basis?: string
     security_deposit_amount: number
@@ -523,6 +528,9 @@ export default function PublicListing() {
                 {isSite ? p.description : primary?.description}
               </p>
             )}
+            {p.permit_id && (
+              <p className="text-xs text-zinc-500">{t("Permit / registration ID")}: {p.permit_id}</p>
+            )}
 
             {!isSite && primary && primary.amenities.length > 0 && (
               <ul className="flex flex-wrap gap-2">
@@ -729,18 +737,12 @@ export default function PublicListing() {
                   <span className="mb-1 block text-sm font-medium text-zinc-600">
                     {t("Adults")}
                   </span>
-                  <input
-                    type="number"
+                  <CountInput
                     min={1}
-                    max={maxAdults || undefined}
-                    className={inputCls}
+                    max={maxAdults}
+                    inputClassName={inputCls}
                     value={search.adults}
-                    onChange={(e) =>
-                      setSearch({
-                        ...search,
-                        adults: clampGuests(Number(e.target.value), 1, maxAdults),
-                      })
-                    }
+                    onChange={(n) => setSearch({ ...search, adults: n })}
                   />
                   {atAdultCap && (
                     <span className="mt-1 block text-xs text-rose-600">
@@ -752,18 +754,12 @@ export default function PublicListing() {
                   <span className="mb-1 block text-sm font-medium text-zinc-600">
                     {t("Children")}
                   </span>
-                  <input
-                    type="number"
+                  <CountInput
                     min={0}
-                    max={maxChildren || undefined}
-                    className={inputCls}
+                    max={maxChildren}
+                    inputClassName={inputCls}
                     value={search.children}
-                    onChange={(e) =>
-                      setSearch({
-                        ...search,
-                        children: clampGuests(Number(e.target.value), 0, maxChildren),
-                      })
-                    }
+                    onChange={(n) => setSearch({ ...search, children: n })}
                   />
                   {atChildCap && (
                     <span className="mt-1 block text-xs text-rose-600">
@@ -944,6 +940,8 @@ export default function PublicListing() {
           )}
         </Sheet>
       )}
+      <TrackingConsent key={resolved.property} property={resolved.property}
+        ga4={p.ga4_measurement_id} pixel={p.meta_pixel_id} />
     </div>
   )
 }
