@@ -84,6 +84,8 @@ class TestMCPFrameworkAuth(unittest.TestCase):
 				lookup.assert_not_called()
 		self.framework.set_user.assert_not_called()
 
+	# //// Neoffice — skipped on Frappe 15: it plays the end of a request of Frappe 16 (frappe.app).
+	@unittest.skipIf(frappe.__version__.startswith("15."), "needs Frappe 16")
 	def test_mcp_challenge_survives_frappe_final_response_processing(self):
 		from frappe import app
 		from werkzeug.wrappers import Response

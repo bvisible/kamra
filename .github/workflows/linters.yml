@@ -5,7 +5,9 @@ name: Linters
 on:
   pull_request:
   push:
-    branches: [main, develop]
+    # //// Neoffice — the fork has one branch, version-15, the one the instances pull: upstream's list never matched it,
+    # //// so these linters had never run on a commit an instance gets.
+    branches: [main, develop, version-15]
   workflow_dispatch:
 
 permissions:

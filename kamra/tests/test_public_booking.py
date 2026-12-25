@@ -1,5 +1,7 @@
 """/book quotes each meal plan and shows a real voucher discount."""
 
+import unittest  # //// Neoffice — for the skip below
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, flt, nowdate
@@ -125,6 +127,8 @@ class PublicBookingTestCase(IntegrationTestCase):
 		self.assertIsNone(shown["ga4_measurement_id"])
 		self.assertIsNone(shown["meta_pixel_id"])
 
+	# //// Neoffice — skipped on Frappe 15: it empties frappe.client_cache, which only Frappe 16 has.
+	@unittest.skipIf(frappe.__version__.startswith("15."), "needs Frappe 16")
 	def test_co_branding_uses_the_hotels_own_name_and_never_frappes_default(self):
 		from kamra.public_api import site_info
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 import threading
 import time
+import unittest  # //// Neoffice — for the skip below
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -258,6 +259,8 @@ class GroupCheckoutBillTestCase(AuditTestCase):
 		api.check_out(last.name, group_bill_override_reason="not needed")
 		self.assertFalse(self.logs("group_bill_override"))
 
+	# //// Neoffice — skipped on Frappe 15: « Permission Type » is a record of Frappe 16.
+	@unittest.skipIf(frappe.__version__.startswith("15."), "needs Frappe 16")
 	def test_the_manager_right_is_a_permission_type_for_group_bookings(self):
 		self.assertTrue(frappe.db.exists(
 			"Permission Type", {"doc_type": "Group Booking", "perm_type": "override_group_bill"}))

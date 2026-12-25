@@ -37,6 +37,23 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/kamra/doctype/*/*.json` | absent | `^ "name": "Loyalty Point Entry"` | ERPNext's record: the migrate would put the hotel's definition in its place, and every sale that gives points would fail (neoffice-maintenance#4299) |
 | `kamra/compat_v15.py` | present | `^def guard_guest_files` | Frappe 15 has no `extend_doctype_class`: without it a guest's ID scan is open to whoever reads the booking |
 
+## The workflows of the fork
+
+Each carries its own marker; listed here so that a merge of upstream looks at them. A list and not a table row: a row
+above would excuse the file from the check.
+
+- `.github/workflows/tests.yml` (added): the fleet's app CI (`bvisible/neoffice-ci`) on our Frappe 15 with payments,
+  at every push to `version-15`.
+- `.github/workflows/tests-16.yml` (added): the same on our Frappe 16 with ERPNext, at night and by hand. Its input
+  `app_ref` plays another commit, such as upstream's tag, to tell a red of ours from a red of theirs.
+- `.github/workflows/fork-markers.yml` (added): this file's own check, at every push.
+- `.github/workflows/ci.yml`: also runs on `version-15` (job `frontend`); its Frappe 16 job `evals` is left out there.
+- `.github/workflows/linters.yml`: also runs on `version-15`.
+- **Switched off in the settings of the repository, and to stay so**: `release`, `release-please`, `nightly`, `assets`,
+  `docs`, `ghcr-retention`, `deploy-smoke`, `vps-doctor` (they publish or deploy) and `agent` (it starts an agent that
+  may write to the repository). A new workflow of upstream's that publishes, deploys or starts an agent is switched off
+  at the merge that brings it, and added to this line.
+
 ## Merge record
 
 | Date | Upstream line | From | To | Notes |

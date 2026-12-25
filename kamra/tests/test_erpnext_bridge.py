@@ -5,6 +5,7 @@ insert/cancel are mocked; everything else runs on the real ledger."""
 
 from __future__ import annotations
 
+import unittest  # //// Neoffice — for the skip below
 from unittest.mock import patch
 
 import frappe
@@ -113,6 +114,8 @@ class ERPNextBridgeTest(AuditTestCase):
 				eb.post_daily_journal(PROP_A, TODAY)
 			submit.assert_not_called()
 
+	# //// Neoffice — an instance of ours always has ERPNext, and so has the site of tests-16.yml. It runs in tests.yml.
+	@unittest.skipIf("erpnext" in frappe.get_installed_apps(), "this site has ERPNext")
 	def test_without_erpnext_nothing_posts_and_night_audit_is_untouched(self):
 		set_setting(PROP_A, "erpnext_gl_posting", 1)
 		self.assertFalse(eb.gl_posting_on(PROP_A))  # ERPNext is not on CI

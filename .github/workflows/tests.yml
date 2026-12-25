@@ -1,0 +1,33 @@
+# //// Neoffice — added file (no upstream equivalent)
+# Upstream's `CI` installs Frappe 16 and runs a few modules; an instance runs this fork on our Frappe 15 (`version-15`).
+# This is the fleet's app CI, the same as our other apps: bench init on our Frappe fork, the dependencies, the pushed commit,
+# `bench run-tests --app kamra`. Mechanics: bvisible/neoffice-ci (frappe-app-ci.yml).
+# `payments` only, as upstream's own suite: it is written for a site with no company and no country. The hotel beside
+# ERPNext, as on an instance, is what tests-16.yml installs, and neohotel's own CI.
+# The screen's own checks (typecheck, i18n, the figures on a bill…) stay in `ci.yml`, job `frontend`.
+name: Tests
+on:
+  push:
+    branches: [version-15]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      test_args:
+        description: "Extra args for bench run-tests (e.g. --debug-records)"
+        required: false
+        default: ""
+# One run at a time, the newest waiting one replaces the others: a push no longer cuts a run that is about to give its verdict.
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  ci:
+    uses: bvisible/neoffice-ci/.github/workflows/frappe-app-ci.yml@main
+    with:
+      app: kamra
+      install_apps: "payments"
+      skip_build: true  # SPA commit-the-build: assets committed, never built on instances
+      build_frappe_assets: true  # the banquet tests render a quote e-mail: without frappe's asset manifest, two of them die
+      tests_timeout_minutes: 90
+      test_args: ${{ inputs.test_args || '' }}
+    secrets: inherit

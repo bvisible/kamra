@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    # //// Neoffice — also the fork's only branch, the one the instances pull: the screen's checks had never run on it.
+    branches: [main, develop, version-15]
   pull_request:
 
 concurrency:
@@ -190,6 +191,9 @@ jobs:
 
   evals:
     name: Backend eval harness
+    # //// Neoffice — this job installs Frappe 16, which no instance of ours runs. On version-15 the server side is
+    # //// tested on our Frappe 15 by tests.yml. Remove this line when the fleet runs Frappe 16.
+    if: github.ref != 'refs/heads/version-15'
     runs-on: ubuntu-latest
     timeout-minutes: 40
 

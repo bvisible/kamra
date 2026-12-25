@@ -157,6 +157,23 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
 - **The built SPA is committed** (`kamra/public/frontend`, as upstream does): after any change to `frontend/` or a merge,
   rebuild it (`cd frontend && npm ci && npm run build`) and commit the result; never rebuild it on an instance.
 
+## Tests and linters
+
+At every push to `version-15`:
+
+- `tests.yml`: the fleet's app CI (`bvisible/neoffice-ci`): our Frappe 15, payments, this commit,
+  `bench run-tests --app kamra`. No ERPNext there: upstream's suite is written for a site with no company.
+- `fork-markers.yml`: the `//// Neoffice` markers and the contracts of `NEOFFICE_FORK_MARKERS.md`.
+- `ci.yml`, job `frontend`: the screen's checks, upstream's own list. Its Frappe 16 job is left out on this branch.
+- `linters.yml`: semgrep and the marketplace install simulation.
+
+At night and by hand, `tests-16.yml`: the branch `version-16` on our Frappe 16, with ERPNext.
+
+Some tests are skipped, each with its reason above it: `grep -rn "unittest.skip" kamra/tests`. A skipped check guards
+nothing: look at the list again at each upstream merge.
+
+GitHub Actions also has upstream's release, image and documentation workflows: they stay switched off on the fork.
+
 ## Merging upstream
 
 `git fetch upstream` and merge a release tag; a conflict in `kamra/public/frontend` is settled by rebuilding it. After each merge run `kamra/tests/test_compat_v15.py`: two tests fail on

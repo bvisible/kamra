@@ -68,6 +68,9 @@ if "frappe" not in sys.modules:
 from kamra import booking_refs  # noqa: E402
 
 
+# //// Neoffice — these tests answer for Frappe themselves and run without it (ci.yml, `python3 -m unittest`). In a bench's
+# whole suite the real Frappe is loaded, and its database has none of their rows.
+@unittest.skipIf(getattr(sys.modules["frappe"], "__file__", None), "runs without Frappe, in ci.yml")
 class TestDisabledRefs(unittest.TestCase):
 	def test_active_id_code_and_name_resolve(self):
 		self.assertEqual(booking_refs.resolve_room_type("Palace", "Palace-DLX"), "Palace-DLX")
