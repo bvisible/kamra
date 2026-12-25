@@ -560,6 +560,33 @@ html.kamra-framed [data-kf="foot"] :is(button, a) {
   justify-content: center;
   text-align: center;
 }
+/* //// Neoffice — the other ways out of a booking (hold, save as enquiry: upstream v2.8.13), under « Cancel »: a column in its
+   own order, the hours of the hold beside its button and not on a line above it. Their button « More » is the phone's (below). */
+html.kamra-framed [data-kf="foot"] div[data-kf="more"] {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+html.kamra-framed [data-kf="foot"] div[data-kf="more"] > * {
+  margin: 0;
+}
+html.kamra-framed [data-kf="foot"] div[data-kf="more"] > div {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+html.kamra-framed [data-kf="foot"] div[data-kf="more"] > div > button {
+  width: auto;
+  flex: 1 1 auto;
+  padding-inline: 8px;
+}
+html.kamra-framed [data-kf="foot"] div[data-kf="more"] input {
+  width: 52px;
+}
+html.kamra-framed [data-kf="foot"] button[data-kf="more-toggle"] {
+  display: none;
+}
 /* //// Neoffice — a disabled ink action in dark: the light ink at half strength still read as ready (tester, 27.11). */
 html.kamra-framed.dark [data-kf] button[data-variant="primary"]:disabled {
   opacity: 0.35;
@@ -701,6 +728,13 @@ html.kamra-framed [data-kf="ask-foot"] button {
   html.kamra-framed [data-kf="foot"] :is(button, a) {
     width: auto;
     flex: 1 1 auto;
+  }
+  /* //// Neoffice — the other ways out of a booking wait behind « More »: the foot keeps two lines, the form the screen. */
+  html.kamra-framed [data-kf="foot"] button[data-kf="more-toggle"] {
+    display: inline-flex;
+  }
+  html.kamra-framed [data-kf="foot"] div[data-kf="more"]:not([data-kf-open]) {
+    display: none;
   }
 }
 @media (max-width: 575.98px) {

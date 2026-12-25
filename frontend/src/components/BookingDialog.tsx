@@ -167,6 +167,7 @@ export function BookingDialog(props: {
   //// was typed. A booking made is saved work: closing after it asks nothing.
   const kf = useFramedDrawer({ onClose: props.onClose })
   const kfClean = kf.clean
+  const [kfMore, setKfMore] = useState(false) //// Neoffice — the other ways out, unfolded on a phone (data-kf="more")
   useEffect(() => {
     if (done) kfClean()
   }, [done, kfClean])
@@ -3010,7 +3011,19 @@ export function BookingDialog(props: {
                   >
                     {t("Waitlist")}
                   </Button>
+                  {/* //// Neoffice — framed on a phone, upstream's two other ways out (hold, save as enquiry) wait behind this button: shown,
+                      they took the foot to 43 % of the screen and left the form a strip. index.css shows it on a phone only. */}
+                  {kf.framed && moreRooms.length === 0 && (
+                    <Button variant="outline" className="justify-center" data-kf="more-toggle" aria-expanded={kfMore}
+                      onClick={() => setKfMore(!kfMore)}>
+                      {t("More")}
+                      <ChevronDown className="h-4 w-4" aria-hidden />
+                    </Button>
+                  )}
                 </div>
+                {/* //// Neoffice — one box around the two ways out, for the phone's foot (above); upstream's spacing kept */}
+                {moreRooms.length === 0 && (
+                <div className="space-y-2" data-kf="more" data-kf-open={kfMore ? "" : undefined}>
                 {moreRooms.length === 0 && (
                   <div className="flex items-center gap-2">
                     <Button
@@ -3047,6 +3060,8 @@ export function BookingDialog(props: {
                     {t("Save as enquiry (room stays on sale)")}
                   </Button>
                 )}
+                </div>
+                )}{/* //// Neoffice — end of the box of the other ways out */}
                 </>
                 )}
                 {deskFeatures?.turnaways && (
