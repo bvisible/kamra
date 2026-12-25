@@ -199,7 +199,8 @@ class TestLoyalty(DeskExtrasTestCase):
 		desk_extras.adjust_points(PROP_A, res.guest, 500, "Bonus")
 		desk_extras.redeem_points(folio, 500)
 		self.check_out(res, folio)
-		earned = frappe.db.get_value("Loyalty Point Entry", {"reservation": res.name, "kind": "Earn"},
+		earned = frappe.db.get_value("Guest Loyalty Point Entry",  # //// Neoffice — renamed, see desk_extras.py
+		                             {"reservation": res.name, "kind": "Earn"},
 		                             "points")
 		self.assertEqual(earned, int((spend - 500) * 0.1))
 

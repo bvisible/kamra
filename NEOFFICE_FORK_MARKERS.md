@@ -17,6 +17,7 @@ these files cannot.
 | `frontend/package.json` | Two scripts added, `brand:check` (`scripts/neoffice-brand-check.mjs`) and `desk-language:check` (`scripts/neoffice-desk-language-check.mjs`). JSON cannot carry a marker. |
 | `package.json` | Root `build` script guarded as in our other forks: an instance keeps the committed app (`[skip-build]`), only `FORCE_REBUILD=1` builds. Upstream's runs `npm install` and Vite on every `bench build`, and Vite empties `kamra/public/frontend` first. JSON cannot carry a marker. |
 | `kamra/translations/es.csv`, `pt.csv`, `ar.csv`, `zh.csv` | The lines whose English source is a server message renamed to NeoHôtel carry the new name on both sides, so the translation still applies. CSV cannot carry a marker. |
+| `kamra/kamra/doctype/guest_loyalty_point_entry/guest_loyalty_point_entry.json` | Upstream's `loyalty_point_entry.json` under a name of its own: « Loyalty Point Entry » is ERPNext's record, and the migrate of an ERP put Kamra's definition in its place (neoffice-maintenance#4299, 25.12.2026). A merge that changes upstream's file is carried into this one. JSON cannot carry a marker. |
 
 ## Contracts: what a merge must not undo
 
@@ -33,6 +34,7 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/guest_contact.py` | present | `doc\.meta\.module != "Kamra"` | the hook runs on every document of the site |
 | `kamra/session_guard.py` | present | `startswith\(\("kamra\.", "neohotel\."\)\)` | a queued job of the ERP runs even when its account was switched off since |
 | `kamra/authz.py` | present | `"attached_to_doctype": \["in", list\(_GUEST_FILES\)\]` | Frappe's own rule answers for the private files of the ERP |
+| `kamra/kamra/doctype/*/*.json` | absent | `^ "name": "Loyalty Point Entry"` | ERPNext's record: the migrate would put the hotel's definition in its place, and every sale that gives points would fail (neoffice-maintenance#4299) |
 | `kamra/compat_v15.py` | present | `^def guard_guest_files` | Frappe 15 has no `extend_doctype_class`: without it a guest's ID scan is open to whoever reads the booking |
 
 ## Merge record

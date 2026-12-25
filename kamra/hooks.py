@@ -321,7 +321,9 @@ _PROPERTY_SCOPED = (
 	"Exchange Transaction", "Experience", "External POS Charge", "Floor", "Folio", "Folio Ledger Entry",
 	"Folio Reprint", "Group Booking", "Holiday Package", "Housekeeping Task", "Hurdle Rate",
 	"Ingredient", "Ingredient Ledger Entry", "Ingredient Stock", "Kamra Custom Report", "Kamra Notification", "Kitchen Printer",
-	"Laundry Order", "Laundry Rate", "Lost And Found Item", "Loyalty Point Entry", "MCP OAuth Grant",
+	"Laundry Order", "Laundry Rate", "Lost And Found Item",
+	"Guest Loyalty Point Entry",  # //// Neoffice — « Loyalty Point Entry » upstream, the name of ERPNext's own record (neoffice-maintenance#4299)
+	"MCP OAuth Grant",
 	"Meal Plan", "Menu Item", "Menu Modifier Group", "Menu Modifier Option", "Night Audit Log", "Night Audit Run", "Outbound Webhook",
 	"Outbound Webhook Delivery", "Payment Gateway Settings", "Phone Call", "Phone Emergency Call", "Phone Extension",
 	"Phone Rate", "Phone System",

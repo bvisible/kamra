@@ -117,22 +117,27 @@ def open_house_account(property: str, account_name: str) -> dict:
 
 
 # --- loyalty points -----------------------------------------------------------
+# //// Neoffice — « Guest Loyalty Point Entry », not upstream's « Loyalty Point Entry »: that is ERPNext's record, which the
+# //// migrate replaced by Kamra's (neoffice-maintenance#4299). To drop once upstream names it otherwise.
 
 def points_balance(property: str, guest: str) -> int:
+	# //// Neoffice — our name of the record, see above
 	return cint(frappe.db.sql(
-		"""SELECT COALESCE(SUM(points), 0) FROM `tabLoyalty Point Entry`
+		"""SELECT COALESCE(SUM(points), 0) FROM `tabGuest Loyalty Point Entry`
 		WHERE property = %s AND guest = %s""", (property, guest))[0][0])
 
 
 def _stay_earned(reservation: str) -> int:
+	# //// Neoffice — our name of the record, see above
 	return cint(frappe.db.sql(
-		"""SELECT COALESCE(SUM(points), 0) FROM `tabLoyalty Point Entry`
+		"""SELECT COALESCE(SUM(points), 0) FROM `tabGuest Loyalty Point Entry`
 		WHERE reservation = %s AND kind = 'Earn'""", reservation)[0][0])
 
 
 def _entry(property: str, guest: str, kind: str, points: int, **fields) -> str:
+	# //// Neoffice — our name of the record, see above
 	return frappe.get_doc({
-		"doctype": "Loyalty Point Entry", "property": property, "guest": guest,
+		"doctype": "Guest Loyalty Point Entry", "property": property, "guest": guest,
 		"kind": kind, "points": points, **fields,
 	}).insert(ignore_permissions=True).name
 
@@ -179,7 +184,8 @@ def loyalty_account(property: str, guest: str) -> dict:
 		"balance": points_balance(property, guest),
 		"point_value": flt(get_setting(property, "loyalty_point_value")),
 		"history": frappe.get_all(
-			"Loyalty Point Entry", filters={"property": property, "guest": guest},
+			# //// Neoffice — our name of the record, see above
+			"Guest Loyalty Point Entry", filters={"property": property, "guest": guest},
 			fields=["name", "creation", "kind", "points", "amount", "reservation", "folio",
 			        "allowance_serial", "reason"],
 			order_by="creation desc", limit=200),
