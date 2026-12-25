@@ -156,9 +156,13 @@ def _post_stay_fee(reservation, folio_name: str, component: str,
 		amount = fallback
 	if amount <= 0:
 		return
-	if frappe.db.exists(
-		"Folio Charge",
-		{"parent": folio_name, "charge_type": charge_type, "auto_posted": 1},
+	# //// Neoffice — once for the stay, on whichever of its bills. Upstream looks at the bill it was handed only: a guest who stays on
+	# //// after an interim invoice has a new bill, and was charged the pets a second time (neoffice-maintenance#3523). Remove the day
+	# //// upstream looks at every bill of the stay.
+	if frappe.db.sql(
+		"""SELECT 1 FROM `tabFolio Charge` fc JOIN `tabFolio` f ON fc.parent = f.name
+		WHERE f.reservation = %s AND fc.charge_type = %s AND fc.auto_posted = 1 LIMIT 1""",
+		(reservation.name, charge_type),
 	):
 		return
 	doc = frappe.get_doc("Folio", folio_name)
@@ -530,6 +534,14 @@ def _append_charge(folios, reservation, charge_type, line, is_alcohol=0):
 	"""Append a line to the routed folio, reusing loaded docs so a multi-
 	night posting run saves each folio once."""
 	name = target_folio(reservation, charge_type, is_alcohol)
+	# //// Neoffice — a guest in house whose own bill is already invoiced (invoiced before the arrival, say) gets a new bill for the
+	# //// night, as after « Settle & continue stay ». Upstream writes the night on the invoice, which is frozen: the save is refused and
+	# //// the audit of the whole hotel fails, on the same bill every night (neoffice-maintenance#3523). Remove the day upstream opens
+	# //// that bill itself.
+	if reservation.status == "Checked In" and frappe.db.get_value("Folio", name, "status") == "Closed":
+		name = frappe.db.get_value(
+			"Folio", {"reservation": reservation.name, "folio_type": "Guest", "status": "Open"}
+		) or split_folio(reservation.name, "Guest")
 	if name not in folios:
 		folios[name] = frappe.get_doc("Folio", name)
 	folios[name].append("charges", line)

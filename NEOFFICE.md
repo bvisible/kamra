@@ -106,6 +106,11 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
 - **The badge of an open room status case has its own key** (`frontend/src/components/HkQuality.tsx`, one marked block; two strings
   in `fr.json`): upstream gives the badge and the « Open case » button one key, so French could only say one of the two. The badge asks
   for `status|Open case`; a dictionary without it shows the English words. Remove it the day upstream separates the two.
+- **The night of a guest whose bill is already invoiced goes on a new bill** (`kamra/folio.py`, two marked hunks, in `_append_charge` and
+  `_post_stay_fee`): a stay invoiced before the arrival left its night on a frozen bill, the save was refused and the night audit of the
+  whole hotel failed on it every night. The guest in house gets a new Guest bill, as after « Settle & continue stay », and a fee charged
+  once for the stay (the pets) is looked for on every bill of the stay, not on the new one only. Test: `test_neoffice_night_after_an_issued_bill.py`.
+  Remove the day upstream opens that bill itself.
 - **A hotel chooses who is emailed the night audit alerts** (`kamra/night_audit.py`, `kamra/folio.py`, `kamra/settings.py`, marked; two
   strings in `fr.json` and `de.json`): upstream emails a failed night audit to the accounts with the Hotel Admin role, and a held or late
   one also to those with the Finance role. The front desk setting `night_audit_alert_emails` (one address per line), once filled,
