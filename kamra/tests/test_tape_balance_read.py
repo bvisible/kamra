@@ -115,6 +115,48 @@ class TestTapeBalanceRead(IntegrationTestCase):
 		post_room_night(frappe.get_doc("Reservation", names[2]), nowdate())
 		self.assertSame(names)
 
+	# //// Neoffice — one stay that cannot be projected left every other departure without its last nights
+	def two_due_out(self):
+		"""Two guests due out today, two nights each still to post."""
+		prop, rt = self.hotel()
+		names = [self.stay(prop, rt), self.stay(prop, rt)]
+		for name in names:
+			frappe.db.set_value("Reservation", name, {
+				"check_in_date": add_days(nowdate(), -2), "check_out_date": nowdate()})
+		return names
+
+	def errors(self):
+		return frappe.db.count("Error Log", {"method": "Kamra: check-out balance projection"})
+
+	def test_a_closed_bill_keeps_its_figures_and_the_others_their_nights(self):
+		settled, other = self.two_due_out()
+		expected = api._stay_balances([other])[other]
+		self.assertGreater(expected["due"], 0)
+		frappe.db.set_value("Folio", {"reservation": settled, "folio_type": "Guest"}, "status", "Closed")
+		before = self.errors()
+		read = api._stay_balances([settled, other])
+		self.assertEqual(read[other], expected)
+		bill = frappe.db.get_value("Folio", {"reservation": settled, "folio_type": "Guest"},
+		                           ["grand_total", "payments_total", "balance"], as_dict=True)
+		self.assertEqual((read[settled]["total"], read[settled]["paid"], read[settled]["due"]),
+		                 (bill.grand_total, bill.payments_total, bill.balance))
+		self.assertEqual(self.errors(), before, "a closed bill is no error")
+
+	def test_a_stay_that_cannot_be_priced_leaves_the_others_theirs(self):
+		from kamra import folio
+		broken, other = self.two_due_out()
+		expected = api._stay_balances([other])[other]
+		real = folio.project_remaining_nights
+
+		def project(reservation):
+			if reservation.name == broken:
+				raise frappe.ValidationError("no price")
+			return real(reservation)
+		before = self.errors()
+		with patch.object(folio, "project_remaining_nights", project):
+			self.assertEqual(api._stay_balances([broken, other])[other], expected)
+		self.assertEqual(self.errors(), before + 1)
+
 	def test_tape_load_writes_nothing(self):
 		"""A tape with 20 in-house stays, half of them due out today with two
 		nights still to post: count the queries and writes of one load."""

@@ -5752,18 +5752,26 @@ def _checkout_projection(names: list, docs: dict | None = None) -> dict:
 	if docs:
 		return _posted_projection(names, docs)
 	from kamra.folio import project_remaining_nights
-	held, by_posting = {}, []
-	try:
-		for name in names:
+	# //// Neoffice — each stay is projected on its own. Upstream gave up on every departure of the day at the first stay it could
+	# //// not price: one guest still in house whose bill is closed, with a night left to post, and the board and the tape showed
+	# //// all the others without their last nights, an error in the log at each load. A closed bill takes no line any more: its
+	# //// posted figures are its figures. To drop when upstream reads the stays one by one.
+	bills = frappe.get_all("Folio", {"reservation": ("in", names), "folio_type": "Guest"}, ["reservation", "status"])
+	closed = {f.reservation for f in bills} - {f.reservation for f in bills if f.status != "Closed"}
+	names = [n for n in names if n not in closed]
+	held, by_posting, unread = {}, [], set()
+	for name in names:
+		try:
 			projected = project_remaining_nights(frappe.get_doc("Reservation", name))
-			if projected is None:
-				by_posting.append(name)
-			else:
-				held.update(projected)
-	except Exception:
-		frappe.log_error(title="Kamra: check-out balance projection")
-		return {}
-	read = [n for n in names if n not in by_posting]
+		except Exception:  # //// Neoffice — this stay alone is left at its posted figures, see above
+			frappe.log_error(title="Kamra: check-out balance projection")
+			unread.add(name)
+			continue
+		if projected is None:
+			by_posting.append(name)
+		else:
+			held.update(projected)
+	read = [n for n in names if n not in by_posting and n not in unread]
 	out = {}
 	for row in frappe.db.sql(
 		"""
@@ -5779,8 +5787,8 @@ def _checkout_projection(names: list, docs: dict | None = None) -> dict:
 		acc.total += round(float(f.grand_total or 0), 9)
 		acc.paid += round(float(f.payments_total or 0), 9)
 		acc.due += round(float(f.balance or 0), 9)
-	if by_posting:
-		out.update(_posted_projection(by_posting))
+	for name in by_posting:  # //// Neoffice — one by one too, see above
+		out.update(_posted_projection([name]))
 	return out
 
 
