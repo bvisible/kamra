@@ -97,6 +97,7 @@ def keep_empty_times() -> None:
 def guard_guest_files() -> None:
 	"""Frappe 15 has no `extend_doctype_class`: the hook that keeps a guest's ID scan to those who may open it on screen
 	(kamra.authz.GuestFile) is read by nobody there. The same two rules are put on Frappe's own File, once per process."""
+	# nosemgrep: frappe-monkey-patching-not-allowed -- Frappe 15 has no hook for it (Frappe 16: extend_doctype_class); gone with Frappe 15
 	from frappe.core.doctype.file.file import File
 	if int(frappe.__version__.split(".")[0]) >= 16 or getattr(File, "_kamra_guest_files", False):
 		return

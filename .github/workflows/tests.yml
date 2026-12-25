@@ -30,4 +30,9 @@ jobs:
       build_frappe_assets: true  # the banquet tests render a quote e-mail: without frappe's asset manifest, two of them die
       tests_timeout_minutes: 90
       test_args: ${{ inputs.test_args || '' }}
-    secrets: inherit
+    # By name and not `inherit`: the shared workflow refuses the whole call when the first one is absent, and runs without its report
+    # when it is empty. It reports to the tracker from the day the secret is set here, with nothing to change.
+    secrets:
+      CI_REPORT_SECRET: ${{ secrets.CI_REPORT_SECRET }}
+      CLIENT_NAME_PATTERNS: ${{ secrets.CLIENT_NAME_PATTERNS }}
+      FLEET_READ_TOKEN: ${{ secrets.FLEET_READ_TOKEN }}
