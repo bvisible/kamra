@@ -446,7 +446,9 @@ class PayablesDigitsBase:
 		self.vendor = payables.save_vendor(PROP, "UT Calc Grocer", payment_terms_days=15)["vendor"]
 
 	def r(self, value) -> float:
-		return round(float(value), self.calc)
+		# //// Neoffice — upstream rounds as Python does (12.345 gives 12.35); payables.py rounds as the site is set to. The test data
+		# of ERPNext set « Banker's Rounding » (12.34), so four tests failed beside it. Gone when upstream compares with flt.
+		return frappe.utils.flt(value, self.calc)
 
 	def test_a_bill_and_its_payments_keep_the_decimals(self):
 		bill = self.payables.create_vendor_bill(

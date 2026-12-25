@@ -155,12 +155,15 @@ class TestThePageOfTheHotel(AuditTestCase):
 	def test_the_page_answers_with_its_security_header_on_both_versions_of_frappe(self):
 		"""Upstream writes the header where Frappe 16 looks for it. Frappe 15 has no such place: every page of the hotel was an error."""
 		from frappe.app import process_response, run_after_request_hooks
+		from frappe.auth import CookieManager
 
 		from kamra.www import kamra as shell
 		compat_v15.response_headers().clear()
 		self.addCleanup(compat_v15.response_headers().clear)
 		request, response = Request(EnvironBuilder(path="/kamra/dashboard").get_environ()), Response("page")
-		with patch.object(frappe.local, "request", request, create=True):
+		# a web request always starts with its cookies; test_sso leaves none behind it
+		with patch.object(frappe.local, "request", request, create=True), \
+		     patch.object(frappe.local, "cookie_manager", CookieManager(), create=True):
 			html = shell.get_context(frappe._dict()).spa_html
 			run_after_request_hooks(request, response)
 			process_response(response)

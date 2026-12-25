@@ -36,6 +36,7 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/authz.py` | present | `"attached_to_doctype": \["in", list\(_GUEST_FILES\)\]` | Frappe's own rule answers for the private files of the ERP |
 | `kamra/kamra/doctype/*/*.json` | absent | `^ "name": "Loyalty Point Entry"` | ERPNext's record: the migrate would put the hotel's definition in its place, and every sale that gives points would fail (neoffice-maintenance#4299) |
 | `kamra/compat_v15.py` | present | `^def guard_guest_files` | Frappe 15 has no `extend_doctype_class`: without it a guest's ID scan is open to whoever reads the booking |
+| `kamra/ledger.py` | present | `quantize\(Decimal\("0\.00001"\)` | the total of a bill is rounded once: with four decimals first, a price without VAT at 8.1 % ends a centime too high |
 
 ## The workflows of the fork
 

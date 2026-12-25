@@ -2568,8 +2568,10 @@ def rounding_for(property: str | None, raw) -> Decimal:
 	if not totals_in_units(property):
 		return Decimal(0)
 	unit = Decimal(1).scaleb(-home_digits(property))
-	# to 4 decimals first: rates stored to 6 decimals leave a half at x.4999999
-	near = raw.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+	# rates stored to 6 decimals leave a half at x.4999999
+	# //// Neoffice — to 5 decimals first, upstream does it to 4: a price of two decimals at 8.1 % has five, so 9.67495 became 9.6750
+	# //// then 9.68, a centime more than the exact total and than the invoice of the ERP. To remove when upstream rounds once.
+	near = raw.quantize(Decimal("0.00001"), rounding=ROUND_HALF_UP)
 	return near.quantize(unit, rounding=ROUND_HALF_UP) - raw
 
 
