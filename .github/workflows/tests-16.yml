@@ -26,7 +26,8 @@ jobs:
     uses: bvisible/neoffice-ci/.github/workflows/frappe-app-ci.yml@main
     with:
       app: kamra
-      install_apps: "erpnext,payments"
+      # another commit alone runs as upstream's own suite does, without ERPNext: its Loyalty Point Entry cannot stand beside ERPNext's
+      install_apps: ${{ inputs.app_ref && 'payments' || 'erpnext,payments' }}
       skip_build: true   # SPA commit-the-build: assets committed, never built on instances
       skip_dependency_assets: true
       build_frappe_assets: true

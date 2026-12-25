@@ -55,6 +55,9 @@ jobs:
         working-directory: frontend
       - run: npm run languages:check
         working-directory: frontend
+      # //// Neoffice — the French of the fork, read from the screens: catalog.csv does not have upstream's newest sentences
+      - run: npm run french:check
+        working-directory: frontend
       - name: UI language fallback rules
         run: python3 -m unittest kamra.tests.test_ui_language_logic
       - name: Weekday lists on seasons, restrictions and guardrails
