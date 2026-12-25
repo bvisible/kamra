@@ -66,6 +66,19 @@ function deskLanguage(): Lang | null {
   }
 }
 
+//// Neoffice — a bill or a registration card opened from the frame is a page of its own (/kamra/billing/…, /kamra/grc/…): not framed, it could
+//// not read the desk's language, and the paper handed to the guest came out in English. The frame saves the desk's language as this screen's
+//// own choice, which a page alone already reads; a language picked in the application afterwards is the one it reads next.
+function rememberDeskLanguage() {
+  const desk = key() === "kamra-lang" ? deskLanguage() : null
+  if (!desk) return
+  try {
+    localStorage.setItem(key(), desk)
+  } catch {
+    /* private mode */
+  }
+}
+
 export const getLang = (): Lang => {
   let raw: string | null = null
   try {
@@ -184,6 +197,7 @@ export function syncLang() {
  *  The enabled-language request is best-effort: a dead API must not
  *  hold the sign-in screen, and a late answer still updates the pickers. */
 export async function initLang() {
+  rememberDeskLanguage() //// Neoffice — the page opened alone from this frame speaks its language
   const fetched = fetchEnabled()
   const first = await Promise.race([
     fetched,

@@ -897,8 +897,9 @@ export default function FolioView() {
                   {property.gstin && (
                     <>
                       {translate(property.tax_id_label ?? "Tax ID")}:{" "}
-                      <span className="font-medium">{property.gstin}</span>{" "}
-                      ·{" "}
+                      <span className="font-medium">{property.gstin}</span>
+                      {/* //// Neoffice — the point only between two things: upstream leaves it hanging for a hotel without a phone number */}
+                      {property.phone ? " · " : ""}
                     </>
                   )}
                   {property.phone}
@@ -1326,7 +1327,8 @@ export default function FolioView() {
                       </td>
                       {taxed && (
                         <td className="py-1 text-right text-zinc-400">
-                          + {cur()}{inr(h.tax)} {taxLabel().toLowerCase()}
+                          {/* //// Neoffice — the tax as its country writes it: upstream puts it in small letters (« tva », « mwst ») */}
+                          + {cur()}{inr(h.tax)} {taxLabel()}
                         </td>
                       )}
                       <td className="py-1 text-right font-medium">

@@ -483,8 +483,9 @@ export default function ReservationDetail({
             <Field label={translate("Nights")} value={d.nights} />
             <Field
               label={translate("Guests")}
+              //// Neoffice — the children in the reader's language, as the adults: upstream writes « child » in English
               value={`${tn(d.adults, "{n} adult", "{n} adults")}${
-                d.children ? ` · ${d.children} child` : ""
+                d.children ? ` · ${tn(d.children, "{n} child", "{n} children")}` : ""
               }`}
             />
             {d.eta && <Field label={translate("ETA")} value={d.eta} />}
@@ -740,7 +741,8 @@ export default function ReservationDetail({
         {d.status === "Checked In" && (d.checkin_backfill?.length ?? 0) > 0 && (
           <Button variant="outline" disabled={busy} onClick={() => setCheckingIn(true)}>
             <TriangleAlert className="size-4 text-amber-600" />
-            Finish check-in ({d.checkin_backfill.length})
+            {/* //// Neoffice — upstream writes this button in English in every language */}
+            {translate("Finish check-in")} ({d.checkin_backfill.length})
           </Button>
         )}
         {d.actions.can_no_show && (
