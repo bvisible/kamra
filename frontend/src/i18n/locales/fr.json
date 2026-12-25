@@ -1661,7 +1661,7 @@
   "Checking the new total…": "Vérification du nouveau total…",
   "Checking…": "Vérification…",
   "checkout clean": "nettoyage de départ",
-  "Checkout Clean": "Départ propre",
+  "Checkout Clean": "Nettoyage de départ",
   "Checkout cleans": "Nettoyages au départ",
   "Checks": "Contrôles",
   "Checks run before the night audit closes the day (Finance → End of Day). A blocking check stops a manual run until it is resolved or a supervisor acknowledges it with a reason; a warning is listed in the audit pack only.": "Les contrôles s'exécutent avant la clôture du jour (Finance → Fin de journée). Un contrôle bloquant arrête une exécution manuelle jusqu'à ce qu'il soit résolu ou qu'un superviseur le valide avec un motif ; un avertissement figure seulement dans le dossier de clôture.",
