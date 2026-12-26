@@ -57,7 +57,6 @@
    "label": "Column Break A"
   },
   {
-   "default": "5",
    "fieldname": "gst_rate",
    "fieldtype": "Percent",
    "label": "GST %"

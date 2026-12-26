@@ -9,6 +9,11 @@ from kamra import pos_prices
 
 
 class POSOutlet(Document):
+	# //// Neoffice — a till that names no rate takes the one of a restaurant in the hotel's country (upstream: 5 % in the doctype)
+	def before_insert(self):
+		from kamra.neoffice_default_tax import fill_blank
+		fill_blank(self, item_type="Food & Beverage")
+
 	def validate(self):
 		if self.logo and not _is_safe_logo(self.logo):
 			frappe.throw(_("The receipt logo must be an uploaded file or an https link."))

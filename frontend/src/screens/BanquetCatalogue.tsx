@@ -21,6 +21,8 @@ import {
   type BanquetDish,
   type BanquetService,
   type RecipeRow,
+  //// Neoffice — the rates of the hotel's country, for a menu or a service that names none, here and in the two sheets
+  type BanquetTaxRates,
 } from "../lib/api"
 import { getCurrentProperty } from "../lib/api"
 import { listResource, serverError, type Row } from "../lib/resource"
@@ -139,7 +141,7 @@ export default function BanquetCatalogue() {
                     food_type: "Veg",
                     service_style: "Buffet",
                     rate_per_pax: 0,
-                    gst_rate: 5,
+                    //// Neoffice — no rate: the hotel's country says it (upstream started a menu at India's 5 %, a service at 18 %)
                     courses: [],
                   })
                 else if (tab === "dishes")
@@ -157,7 +159,7 @@ export default function BanquetCatalogue() {
                     category: "Audio Visual",
                     uom: "Per Event",
                     rate: 0,
-                    gst_rate: 18,
+                    //// Neoffice — no rate, as for a menu (upstream: 18)
                     chargeable: 1,
                     on_pack_list: 1,
                     is_alcohol: 0,
@@ -326,7 +328,8 @@ export default function BanquetCatalogue() {
                         <span className="text-xs text-zinc-400">{translate("/pax")}</span>
                       </p>
                       <p className="text-xs text-zinc-400">
-                        {taxLabel()} {m.gst_rate}%{m.rates_include_tax ? ` · ${translate("incl.")}` : ""}
+                        {/* //// Neoffice — a menu that names no rate shows the one it is sold at, the country's (upstream: 0%) */}
+                        {taxLabel()} {m.gst_rate || cat?.tax_rates?.food || 0}%{m.rates_include_tax ? ` · ${translate("incl.")}` : ""}
                       </p>
                     </div>
                   </div>
@@ -403,7 +406,8 @@ export default function BanquetCatalogue() {
                       {inr(s.rate)}
                     </td>
                     <td className="py-2 pr-3 text-right tabular-nums text-zinc-500">
-                      {s.gst_rate}%{s.rates_include_tax ? ` (${translate("incl.")})` : ""}
+                      {/* //// Neoffice — as for a menu */}
+                      {s.gst_rate || serviceTaxRate(s, cat?.tax_rates)}%{s.rates_include_tax ? ` (${translate("incl.")})` : ""}
                     </td>
                     <td className="py-2 pr-3 text-xs">
                       <span
@@ -453,6 +457,8 @@ export default function BanquetCatalogue() {
       {menuDraft && (
         <MenuSheet
           draft={menuDraft}
+          //// Neoffice — the rates of the country
+          taxRates={cat?.tax_rates}
           busy={busy}
           onClose={() => setMenuDraft(null)}
           onSave={async (payload) => {
@@ -475,6 +481,8 @@ export default function BanquetCatalogue() {
       {svcDraft && (
         <ServiceSheet
           draft={svcDraft}
+          //// Neoffice — the rates of the country
+          taxRates={cat?.tax_rates}
           busy={busy}
           onClose={() => setSvcDraft(null)}
           onSave={async (payload) => {
@@ -491,11 +499,15 @@ export default function BanquetCatalogue() {
 
 function MenuSheet({
   draft,
+  //// Neoffice — the rates of the country
+  taxRates,
   busy,
   onClose,
   onSave,
 }: {
   draft: Partial<BanquetMenu>
+  //// Neoffice — the rates of the country
+  taxRates?: BanquetTaxRates
   busy: boolean
   onClose: () => void
   onSave: (payload: Record<string, unknown>) => void
@@ -613,7 +625,9 @@ function MenuSheet({
             <input
               type="number"
               className={inputCls}
-              value={m.gst_rate ?? 5}
+              //// Neoffice — empty: the rate of the hotel's country, shown in grey (upstream: 5)
+              value={m.gst_rate || ""}
+              placeholder={String(taxRates?.food ?? "")}
               onChange={(e) => set("gst_rate", e.target.value)}
             />
           </Field>
@@ -727,13 +741,24 @@ function MenuSheet({
 
 /* ── the service editor ───────────────────────────────────────────────── */
 
+//// Neoffice — the rate a service without one is sold at, by what it is (kamra/neoffice_default_tax.py says the three)
+function serviceTaxRate(s: Partial<BanquetService>, rates?: BanquetTaxRates) {
+  if (!rates) return 0
+  if (s.is_alcohol || s.category === "Alcohol") return rates.alcohol
+  return s.category === "Beverage" ? rates.food : rates.service
+}
+
 function ServiceSheet({
   draft,
+  //// Neoffice — the rates of the country
+  taxRates,
   busy,
   onClose,
   onSave,
 }: {
   draft: Partial<BanquetService>
+  //// Neoffice — the rates of the country
+  taxRates?: BanquetTaxRates
   busy: boolean
   onClose: () => void
   onSave: (payload: Record<string, unknown>) => void
@@ -809,7 +834,9 @@ function ServiceSheet({
             <input
               type="number"
               className={inputCls}
-              value={s.gst_rate ?? 18}
+              //// Neoffice — empty: the rate of the hotel's country, shown in grey (upstream: 18)
+              value={s.gst_rate || ""}
+              placeholder={String(serviceTaxRate(s, taxRates))}
               onChange={(e) => set("gst_rate", e.target.value)}
             />
           </Field>

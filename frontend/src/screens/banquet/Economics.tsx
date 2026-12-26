@@ -30,7 +30,8 @@ import { listResource, serverError, type Row } from "../../lib/resource"
 import { Button } from "../../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card"
 import { Sheet } from "../../components/ui/sheet"
-import { sellsAlcohol, taxLabel } from "../../lib/money"
+//// Neoffice — `indianTax`: what only holds under India's GST shows in India only
+import { indianTax, sellsAlcohol, taxLabel } from "../../lib/money"
 import { Empty, ErrorNote, Field, inputCls, inr, Select } from "./shared"
 import { t as translate, useUILanguage } from "../../lib/i18n"
 
@@ -165,11 +166,13 @@ export default function Economics({
                 tone="text-zinc-400"
               />
             </dl>
-            <p className="pt-1 text-xs text-zinc-400">
+            {/* //// Neoffice — both sentences state India's rule (upstream told a Swiss hotel it bills under « the 5% food scheme ») */}
+            {indianTax() && <p className="pt-1 text-xs text-zinc-400">
               {data.cost.itc_eligible
                 ? translate("Billed at 12% or more, so the {v0} paid on the cost side is claimable as input credit - the margin above nets it off.", { v0: String(inr(data.cost.input_tax)) })
                 : translate("Billed under the 5% food scheme, so the {v0} paid on purchases is NOT claimable. It stays in the cost.", { v0: String(inr(data.cost.input_tax)) })}
-            </p>
+            {/* //// Neoffice — end of what shows in India only */}
+            </p>}
           </CardContent>
         </Card>
 

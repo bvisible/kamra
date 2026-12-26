@@ -30,10 +30,8 @@ from frappe.utils import (
 	time_diff_in_seconds,
 )
 
-# What a line is taxed at when nobody said. Food carries the F&B rate from
-# the property's localization pack; everything else is a service.
-_FNB_TYPES = ("Menu", "Food & Beverage")
-_SERVICE_GST = 18.0
+# //// Neoffice — what a line is taxed at when nobody said is asked of the hotel's country, on the day of the function
+# //// (neoffice_default_tax.py); upstream read the food rate from the pack and put India's 18 % on everything else, here and in _input_gst.
 
 BLOCKING_STATUSES = ("Confirmed",)
 
@@ -146,10 +144,9 @@ class VenueBooking(Document):
 				"Banquet Service Item", row.service_item, "gst_rate")
 			if rate:
 				return float(rate)
-		if row.item_type in _FNB_TYPES and not row.is_alcohol:
-			from kamra.folio import _fnb_gst
-			return float(_fnb_gst(self.property))
-		return _SERVICE_GST
+		# //// Neoffice — the rate of the hotel's country (upstream: 18 % for all that is not food)
+		from kamra.neoffice_default_tax import default_rate
+		return default_rate(self.property, row.item_type, row.is_alcohol, self.event_date)
 
 	def _fill_quantities(self):
 		"""Quantities that follow the function - pax, hours - are filled
@@ -198,10 +195,9 @@ class VenueBooking(Document):
 				"Banquet Service Item", row.service_item, "cost_gst_rate")
 			if rate is not None:
 				return Decimal(str(rate))
-		if row.item_type in _FOOD_TYPES:
-			from kamra.folio import _fnb_gst
-			return Decimal(str(_fnb_gst(self.property)))
-		return Decimal(str(_SERVICE_GST))
+		# //// Neoffice — as above: what the hotel buys is taxed at its country's rate too (upstream: 18 % for all that is not food)
+		from kamra.neoffice_default_tax import default_rate
+		return Decimal(str(default_rate(self.property, row.item_type, 0, self.event_date)))
 
 	def _cost_and_margin(self):
 		"""What the function costs the hotel, and what's left.
@@ -225,7 +221,9 @@ class VenueBooking(Document):
 		if not food_out_rates:
 			food_out_rates = [float(r.gst_rate or 0) for r in self.items
 			                  if r.chargeable]
-		eligible = bool(food_out_rates) and min(food_out_rates) >= 12
+		# //// Neoffice — the 12 % is India's law: elsewhere a sale with tax gives the credit (upstream asked 12 % of every country)
+		from kamra.neoffice_default_tax import buys_with_credit
+		eligible = buys_with_credit(self.property, food_out_rates)
 
 		self.food_cost = float(food)
 		self.service_cost = float(total - food)

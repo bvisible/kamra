@@ -46,7 +46,8 @@ import { useAuth } from "../lib/auth"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Sheet } from "../components/ui/sheet"
-import { chargesTax, sellsAlcohol, taxLabel } from "../lib/money"
+//// Neoffice — `indianTax`: what only holds under India's GST shows in India only
+import { chargesTax, indianTax, sellsAlcohol, taxLabel } from "../lib/money"
 import {
   daysAway,
   Empty,
@@ -851,18 +852,21 @@ function DetailTab({
             <Field label={translate("{v0} number", { v0: String(taxLabel()) })}>
               <input
                 className={inputCls}
-                placeholder="29AABCU9603R1ZM"
+                //// Neoffice — the examples and the help of India's GST show in India only
+                placeholder={indianTax() ? "29AABCU9603R1ZM" : undefined}
                 value={get("gstin", "")}
                 onChange={(e) => set("gstin", e.target.value.toUpperCase())}
               />
             </Field>
             <Field
               label={translate("Place of supply")}
-              hint={translate("Decides CGST+SGST vs IGST")}
+              //// Neoffice — in India only, with the example below
+              hint={indianTax() ? translate("Decides CGST+SGST vs IGST") : undefined}
             >
               <input
                 className={inputCls}
-                placeholder="Karnataka"
+                //// Neoffice — in India only
+                placeholder={indianTax() ? "Karnataka" : undefined}
                 value={get("place_of_supply", "")}
                 onChange={(e) => set("place_of_supply", e.target.value)}
               />

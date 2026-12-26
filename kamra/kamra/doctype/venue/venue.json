@@ -104,8 +104,7 @@
   {
    "fieldname": "gst_rate",
    "fieldtype": "Percent",
-   "label": "Rental GST %",
-   "default": "18"
+   "label": "Rental GST %"
   },
   {
    "default": "0",

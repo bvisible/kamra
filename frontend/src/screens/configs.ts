@@ -486,7 +486,8 @@ export const venuesConfig: ScreenConfig = {
     { field: "base_price", label: "Day rental", type: "currency" },
     { field: "hourly_rate", label: "Hourly rental", type: "currency" },
     { field: "min_hours", label: "Minimum hours", type: "int" },
-    { field: "gst_rate", label: "Rental GST %", type: "int" },
+    //// Neoffice — the words and the type of the other rates: « GST » is India's, and 8.1 is not a whole number
+    { field: "gst_rate", label: "Tax %", type: "float" },
     { field: "rates_include_tax", label: "Rates include tax", type: "switch", ownRow: true,
       hint: "On: your hall rental rates already contain the tax and Kamra backs it out." },
     { field: "setup_styles", label: "Layouts it takes", type: "data" },

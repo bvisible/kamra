@@ -183,8 +183,11 @@ def banquet_catalogue(property: str):
 			"lines": frappe.db.count("Banquet Function Item", {
 				"parent": t.name, "parenttype": "Banquet Event Template"}),
 		})
+	# //// Neoffice — the rates of the hotel's country, shown where a menu or a service names none (upstream: 5 and 18 written in the screen)
+	from kamra.neoffice_default_tax import catalogue_rates
 	return {"menus": menus, "services": services, "venues": venues,
-	        "packages": packages, "templates": templates}
+	        "packages": packages, "templates": templates,
+	        "tax_rates": catalogue_rates(property)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -345,7 +348,8 @@ def create_enquiry(property: str, venue: str, event_date: str,
 				"list_rate": float(v.hourly_rate if hourly else v.base_price),
 				"rate": float(v.hourly_rate if hourly else v.base_price),
 				"chargeable": 1,
-				"gst_rate": float(v.gst_rate or 18),
+				# //// Neoffice — a hall that names no rate leaves it to the controller, which asks the country (upstream: 18 %)
+				"gst_rate": float(v.gst_rate or 0),
 				"rates_include_tax": 1 if v.get("rates_include_tax") else 0,
 			})
 	tasks = _apply_template(doc, tpl) if tpl else []
@@ -2743,8 +2747,11 @@ def menu_cost(menu: str, pax: int = 0):
 		                "cost_per_pax": round(line, 2),
 		                "costed": bool(offered)})
 	sell = float(m.rate_per_pax or 0)
-	if int(m.get("rates_include_tax") or 0) and float(m.gst_rate or 0) > 0:
-		sell = round(sell / (1 + float(m.gst_rate) / 100), 2)
+	# //// Neoffice — a menu that names no rate is sold at the country's: the tax inside its price is taken out at that one
+	from kamra.neoffice_default_tax import default_rate
+	rate = float(m.gst_rate or 0) or default_rate(m.property, "Menu")
+	if int(m.get("rates_include_tax") or 0) and rate > 0:
+		sell = round(sell / (1 + rate / 100), 2)
 	pax = int(pax or m.min_pax or 0)
 	return {
 		"menu": m.name, "menu_name": m.menu_name,

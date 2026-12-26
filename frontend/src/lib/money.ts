@@ -172,6 +172,8 @@ export const fmtAmount = (n: unknown, currency?: string | null) => {
 export const fmtMoney = (n: unknown) => cache.currency_symbol + fmtAmount(n)
 export const taxRates = () => cache.tax_rates
 export const taxLabel = () => cache.tax_label
+//// Neoffice — words that only hold under India's GST (its 5 % and 12 % rules, CGST and IGST) show for a hotel that sells in rupees
+export const indianTax = () => cache.currency === "INR"
 /** False where the hotel charges no tax: its only rate is 0% (a country
  *  without hotel tax). Forms then hide the tax picker; documents hide tax
  *  whenever none of their lines is taxed. */

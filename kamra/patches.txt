@@ -50,3 +50,5 @@ kamra.patches.v48.encrypt_push_auth_secrets
 kamra.patches.v48.expand_saved_day_ranges
 # //// Neoffice — ours: the rights our Frappe 15 copy gave beyond what Kamra ships (compat_v15.take_back_unshipped)
 kamra.patches.neoffice.take_back_unshipped_rights
+# //// Neoffice — ours: the 5 % and 18 % of India a hotel elsewhere was given by the doctypes (neoffice_default_tax.py)
+kamra.patches.neoffice.drop_the_indian_default_rates

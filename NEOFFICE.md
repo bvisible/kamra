@@ -80,6 +80,14 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   the rate (the Swiss pack of the hotel app: its standard rate); every other pack keeps 18, so no other country changes. Tests live
   in the hotel app (`test_the_swiss_vat_rates_follow_the_settings.py`, `test_a_hotel_outside_switzerland_is_as_before.py`). Remove
   the day upstream resolves the rate of an alcohol line from the pack.
+- **A rate nobody said is the one of the hotel's country** (`kamra/neoffice_default_tax.py`, added; marked hunks in `kamra/banquet.py`,
+  `venue_booking.py`, `banquet_service_item.py`, `experience.py`, `pos_outlet.py` and the banquet screens): a hall, a service and an extra
+  were born at 18 % and a menu and a till at 5 %, India's rates, by the `default` of their doctypes; a Swiss hotel quoted a hall let for 900
+  at 1,062. The defaults are gone; a line of a banquet without a rate asks the pack for the day of the function, a new extra or till takes
+  the pack's rate when it is made, and `kamra/patches/neoffice/drop_the_indian_default_rates.py` takes the old default off a catalogue
+  whose country has no such rate (a quotation already made keeps its own). The VAT paid on the cost of a function is a credit wherever
+  the sale carries VAT; India alone asks 12 %. The words of India's GST (CGST, IGST, the 5 % scheme) show for a hotel in rupees only. Tests:
+  `kamra/tests/test_neoffice_default_tax.py`. Remove the day upstream reads these rates from the pack.
 - **A country pack may price the levy of a night** (`kamra/localization/__init__.py`, `room_levy_for_night`, and one marked hunk in
   `kamra/folio.py`, `_post_room_levy`): Kamra's room levy is a percentage of the room rate; a Swiss tourist tax is a sum for each person
   and each night. A pack that defines `room_levy_for_night(prop_doc, reservation, night_rate)` returns the amount, the tax rate and the

@@ -63,7 +63,6 @@
    "label": "Duration"
   },
   {
-   "default": "18",
    "fieldname": "gst_rate",
    "fieldtype": "Percent",
    "label": "GST %"

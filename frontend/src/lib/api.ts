@@ -950,7 +950,15 @@ export interface BanquetTemplate {
   lines: number
 }
 
+//// Neoffice — the tax rates of the hotel's country, for what names none in the catalogue
+export interface BanquetTaxRates {
+  food: number
+  service: number
+  alcohol: number
+}
 export interface BanquetCatalogue {
+  //// Neoffice — the rates of the hotel's country, for a menu or a service that names none
+  tax_rates?: BanquetTaxRates
   menus: BanquetMenu[]
   services: BanquetService[]
   venues: BanquetVenue[]
