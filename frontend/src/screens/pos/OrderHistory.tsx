@@ -254,7 +254,8 @@ export default function OrderHistory({ outlet, onClose, onOpenBill }: {
             {/* totals over everything the filters match */}
             {totals && (
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-                <Tile title={t("Bills")} value={String(totals.bills)} />
+                {/* //// Neoffice — the title goes in English, Tile translates it: translated here too, its French « Notes » is read as an English word and shown « Remarques » */}
+                <Tile title="Bills" value={String(totals.bills)} />
                 <Tile title={t("Sales")} value={`${cur()}${money(totals.sales)}`} strong />
                 {!!totals.refunds && (
                   <>

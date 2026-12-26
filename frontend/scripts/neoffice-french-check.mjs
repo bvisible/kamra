@@ -5,7 +5,13 @@
  *
  *  Read: the literals of t() / translate() / translateUI() and tn(), the sentences the server sends to the « Finish setup » list
  *  and the menu defaults (as `i18n-extract.mjs` does), and the words of the lists of screens and fields that are translated where
- *  they are shown (`label: "…"` in the files of SHOWN_LATER).
+ *  they are shown (`label: "…"` in the files of SHOWN_LATER), and the states a type lists (`export type EnquiryStatus = "Open" | …`):
+ *  a screen shows them through a variable, `translate(status)`, where no literal says the word.
+ *
+ *  Refused too: a label translated twice into another word. Most components translate the label they are given, so `label={t("Dirty")}`
+ *  goes twice through the dictionary: « Dirty » gives « Sales », which is an English word of the dictionary as well, and the rooms to
+ *  clean were shown as « Ventes ». Give such a label in English, the component translates it; one that shows its label as it comes is
+ *  listed in SHOWN_AS_IS.
  *
  *  npm run french:check            exit 1 when one is missing, and says which
  *  npm run french:check -- --json  the missing ones, with the files that show them */
@@ -23,6 +29,10 @@ const server = /\b_\(\s*(["'])((?:\\.|(?!\1)[^\\])*)\1\s*\)/g
 const menuDefaults =
   /\bS\("menu_(?:categories|courses|prep_stations|allergen_tags)",\s*"[^"\n]*",\s*"textarea",\s*"((?:\\.|[^"\\])*)"/g
 const shownLater = /\b(?:label|title|description|hint|help|sub|group)\s*:\s*"((?:[^"\\]|\\.)*)"/g
+const states = /\bexport type \w+\s*=\s*((?:\|?\s*"[^"]+"\s*)+)/g
+const given = /\b(?:label|title)(?:\s*:\s*|=\{)(?:t|translate|translateUI)\("((?:[^"\\]|\\.)*)"\)/g
+const SHOWN_AS_IS = ["components/GroupControl.tsx: Bill", "screens/StatusWall.tsx: Dirty"]
+const twice = []
 const SHOWN_LATER = ["lib/apps.ts", "lib/searchIndex.ts", "screens/AuditPack.tsx", "screens/TapeChart.tsx", "screens/configs.ts"]
 
 const plain = (s) => s.replace(/\\n/g, "\n").replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
@@ -44,6 +54,13 @@ for (const file of walk(src)) {
   const text = fs.readFileSync(file, "utf8")
   for (const m of text.matchAll(call)) need(plain(m[2]), file)
   for (const m of text.matchAll(plural)) for (const k of [m[2], m[4]]) need(plain(k), file)
+  // the words of a state start with a capital; a code (`"all"`, `"room"`) is not shown as it is
+  for (const m of text.matchAll(states)) for (const w of m[1].matchAll(/"([A-Z][^"]*)"/g)) need(plain(w[1]), file)
+  for (const m of text.matchAll(given)) {
+    const [word, where] = [french[plain(m[1])], path.relative(src, file).split(path.sep).join("/")]
+    if (word in french && french[word] !== word && !SHOWN_AS_IS.includes(`${where}: ${plain(m[1])}`))
+      twice.push(`translated twice: ${JSON.stringify(plain(m[1]))} is shown « ${french[word]} » and not « ${word} »  (src/${where})`)
+  }
   if (SHOWN_LATER.some((f) => file === path.join(src, f))) for (const m of text.matchAll(shownLater)) need(plain(m[1]), file)
 }
 for (const [name, rx] of [["onboarding.py", server], ["settings.py", menuDefaults]]) {
@@ -58,4 +75,5 @@ if (process.argv.includes("--json")) {
   for (const [k, v] of missing) console.error(`no French: ${JSON.stringify(k)}  (${[...v].join(", ")})`)
   console.error(`${missing.size} sentence(s) of the screens have no French: add them to src/i18n/locales/fr.json`)
 } else console.log("every sentence of the screens has its French")
-process.exitCode = missing.size ? 1 : 0
+for (const line of twice) console.error(line)
+process.exitCode = missing.size || twice.length ? 1 : 0

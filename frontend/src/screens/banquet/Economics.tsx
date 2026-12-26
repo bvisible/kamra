@@ -756,7 +756,8 @@ function SupplementarySheet({
               ]}
             />
           </Field>
-          <Field label={translate("Per")}>
+          {/* //// Neoffice — the label goes in English, Field translates it: translated here too, its French « Par » is read as an English word and shown « Seuil » */}
+          <Field label="Per">
             <Select
               value={form.uom}
               onChange={(v) => set("uom", v)}

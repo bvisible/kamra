@@ -436,7 +436,8 @@ export default function CheckOutDialog(props: {
       { key: "early", label: t("Leaving early"), optional: !earlyProblems.length,
         status: done("early") || early?.applied ? "done"
           : earlyProblems.length ? "blocked" : skipped.early ? "skipped" : undefined },
-      { key: "review", label: t("Bill"),
+      //// Neoffice — the label goes in English, StepFlow translates it: translated here too, its French « Note » is read as an English word and shown « Remarque »
+      { key: "review", label: "Bill",
         status: done("review") ? "done" : reviewProblems.length ? "blocked" : undefined },
       { key: "late", label: t("Late check-out"), optional: true,
         status: done("late") || ctx?.late_checkout?.already_charged ? "done"

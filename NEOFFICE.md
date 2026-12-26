@@ -54,11 +54,13 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   nothing. Each line opens the page of the month in the desk, without loading it again, and the lines are read again when the desk
   shows the frame again (`onFrameShownAgain`: the frame is only kept aside, nothing mounts again).
 - **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. Every sentence of
-  the screens (8,520 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
+  the screens (8,522 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
   « clôture du jour »). Inside the desk's frame, the application follows the desk's language (`deskLanguage` in
   `frontend/src/lib/dir.ts`, marked `//// Neoffice`). A new sentence needs its French entry in `fr.json`: `npm run french:check` reads the code
   and lists the missing ones. Upstream's `npm run i18n:coverage` does not see them all: it reads `catalog.csv`, which upstream rebuilds now
-  and then (v2.8.13 brought 869 sentences it does not have).
+  and then (v2.8.13 brought 869 sentences it does not have). The same check refuses a label translated twice into another word: most components
+  translate the label they are given, and a French word may be an English word of the dictionary too (« Sales », the rooms to clean, came
+  out as « Ventes »). Such a label is given in English.
 - **The public booking page of a hotel outside India** (`kamra/public_api.py`, `frontend/src/screens/PublicBooking.tsx`,
   `PublicListing.tsx`, `BookingEngine.tsx`, `components/BookingLinks.tsx`): no leftover security deposit of 5,000, the region
   ("Lausanne, null"), the "Powered by Kamra" line removed (the name is reserved), the booking link under `/kamra/book` (a bare

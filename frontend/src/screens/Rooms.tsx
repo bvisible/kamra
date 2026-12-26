@@ -170,7 +170,8 @@ export default function Rooms() {
   const chips: { id: StatusFilter; label: string }[] = [
     { id: "all", label: t("All rooms") },
     { id: "vacant_ready", label: t("Ready to sell") },
-    { id: "dirty", label: t("Dirty") },
+    //// Neoffice — the label goes in English, the chip translates it: translated here too, its French « Sales » is read as an English word and shown « Ventes »
+    { id: "dirty", label: "Dirty" },
     { id: "occupied", label: t("Occupied") },
     { id: "arriving", label: t("Arriving today") },
     { id: "departing", label: t("Departing today") },

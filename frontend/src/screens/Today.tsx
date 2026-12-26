@@ -907,7 +907,8 @@ export default function Today() {
   const hkRoom = kpi?.housekeeping?.room_status ?? {}
   const hkStats = [
     { label: t("Clean"), value: hkRoom.Clean ?? 0, dot: "bg-emerald-500" },
-    { label: t("Dirty"), value: hkRoom.Dirty ?? 0, dot: "bg-amber-500" },
+    //// Neoffice — the label goes in English, the tile translates it: translated here too, its French « Sales » is read as an English word and shown « Ventes »
+    { label: "Dirty", value: hkRoom.Dirty ?? 0, dot: "bg-amber-500" },
     { label: t("Inspected"), value: hkRoom.Inspected ?? 0, dot: "bg-sky-500" },
     {
       label: t("Out of Order"),
