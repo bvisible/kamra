@@ -183,7 +183,8 @@ export default function BanquetCatalogue() {
             [
               ["menus", `Menus (${cat?.menus.length ?? 0})`, UtensilsCrossed],
               ["services", `Services (${cat?.services.length ?? 0})`, Wrench],
-              ["dishes", `Dishes (${dishes?.length ?? 0})`, ChefHat],
+              //// Neoffice — upstream leaves this one tab out of the translator
+              ["dishes", `${translate("Dishes")} (${dishes?.length ?? 0})`, ChefHat],
               [
                 "packages",
                 `${translate("Packages & templates")} (${(cat?.packages?.length ?? 0) + (cat?.templates?.length ?? 0)})`,

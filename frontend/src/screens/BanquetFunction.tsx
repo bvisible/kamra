@@ -1426,7 +1426,9 @@ function ItemsTab({
                   onChange={(e) => setServiceCharge(e.target.value)}
                 />
               </Field>
-              <p className="max-w-64 pb-2 text-xs text-zinc-400">{translate("The discount spreads pro-rata across the lines, so each keeps its own ")}{taxLabel()}{translate(" rate.")}</p>
+              <p className="max-w-64 pb-2 text-xs text-zinc-400">
+                {/* //// Neoffice — a whole sentence: in pieces, « rate » came out as a price and stood after the tax's name */}
+                {translate("The discount spreads pro-rata across the lines, so each keeps its own {tax} rate.", { tax: taxLabel() })}</p>
             </div>
             <div className="min-w-56 space-y-1 text-sm">
               <Row label={translate("Subtotal")} value={inr(fn.subtotal)} />
@@ -1742,9 +1744,10 @@ function CataloguePicker({
                     </p>
                     <p className="text-xs text-zinc-400">
                       {isMenu
-                        ? `${item.meal_period} · ${item.food_type} · ${item.service_style}` +
+                        //// Neoffice — the three words and the two of a service go through the translator, as on the catalogue
+                        ? `${translate(item.meal_period)} · ${translate(item.food_type)} · ${translate(item.service_style)}` +
                           (item.min_pax ? translate(" · min {v0} pax", { v0: String(item.min_pax) }) : "")
-                        : `${item.category} · ${item.uom}` +
+                        : `${translate(item.category)} · ${translate(item.uom)}` +
                           (item.chargeable ? "" : translate(" · normally free"))}
                     </p>
                     {isMenu && item.courses.length > 0 && (
@@ -2592,7 +2595,9 @@ function PaperTab({
           <Button
             disabled={busy || fn.items.length === 0}
             onClick={() => act(() => banquet.generateQuote(fn.name))}
-          >{translate("Stamp quote v")}{(fn.quote_version || 0) + 1}
+          >
+            {/* //// Neoffice — « issue », the word of the line under it: « stamp » was translated as a rubber stamp */}
+            {translate("Issue quote v{n}", { n: (fn.quote_version || 0) + 1 })}
           </Button>
           <Button
             variant="outline"
@@ -2604,7 +2609,8 @@ function PaperTab({
             title={
               (!(fn.customer_email || "").trim()
                 ? translate("Add a customer email on the Enquiry step first")
-                : translate("Email the stamped quotation to the guest"))
+                //// Neoffice — « issued », as on the button
+                : translate("Email the issued quotation to the guest"))
             }
             onClick={() =>
               act(() => banquet.sendQuotation(fn.name, ["email"]))
@@ -2636,7 +2642,7 @@ function PaperTab({
           </Button>
           <div className="basis-full text-xs text-zinc-400">
             {fn.quote_sent_on
-              ? translate("Quote v{v0} issued {v1}{v2}.", { v0: String(fn.quote_version), v1: String(fn.quote_sent_on), v2: String(fn.quote_valid_till ? `, valid till ${fn.quote_valid_till}` : "") })
+              ? translate("Quote v{v0} issued {v1}{v2}.", { v0: String(fn.quote_version), v1: String(fn.quote_sent_on), v2: fn.quote_valid_till ? translate(", valid till {date}", { date: String(fn.quote_valid_till) }) : "" }) //// Neoffice — translated too
               : translate("No quote issued yet.")}
             {fn.quote_emailed_on
               ? translate(" Sent to guest {v0}.", { v0: String(String(fn.quote_emailed_on).slice(0, 16)) })

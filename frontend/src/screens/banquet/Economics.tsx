@@ -33,7 +33,7 @@ import { Sheet } from "../../components/ui/sheet"
 //// Neoffice — `indianTax`: what only holds under India's GST shows in India only
 import { indianTax, sellsAlcohol, taxLabel } from "../../lib/money"
 import { Empty, ErrorNote, Field, inputCls, inr, Select } from "./shared"
-import { t as translate, useUILanguage } from "../../lib/i18n"
+import { t as translate, tn, useUILanguage } from "../../lib/i18n" //// Neoffice — tn, for the lines without a cost
 
 type Act = (
   work: () => Promise<unknown>,
@@ -103,7 +103,8 @@ export default function Economics({
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <p>
             <span className="font-medium">
-              {data.uncosted_lines.length}{translate(" line")}{data.uncosted_lines.length === 1 ? "" : translate("s")}{translate(" cost nothing yet")}</span>{" "}
+              {/* //// Neoffice — one sentence for one line and one for several: glued from four pieces, its French verb stayed singular */}
+              {tn(data.uncosted_lines.length, "{n} line costs nothing yet", "{n} lines cost nothing yet")}</span>{" "}
            - {data.uncosted_lines.slice(0, 4).join(", ")}
             {data.uncosted_lines.length > 4 ? "…" : ""}{translate(". The margin above is optimistic until they carry a cost: choose the menu's dishes, or put a cost rate on the service in the catalogue.")}</p>
         </div>

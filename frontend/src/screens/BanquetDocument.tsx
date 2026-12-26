@@ -537,13 +537,17 @@ function Lines({ doc, showsMoney }: { doc: Doc; showsMoney: boolean }) {
   if (all.length === 0) return null
   // no tax column on a document none of whose lines is taxed
   const taxed = Number(doc.totals.tax) !== 0
+  //// Neoffice — the tax authority's code of a line prints where there is one to print, as on a stay's bill (FolioView):
+  //// a country without such codes showed an empty column under « SAC », the name of India's
+  const coded = all.some((l) => l.service_code)
   return (
     <Section title={(showsMoney ? translate("Charges") : translate("What's included"))}>
       <table className="w-full">
         <thead>
           <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
             <th className="py-1.5 font-medium">{translate("Item")}</th>
-            {showsMoney && (
+            {/* //// Neoffice — `coded`, see above */}
+            {showsMoney && coded && (
               <th className="py-1.5 font-medium">
                 {doc.header.service_code_label}
               </th>
@@ -575,7 +579,8 @@ function Lines({ doc, showsMoney }: { doc: Doc; showsMoney: boolean }) {
                   <p className="text-xs text-zinc-400">{l.notes}</p>
                 )}
               </td>
-              {showsMoney && (
+              {/* //// Neoffice — `coded`, see above */}
+              {showsMoney && coded && (
                 <td className="py-1.5 font-mono text-[11px] text-zinc-400">
                   {l.service_code ?? ""}
                 </td>
