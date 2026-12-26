@@ -2216,11 +2216,15 @@ def close_out(function: str, damage_amount: float = 0,
 	doc.closed_out_on = now_datetime()
 	doc.closed_out_by = frappe.session.user
 	if damage:
+		from kamra.neoffice_default_tax import taxes_a_damage  # //// Neoffice — see the line below
 		# the hotel keeps the damage money: it's revenue, not a deposit
 		doc.append("items", {
 			"item_type": "Other", "item_name": _("Damage recovery"),
 			"description": doc.damage_note, "qty": 1, "uom": "Lot",
 			"rate": damage, "list_rate": damage, "chargeable": 1,
+			# //// Neoffice — an indemnity is the price of nothing: no VAT on it outside India (upstream taxed it as a service: 50 of damage
+			# was billed 54.05 in a Swiss hotel, while a deposit kept on a stay carries none). Remove when upstream asks the country's pack.
+			"tax_exempt": 0 if taxes_a_damage(doc.property) else 1,
 			"notes": "damage-recovery",
 		})
 	doc.status = "Completed"

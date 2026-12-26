@@ -34,6 +34,9 @@ interface Links {
   group_name: string | null
   event: string | null
   event_type: string | null
+  //// Neoffice — the invoice of the record itself, where it has one in the accounts: a banquet has its own (neohotel answers it)
+  invoice_url?: string | null
+  invoice_number?: string | null
 }
 
 const chipCls =
@@ -113,6 +116,20 @@ export default function LinkedRecords({
             {translate("Invoice {v0}", { v0: String(f.invoice_number ?? "") })}
           </a>,
         )
+  //// Neoffice: a banquet that is not on a guest's bill has an invoice of its own: the same chip opens it in the desk.
+  if (links.invoice_url)
+    chips.push(
+      <a
+        key="invoice"
+        className={chipCls}
+        href={links.invoice_url}
+        target="_top"
+        title={translate("Invoice {v0}", { v0: String(links.invoice_number ?? "") })}
+      >
+        <ExternalLink className="size-3.5" aria-hidden />
+        {translate("Invoice {v0}", { v0: String(links.invoice_number ?? "") })}
+      </a>,
+    )
   if (links.group_booking && !exclude.includes("group"))
     chips.push(
       <button

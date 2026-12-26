@@ -20,6 +20,7 @@ import {
 } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
+import LinkedRecords from "../components/LinkedRecords" //// Neoffice — the way to the invoice in the accounts
 import { taxLabel } from "../lib/money"
 import { useT, t as translate, useUILanguage } from "../lib/i18n"
 import { Empty, ErrorNote, inrExact } from "./banquet/shared"
@@ -78,6 +79,16 @@ export default function BanquetDocument() {
         >
           <ArrowLeft className="size-4" />{translate("Back to the function")}</Link>
         <div className="flex flex-wrap items-center gap-1.5">
+          {/* //// Neoffice — this page is the customer's paper: where the accounts hold the invoice (NeoHotel), a chip opens it there.
+              Read again when the invoice is issued, as its number changes then. */}
+          {kind === "invoice" && doc.header.is_final && (
+            <LinkedRecords
+              key={doc.header.number}
+              doctype="Venue Booking"
+              name={name}
+              exclude={["guest", "folio", "company", "group", "event"]}
+            />
+          )}
           {KINDS.map((k) => (
             <Link
               key={k}

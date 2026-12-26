@@ -31,13 +31,23 @@ def buys_with_credit(property, sold_at: list[float]) -> bool:
 	"""Whether the tax paid on the cost of a function is given back, read off the rates it is sold at. India keeps it from a caterer billing
 	at 5 % and gives it from 12 %; elsewhere what is sold with tax gives it (upstream asked for 12 % everywhere: at the Swiss 8.1 % the VAT
 	of every purchase stayed in the cost and the margin came out too low)."""
-	from kamra.localization import pack_for
-
 	if not sold_at:
 		return False
-	if getattr(pack_for(property), "__name__", "").startswith("kamra.localization.india"):
+	if _is_india(property):
 		return min(sold_at) >= 12
 	return min(sold_at) > 0
+
+
+def taxes_a_damage(property) -> bool:
+	"""Whether what a customer pays for something broken carries tax: India's rates go on every line of a function, as upstream does;
+	elsewhere it is an indemnity, not the price of a service (in Switzerland LTVA art. 18 al. 2 let. i)."""
+	return _is_india(property)
+
+
+def _is_india(property) -> bool:
+	from kamra.localization import pack_for
+
+	return getattr(pack_for(property), "__name__", "").startswith("kamra.localization.india")
 
 
 def catalogue_rates(property) -> dict:

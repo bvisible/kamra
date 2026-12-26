@@ -219,8 +219,9 @@ class VenueBooking(Document):
 		                  if r.chargeable and r.item_type in _FOOD_TYPES]
 		# no food on the quote yet: judge on whatever else is being sold
 		if not food_out_rates:
+			# //// Neoffice — but not a damage: it is no sale, and at 0 % it would take the credit away (kamra/neoffice_default_tax.py)
 			food_out_rates = [float(r.gst_rate or 0) for r in self.items
-			                  if r.chargeable]
+			                  if r.chargeable and r.notes != "damage-recovery"]
 		# //// Neoffice — the 12 % is India's law: elsewhere a sale with tax gives the credit (upstream asked 12 % of every country)
 		from kamra.neoffice_default_tax import buys_with_credit
 		eligible = buys_with_credit(self.property, food_out_rates)

@@ -75,6 +75,25 @@ class TestARateNobodySaidIsTheCountrys(AuditTestCase):
 		doc, _lines = self.function(INDIAN, self.catalogue(INDIAN))
 		self.assertEqual((doc.itc_eligible, doc.net_cost), (0, 60), "food billed at 5 %: India keeps the credit")
 
+	def test_a_damage_is_an_indemnity_and_carries_no_vat_outside_india(self):
+		for prop, rate in ((GERMAN, 0), (INDIAN, 18)):
+			doc, _lines = self.function(prop, self.catalogue(prop))
+			with as_role(SALES):
+				bq.set_status(doc.name, "Confirmed")
+			before = frappe.get_doc("Venue Booking", doc.name)
+			with as_role(SALES):
+				bq.close_out(doc.name, damage_amount=50, damage_note="a broken mirror")
+			after = frappe.get_doc("Venue Booking", doc.name)
+			line = next(r for r in after.items if r.notes == "damage-recovery")
+			self.assertEqual((line.gst_rate, line.net_amount, line.total), (rate, 50, 50 * (1 + rate / 100)), prop)
+			self.assertAlmostEqual(after.grand_total - before.grand_total, line.total, places=2, msg=prop)
+		with as_role(SALES):
+			hall = bq.create_enquiry(property=GERMAN, venue=frappe.db.get_value("Venue", {"property": GERMAN}), event_date=add_days(self.day, 1),
+			                         customer_name="UT Customer", attendees=10, session="Evening")["function"]
+			bq.set_status(hall, "Confirmed")
+			bq.close_out(hall, damage_amount=50, damage_note="a broken mirror")
+		self.assertEqual(frappe.db.get_value("Venue Booking", hall, "itc_eligible"), 1, "the hall was sold with VAT: a damage takes no credit away")
+
 	def test_a_rate_that_was_said_is_kept(self):
 		things = self.catalogue(GERMAN)
 		things.hall.db_set("gst_rate", 7)
