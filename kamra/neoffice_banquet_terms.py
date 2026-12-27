@@ -19,9 +19,11 @@ def settle(doc) -> None:
 	from kamra.ledger import calc_digits, settle_tolerance
 
 	for term in doc.payment_terms:
+		if term.flags is None:  # a plain row, as the tests of upstream make them, has no flags of its own
+			term.flags = frappe._dict()
 		term.flags.received = 0.0
 	terms = [t for t in doc.payment_terms if t.status != "Waived"]
-	if not terms or not (flt(doc.advance_received) or any(r.kind in FOR_THE_PRICE for r in doc.receipts)):
+	if not terms or not (flt(doc.advance_received) or any(r.kind in FOR_THE_PRICE for r in doc.receipts or ())):
 		return  # no money for the price was ever entered here: a tick made by hand is somebody's word
 	digits, enough = calc_digits(doc.property), settle_tolerance(doc.property)
 	# without the deposit against damage: what the hotel kept of it pays the damage, not the price
@@ -65,7 +67,7 @@ def still_due(doc, term) -> float:
 	"""What a milestone still asks for, once `settle` has spread the money."""
 	from kamra.ledger import calc_digits
 
-	return max(0.0, flt(flt(term.amount) - flt(term.flags.received), calc_digits(doc.property)))
+	return max(0.0, flt(flt(term.amount) - flt((term.flags or {}).get("received")), calc_digits(doc.property)))
 
 
 def pick(doc, term) -> None:

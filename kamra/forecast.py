@@ -205,7 +205,8 @@ def occupancy_forecast(property: str, days: int = 30, refresh: int = 0):
 	days = max(1, min(MAX_DAYS, cint(days) or 30))
 	today = getdate(nowdate())
 	ck = f"kamra:forecast:{property}:{today}:{days}"
-	if not cint(refresh) and (hit := frappe.cache().get_value(ck)):
+	# //// Neoffice — expires=True: Frappe 15 keeps a value read without it for the whole life of the process (compat_v15.py)
+	if not cint(refresh) and (hit := frappe.cache().get_value(ck, expires=True)):
 		return hit
 
 	rooms = frappe.db.count("Room", {"property": property})

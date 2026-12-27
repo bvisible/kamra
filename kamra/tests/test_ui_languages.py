@@ -58,7 +58,7 @@ class UiLanguagesTest(IntegrationTestCase):
 			frappe.db.set_single_value("System Settings", "language", code)
 			return languages.enabled_ui_languages()["default"]
 
-		for code, expected in (("lo", "lo"), ("zh", "zh-CN"), ("pt-BR", "pt"), ("en-US", "en"), ("fr", "en"), ("", "en")):
+		for code, expected in (("lo", "lo"), ("zh", "zh-CN"), ("pt-BR", "pt"), ("en-US", "en"), ("fr", "fr"), ("is", "en"), ("", "en")):  # //// Neoffice — French is shipped here, Icelandic is not
 			self.assertEqual(start(code), expected, code)
 		frappe.db.set_default(languages.DISABLED_KEY, '["lo"]')
 		self.assertEqual(start("lo"), "en")

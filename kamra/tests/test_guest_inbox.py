@@ -161,9 +161,13 @@ class GuestInboxTestCase(IntegrationTestCase):
 			gi.apply_inbox_event(self.conn.name, payload)
 		self.assertEqual(frappe.db.get_value("OTA Message", {"external_id": "m-9"}, "reservation"), self.stay)
 		# through the connection's webhook: no booking pull is queued
-		frappe.local.request = None
+		# //// Neoffice — the secret in the header: since v2.8.15 it is read nowhere else, and upstream's test, which its CI does not play,
+		# //// still gave it in the body
+		from werkzeug.test import EnvironBuilder
+		frappe.local.request = EnvironBuilder(method="POST", json=payload, headers={"X-Webhook-Secret": "s"}).get_request()
+		self.addCleanup(setattr, frappe.local, "request", None)
 		with patch("frappe.enqueue") as enqueue:
-			cm.webhook(connection=self.conn.name, secret="s", **payload)
+			cm.webhook(connection=self.conn.name, **payload)  # //// Neoffice — see above
 		self.assertEqual([c.args[0] for c in enqueue.call_args_list], ["kamra.guest_inbox.apply_inbox_event"])
 
 	def test_without_the_app_channex_403_is_reported(self):

@@ -237,6 +237,14 @@ def _managed_updates() -> bool:
 
 def _version_check(latest: dict) -> dict:
 	installed = KAMRA_VERSION
+	if _managed_updates():
+		return _check(
+			"version",
+			"Version",
+			"passed",
+			f"Installed {installed}. Your host installs updates for you.",
+			link=GITHUB_RELEASES,
+		)
 	# //// Neoffice: releases are not looked at (_fetch_github_latest): the version, and nothing to compare it with
 	if latest.get("error") == "off":
 		return _check("version", "Version", "info", f"Installed {installed}.")

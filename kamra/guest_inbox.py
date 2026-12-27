@@ -171,7 +171,8 @@ def pull_all_inbox() -> None:
 	"""Scheduler: queue a read of each active connection that has an inbox.
 	A connection without the paid Messages & Reviews app is tried once a day."""
 	for c in frappe.get_all("Channel Manager Connection", filters={"active": 1}, fields=["name", "provider"]):
-		if frappe.cache.get_value(_no_app_key(c.name)):
+		# //// Neoffice — expires=True: Frappe 15 keeps a value read without it for the whole life of the process (compat_v15.py)
+		if frappe.cache.get_value(_no_app_key(c.name), expires=True):
 			continue
 		if _supports(c.provider, "reviews") or _supports(c.provider, "messages"):
 			frappe.enqueue("kamra.guest_inbox.pull_inbox", queue="short", connection=c.name,
