@@ -323,7 +323,7 @@ export function ActivityTab({ property }: { property: string }) {
                 <th className="px-3 py-2">{translate("When")}</th>
                 <th className="px-3 py-2">{translate("Who")}</th>
                 <th className="px-3 py-2">{translate("What")}</th>
-                <th className="px-3 py-2">{translate("On")}</th>
+                <th className="px-3 py-2">{translate("Reference") /* //// Neoffice — « On » is the word of a switch, « Activé » in French */}</th>
                 <th className="px-3 py-2">{translate("Status")}</th>
               </tr>
             </thead>
