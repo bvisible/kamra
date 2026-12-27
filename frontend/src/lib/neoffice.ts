@@ -21,7 +21,11 @@ export function productName(text: string): string {
   return text.includes("Kamra") ? text.replace(ENGINE_IN_TEXT, `$1${PRODUCT_NAME}`) : text
 }
 
-/** Screens Neoffice does not offer: the engine's own assistant (Nora is the assistant) and the vendor's shop. */
-export const HIDDEN_SCREENS: readonly string[] = ["/assistant", "/agents", "/marketplace"]
+/** Screens Neoffice does not offer, in any menu nor in the search: the engine's own assistant (Nora is the assistant), the
+ *  vendor's shop, and the experience bookings of v2.8.15. */
+//// Neoffice — « Experience bookings »: upstream offers them to every hotel; what a walk-in pays there goes in the hotel's
+//// till and in no account of the ERP. Decided on 27.12.2026: kept out of the menus. The screen still opens at its address.
+//// To offer them again, take the route off this list, once that money reaches the books as a banquet's does.
+export const HIDDEN_SCREENS: readonly string[] = ["/assistant", "/agents", "/marketplace", "/experience-desk"]
 /** Settings pages left out with them, and the vendor's usage reporting (switched off, see kamra/telemetry.py). */
 export const HIDDEN_SETTINGS: readonly string[] = ["ai", "usage"]

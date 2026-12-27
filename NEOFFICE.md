@@ -53,8 +53,9 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   request for an integration was sent to the vendor with the person's name and e-mail unless the hotel refused: here nothing leaves until
   somebody switches it on. System Health keeps upstream's list of the backups and its « How to upgrade » off the screen: Neoffice keeps the
   backups off the instance and updates the app. Tests: `kamra/tests/test_neoffice_shared_site.py`.
-- **Experience bookings** (v2.8.15, `/experience-desk`) are left out of the framed menu, beside Recreation (`lib/framed.ts`): what a walk-in
-  pays there goes in the hotel's till and in no account of the ERP. The screen answers at its address.
+- **Experience bookings** (v2.8.15, `/experience-desk`) are in no menu nor in the search, in the desk and in the hotel opened by itself
+  (`HIDDEN_SCREENS` of `lib/neoffice.ts`): what a walk-in pays there goes in the hotel's till and in no account of the ERP. The screen
+  answers at its address. Test: `npm run brand:check`.
   Upstream's « What's new » tour, whose first one presents them, is not mounted (`AppShell.tsx`): the news of Neoffice are in its manual.
 - **Framed in the Neoffice desk** (`?embed=1`): the application leaves out its own menu, top bar, search and nags, draws a one-row
   menu of the area it is in (`components/FramedStrip.tsx`), talks to the desk (`kamra:route` from the frame, `kamra:navigate`

@@ -25,6 +25,14 @@ assert.equal(productName("Each request carries X-Kamra-Event."), "Each request c
 assert.equal(productName("Kamra Verify reads the ID, with Kamra Connect."), "Kamra Verify reads the ID, with Kamra Connect.")
 assert.ok(HIDDEN_SCREENS.includes("/assistant") && HIDDEN_SCREENS.includes("/marketplace"))
 
+// The screens left out of every menu, the hotel opened by itself included: the experience bookings are one of them, and
+// a route that upstream renames would come back in the menus without a word.
+assert.ok(HIDDEN_SCREENS.includes("/experience-desk"), "the experience bookings would be offered in the menu of the hotel")
+const menus = read("src/lib/apps.ts")
+for (const route of HIDDEN_SCREENS) {
+  assert.ok(menus.includes(`"${route}"`), `${route} is no longer a route of the menus: has upstream renamed it?`)
+}
+
 // Every sentence of the catalogs our hotels read.
 const allowed = /X-Kamra-[A-Za-z-]+|Kamra (?:Verify|Connect)/g
 for (const language of ["fr", "de", "it"]) {
