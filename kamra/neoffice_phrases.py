@@ -55,6 +55,10 @@ def _edge(text: str) -> tuple[str, str]:
 	return tuple("" if _GAP.search(word) else word for word in (words[0], words[-1])) if words else ("", "")
 
 
+def _length(pair) -> int:
+	return len(pair[0])
+
+
 class Phrasebook:
 	"""Sentences and what stands for each: {English: French}, or the other way round. `inside`: what is only said inside another one."""
 
@@ -108,7 +112,7 @@ class Journal(Phrasebook):
 	def __init__(self, pairs, pieces=(), screens=None, charges=(), ordinary=None):
 		super().__init__(pairs)
 		self.screens, self.ordinary = screens or {}, ordinary
-		self.pieces = [(piece, *_pattern(piece), said) for piece, said in sorted(pieces, key=lambda pair: -len(pair[0]))]
+		self.pieces = [(piece, *_pattern(piece), said) for piece, said in sorted(pieces, key=_length, reverse=True)]
 		self.names = {name for name in charges if self.screens.get(name)}
 		long = sorted((name for name in self.names if " " in name), key=len, reverse=True)
 		self.charges = re.compile("|".join(map(re.escape, long))) if long else None

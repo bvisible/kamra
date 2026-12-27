@@ -116,6 +116,7 @@ class _Reader(ast.NodeVisitor):
 		self.path, self.doctypes, self.found = path, doctypes, found
 		self.table = path.endswith(TABLES)
 		self.journal = False
+		self.given = found["given"]
 		self.asked_only = any(part in "/" + path for part in ASKED_ONLY) or bool(COUNTRY_PACK.match("/" + path))
 
 	def _keep(self, kind, text, node):
@@ -135,8 +136,9 @@ class _Reader(ast.NodeVisitor):
 		if getattr(node.targets[0], "id", "") not in GIVEN:
 			return self.generic_visit(node)
 		for row in ast.walk(node.value):
-			if isinstance(row, ast.Tuple) and isinstance(row.elts[1], ast.Constant):
-				self.found["tables"].setdefault(row.elts[1].value, f"{self.path}:{row.lineno}")
+			for word in row.elts[1:3] if isinstance(row, ast.Tuple) else ():  # its name, and its group or what it is a reason for
+				if isinstance(word, ast.Constant):
+					self.given[word.value] = f"{self.path}:{word.lineno}"
 
 	visit_Module = visit_ClassDef = visit_FunctionDef = visit_AsyncFunctionDef = _body
 
@@ -228,7 +230,7 @@ class _Reader(ast.NodeVisitor):
 
 def read(app=APP):
 	"""{kind: {sentence: "file.py:line"}} of the code under `app`; `written`: every text, a sentence or not."""
-	found = {"asked": {}, "said": {}, "tables": {}, "written": {}, "actions": {}}
+	found = {"asked": {}, "said": {}, "tables": {}, "written": {}, "actions": {}, "given": {}}
 	doctypes = {p.name for p in (app / "kamra/doctype").iterdir()}
 	for path in sorted(app.rglob("*.py")):
 		rel = "/" + path.relative_to(app).as_posix()
@@ -288,7 +290,7 @@ def missing(app=APP):
 	if screens is not None:
 		out["shown by a screen, no French in fr.json"] = {
 			s: at for s, at in {**found["actions"], **found["tables"]}.items() if s not in screens and s not in placed
-		}
+		} | {s: at for s, at in found["given"].items() if s not in screens}
 	return {what: rows for what, rows in out.items() if rows}
 
 

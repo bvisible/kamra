@@ -7961,7 +7961,7 @@ msgstr "Retour du compte débiteur {0}"
 msgid "Background jobs are enabled (night audit, reminders, sync)."
 msgstr "Les tâches de fond sont activées (clôture du jour, rappels, synchronisation)."
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Bad debt - the company will not pay"
 msgstr "Créance irrécouvrable - la société ne paiera pas"
 
@@ -8317,7 +8317,7 @@ msgstr "Encoder {0} carte(s) d'accès pour la chambre {1}, valable jusqu'au {2}.
 msgid "Enter a code."
 msgstr "Saisissez un code."
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Entered in error"
 msgstr "Saisi par erreur"
 
@@ -8462,7 +8462,7 @@ msgstr "Groq : les messages et les résultats d'outils sont traités sous votre
 msgid "Group {0} has no active reservations."
 msgstr "Le groupe {0} n'a aucune réservation active."
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Guest declined / changed mind"
 msgstr "Client : refus ou changement d'avis"
 
@@ -8692,7 +8692,7 @@ msgstr "Regardez les lignes de chaque alerte : confirmez qu'elle était attendu
 msgid "Low stock - {0}: {1} left (minimum {2})"
 msgstr "Stock bas - {0} : il reste {1} (minimum {2})"
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Manager rate override"
 msgstr "Tarif modifié par le responsable"
 
@@ -9086,7 +9086,7 @@ msgstr "ouverte, non envoyée en cuisine"
 msgid "OpenAI / Azure OpenAI: messages and tool results are processed under your cloud account (typically outside India unless you chose a regional deployment)."
 msgstr "OpenAI / Azure OpenAI : les messages et les résultats d'outils sont traités sous votre compte cloud (en général hors de l'Inde, sauf si vous avez choisi un déploiement régional)."
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Opening Balance (go-live)"
 msgstr "Solde d'ouverture (mise en service)"
 
@@ -9227,7 +9227,7 @@ msgstr "Passez les écritures sur les notes d'un seul hôtel à la fois."
 msgid "Post-function reset scheduled"
 msgstr "Remise en état après l'événement planifiée"
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Posted to the wrong account"
 msgstr "Enregistré sur le mauvais compte"
 
@@ -9261,7 +9261,7 @@ msgstr "Profil effacé."
 msgid "Projector, HDMI and microphones tested"
 msgstr "Projecteur, HDMI et microphones testés"
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Promotional rate change"
 msgstr "Changement de tarif promotionnel"
 
@@ -9393,7 +9393,7 @@ msgstr "Nuitées en long séjour, réduction de {0}%"
 msgid "room number repeated in the file"
 msgstr "numéro de chambre répété dans le fichier"
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Room Rate Adjustment"
 msgstr "Ajustement du tarif de chambre"
 
@@ -9866,7 +9866,7 @@ msgstr "date de facture illisible"
 msgid "user is required."
 msgstr "user est requis."
 
-#: kamra/ledger.py
+#: kamra/neoffice_phrases.json
 msgid "Vendor paid-out"
 msgstr "Versement au fournisseur"
 
@@ -10868,11 +10868,6 @@ msgstr "Soldes d'ouverture de la mise en service : {0} ; {1} déjà passés"
 #, python-brace-format
 msgid "Go-live: {0} companies created, {1} updated, {2} skipped"
 msgstr "Mise en service : {0} sociétés créées, {1} mises à jour, {2} ignorées"
-
-#: kamra/localization/india/verify.py
-#, python-brace-format
-msgid "GSTIN {0} {1} · {2}"
-msgstr "GSTIN {0} {1} · {2}"
 
 #: kamra/public_api.py
 #, python-brace-format

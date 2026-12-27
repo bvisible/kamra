@@ -350,7 +350,8 @@ export function ActivityTab({ property }: { property: string }) {
                     )}
                   </td>
                   <td className="max-w-md px-3 py-2">
-                    <span className="font-medium capitalize">
+                    {/* //// Neoffice — one capital, at the start: « capitalize » wrote « Débit Sur La Chambre » */}
+                    <span className="inline-block font-medium first-letter:uppercase">
                       {translate(prettyAction(r.action_type)) /* //// Neoffice — the names of the actions are in fr.json */}
                     </span>
                     {r.rationale && (
