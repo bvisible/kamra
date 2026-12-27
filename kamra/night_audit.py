@@ -1286,7 +1286,9 @@ def record_run(property: str, trigger: str, fn):
 	started = now_datetime()
 	frappe.db.savepoint("kamra_na_run")
 	try:
-		out = fn()
+		# //// Neoffice — Frappe runs its tasks in English: what a night was refused for stayed in English in this log
+		with print_language(frappe.db.get_default("lang") if trigger == "Scheduled" else None):
+			out = fn()
 	except Exception as e:
 		frappe.db.rollback(save_point="kamra_na_run")
 		refused = trigger == "Manual" and isinstance(e, frappe.ValidationError)

@@ -13,6 +13,8 @@ listed in `neoffice_phrases.json` instead, their French is in `locale/fr.po` wit
 * a sentence made of pieces (« Checked in - {0}{1} », where {1} is « - Room 12 » or nothing) is in `spelled`, with each sentence it becomes;
 * a value or a name somebody could have given (« Wedding », « Room {0} ») is said inside another sentence and never alone: the list `inside`,
   whose French has the context « NeoHotel » in the catalogue, so that it speaks for no other application of the desk;
+* what the activity log says of an action (`rationale`: « Voided {0} {1} by {2} ») is in `journal`, and the ends it may have (« ; moved {0} »)
+  in `pieces`: only looked for under the names an answer gives it (JOURNAL), and what fills them is said in the words of the screens;
 * whatever goes wrong, the answer goes out as it was.
 
 `kamra/tests/test_neoffice_french.py` refuses a new sentence that has no French or is in no list. To be removed when upstream asks for the
@@ -27,11 +29,14 @@ import frappe
 from frappe.utils.caching import site_cache
 
 LISTS = Path(__file__).with_suffix(".json")
+SCREENS = Path(__file__).parents[1] / "frontend/src/i18n/locales"  # one dictionary a language, the one the screens are built with
+JOURNAL = {"rationale", "change", "detail"}  # the log itself, the history of a room, the report of what was voided
 CONTEXT = "NeoHotel"
 _GAP = re.compile(r"\{\w*(?:[:!][^{}]*(?:\{\w*\}[^{}]*)*)?\}")  # {0}, {name}, {0:,.2f}, {1:,.{digits}f}
 _EXCEPTION = re.compile(r"^([\w.]+(?:Error|Exception|Expired|Missing)): (.+)$", re.S)
 LONGEST = 2000  # a value longer than any sentence is a page, a letter or a file
 DEEPEST = 2  # a sentence in a sentence: « Night audit for {0} was held - {1}. »
+OWN_LETTERS = 8  # a template with fewer (« {0} missing ») is a sentence of the log, never what somebody typed inside one
 
 
 def _pattern(template: str):
@@ -52,6 +57,8 @@ def _edge(text: str) -> tuple[str, str]:
 
 class Phrasebook:
 	"""Sentences and what stands for each: {English: French}, or the other way round. `inside`: what is only said inside another one."""
+
+	journal = None
 
 	def __init__(self, pairs, inside=()):
 		self.exact, self.templates = {}, {}
@@ -94,6 +101,66 @@ class Phrasebook:
 		return _GAP.sub(lambda gap: values.get(re.match(r"\{(\w*)", gap[0])[1], gap[0]), target)
 
 
+class Journal(Phrasebook):
+	"""What the activity log says. Its sentences carry a name of the hotel (« Checked In », « Food & Beverage »), the label of a setting, and what
+	somebody typed, which stays as it was typed."""
+
+	def __init__(self, pairs, pieces=(), screens=None, charges=(), ordinary=None):
+		super().__init__(pairs)
+		self.screens, self.ordinary = screens or {}, ordinary
+		self.pieces = [(piece, *_pattern(piece), said) for piece, said in sorted(pieces, key=lambda pair: -len(pair[0]))]
+		self.names = {name for name in charges if self.screens.get(name)}
+		long = sorted((name for name in self.names if " " in name), key=len, reverse=True)
+		self.charges = re.compile("|".join(map(re.escape, long))) if long else None
+
+	def say(self, text, deep: int = DEEPEST):
+		if not isinstance(text, str) or len(text) > LONGEST or not text.strip():
+			return text
+		found = self.find(text)
+		if not found:
+			said = self.ordinary.say(text, deep) if self.ordinary else text
+			name, colon, rest = text.partition(": ")  # a charge, its name and what it is for: « Minibar: two waters CHF 9 »
+			if said == text and colon and name in self.names:
+				return f"{self.screens[name]}\u00a0: {rest}"
+			return said if said != text else self._ends(text)
+		if self.charges:  # first: « Food & Beverage 12.00 » fills two gaps, and neither has the name whole
+			found = self.find(self.charges.sub(lambda name: self.screens[name[0]], text)) or found
+		target, values = found
+		values = {k: self._value(v) for k, v in values.items()}
+		return _GAP.sub(lambda gap: values.get(re.match(r"\{(\w*)", gap[0])[1], gap[0]), target)
+
+	def _value(self, text: str) -> str:
+		if not text.strip():
+			return text
+		if known := self.screens.get(text):
+			return known
+		found = self.find(text)
+		if found and len(re.findall(r"[A-Za-z]", _GAP.sub("", found[0]))) >= OWN_LETTERS:
+			return self.say(text)
+		if self.ordinary and (said := self.ordinary.say(text, DEEPEST - 1)) != text:
+			return said
+		if ", " in text and all(part in self.screens for part in text.split(", ")):  # the settings somebody changed
+			return ", ".join(self.screens[part] for part in text.split(", "))
+		for _piece, rx, names, said in self.pieces:
+			if hit := rx.fullmatch(text):
+				values = {k: self._value(v) for k, v in zip(names, hit.groups(), strict=True)}
+				return _GAP.sub(lambda gap, values=values: values[gap[0][1:-1]], said)
+		return self._ends(text)
+
+	def _ends(self, text: str) -> str:
+		"""« 12 → 14 · re-priced CHF 90 → CHF 120 (confirmed) »: the pieces nobody types. « from {0} » is anybody's: only said when it is alone."""
+		for piece, rx, names, said in self.pieces:
+			if not re.match(r" ?[A-Za-z+{]", piece):  # « ; moved {0} », « (asked by {0}) »: nobody types these; « from {0} » is anybody's
+				text = rx.sub(lambda hit, names=names, said=said: _GAP.sub(lambda gap: hit[names.index(gap[0][1:-1]) + 1], said), text)
+		return text
+
+
+def _screens(lang: str) -> dict:
+	"""The short texts of the screens in this language: the names of a charge, of a status, of a setting."""
+	path = SCREENS / f"{lang.split('-')[0]}.json"
+	return {k: v for k, v in json.loads(path.read_text()).items() if len(k) <= 80 and "{" not in k} if path.exists() else {}
+
+
 def _lists() -> dict:
 	return json.loads(LISTS.read_text())
 
@@ -107,7 +174,15 @@ def phrasebook(lang: str) -> Phrasebook:
 	held = _lists()
 	said = [*held["said"], *(sentence for sentences in held["spelled"].values() for sentence in sentences)]
 	inside = {s: words[f"{s}:{CONTEXT}"] for s in held["inside"] if words.get(f"{s}:{CONTEXT}")}
-	return Phrasebook(((s, words[s]) for s in said if words.get(s) and words[s] != s), inside.items())
+	book = Phrasebook(((s, words[s]) for s in said if words.get(s) and words[s] != s), inside.items())
+	if book:
+		from kamra.ledger import CHARGE_TYPE_TO_CODE
+
+		logged = [sentence for template, sentences in held["journal"].items() for sentence in sentences or [template]]
+		logged += held["journal_by_hand"]  # made of values alone in the code, or written there by the till of the hotel
+		of = lambda sentences: [(s, words[s]) for s in sentences if words.get(s)]  # noqa: E731
+		book.journal = Journal(of(logged), of(held["pieces"]), _screens(lang), CHARGE_TYPE_TO_CODE, book)
+	return book
 
 
 @site_cache(ttl=3600)
@@ -134,7 +209,7 @@ def _said(value, book: Phrasebook):
 	if isinstance(value, list):
 		return [_said(v, book) for v in value]
 	if isinstance(value, dict):
-		return {k: _said(v, book) for k, v in value.items()}
+		return {k: _said(v, book.journal if book.journal and k in JOURNAL and isinstance(v, str) else book) for k, v in value.items()}
 	return value
 
 

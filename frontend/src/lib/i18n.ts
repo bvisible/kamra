@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react"
 import { LANGS, getLang, offeredLangs, type LangDef } from "./dir"
 import { dictionaryFor } from "./locales"
-import { productName } from "./neoffice" //// Neoffice
+import { currencyLabel, productName } from "./neoffice" //// Neoffice
 
 export type Vars = Record<string, string | number>
 
@@ -22,7 +22,8 @@ function translated(source: string, language: string): string {
   const dictionary = dictionaryFor(language)
   //// Neoffice — the product's name where the engine's stood, in every sentence and every language (lib/neoffice.ts). One
   //// place, so a sentence upstream adds tomorrow is covered too; the values filled in afterwards are left as they are.
-  return productName(Object.hasOwn(dictionary, source) ? dictionary[source] : source.replace(/^[a-z]+\|/, ""))
+  //// A label that already holds the currency (« Quote CHF ») is looked for with « {cur} » in its place.
+  return productName(Object.hasOwn(dictionary, source) ? dictionary[source] : currencyLabel(dictionary, source) ?? source.replace(/^[a-z]+\|/, ""))
 }
 
 /** Translate UI text; non-string React content and missing labels pass through. */

@@ -142,7 +142,7 @@ function SettingRow({
   const fmtDefault = (d: unknown) =>
     spec.type === "check"
       ? Number(d) ? t("On") : t("Off")
-      : `${String(d)}${spec.unit && spec.type === "number" ? ` ${t(spec.unit)}` : ""}`
+      : `${t(String(d)) /* //// Neoffice — a choice (« Off ») as the list shows it */}${spec.unit && spec.type === "number" ? ` ${t(spec.unit)}` : ""}`
   return (
     <div
       id={`row-${spec.key}`}

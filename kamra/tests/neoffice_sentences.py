@@ -1,12 +1,14 @@
 # //// Neoffice — added file (no upstream equivalent)
 """The English sentences the server can put in front of a person, read from the code itself.
 
-Four kinds, by the way each one reaches the screen:
+Five kinds, by the way each one reaches the screen:
 
 * asked      `_("…")`, or `_tr("…", lang)`: Frappe translates it from `kamra/locale/fr.po`;
 * said       thrown, raised or carried by an answer without `_()`: `kamra.neoffice_phrases` puts its French in the answer, from the same file;
 * tables     the labels and helps of the settings, of the reports and of the step lists: the screens translate them (`t(spec.hint)`), from
              `frontend/src/i18n/locales/fr.json`;
+* journal    what the activity log says of an action (`rationale=`), and the name of the action (« post_charge », shown « post charge »): the
+             first is said like the others, the screen translates the second;
 * left       a prompt, a header, a log line, an answer written in the guest's language: listed by hand in `kamra/neoffice_phrases.json`,
              so that nothing is left out unread.
 
@@ -30,10 +32,12 @@ NOT_READ = ("/tests/", "/patches/", "/scripts/", "/demo", "/seed", "/neoffice_ph
 # NeoHôtel hides.
 ASKED_ONLY = ("/mcp", "/assistant.py", "/agent", "/zatca/", "/marketplace.py")
 COUNTRY_PACK = re.compile(r"/localization/(?!__init__)\w+")
+# What a new hotel is given, shown by the screens in the reader's language: its transaction codes and its reasons.
+GIVEN = ("CHARGE_TYPE_TO_CODE", "PAYMENT_CODES", "ROUNDING_CODE", "DEFAULT_REASONS")
 # The tables whose words the screens translate themselves.
 TABLES = ("settings.py", "sop.py", "custom_reports.py", "staff.py", "webhooks.py", "engines/builtin.py")
 QUIET_CALLS = {
-	"log_error", "log_action", "sql", "get_all", "get_list", "get_value", "get_single_value", "set_value", "exists", "count", "delete",
+	"log_error", "sql", "get_all", "get_list", "get_value", "get_single_value", "set_value", "exists", "count", "delete",
 	"compile", "sub", "match", "search", "fullmatch", "info", "warning", "error", "debug", "exception", "print", "add_comment",
 	"get_doc", "new_doc", "get_cached_doc", "get_cached_value", "getenv", "strptime", "strftime", "db_set", "enqueue",
 }
@@ -45,6 +49,11 @@ CODE = re.compile(
 
 
 _GAP = re.compile(r"\{\w*\}")
+
+
+def action(code):
+	"""The name of an action as the activity log shows it (`prettyAction`, screens/Agents.tsx)."""
+	return re.sub(r"^copilot_", "", code).replace("_", " ")
 
 
 def _name(func):
@@ -106,18 +115,28 @@ class _Reader(ast.NodeVisitor):
 	def __init__(self, path, doctypes, found):
 		self.path, self.doctypes, self.found = path, doctypes, found
 		self.table = path.endswith(TABLES)
+		self.journal = False
 		self.asked_only = any(part in "/" + path for part in ASKED_ONLY) or bool(COUNTRY_PACK.match("/" + path))
 
 	def _keep(self, kind, text, node):
-		if kind != "asked" and self.asked_only:
+		if kind != "asked" and self.asked_only and not self.journal:
 			return
-		if text.strip().lower().replace(" ", "_").replace("-", "_") not in self.doctypes:
+		if self.table or self.journal:  # « Unit owner » is a role before it is a document
+			self.found[kind].setdefault(text, f"{self.path}:{node.lineno}")
+		elif text.strip().lower().replace(" ", "_").replace("-", "_") not in self.doctypes:
 			self.found[kind].setdefault(text, f"{self.path}:{node.lineno}")
 
 	def _body(self, node):
 		for child in node.body:
 			if not (isinstance(child, ast.Expr) and isinstance(child.value, ast.Constant)):  # a docstring
 				self.visit(child)
+
+	def visit_Assign(self, node):
+		if getattr(node.targets[0], "id", "") not in GIVEN:
+			return self.generic_visit(node)
+		for row in ast.walk(node.value):
+			if isinstance(row, ast.Tuple) and isinstance(row.elts[1], ast.Constant):
+				self.found["tables"].setdefault(row.elts[1].value, f"{self.path}:{row.lineno}")
 
 	visit_Module = visit_ClassDef = visit_FunctionDef = visit_AsyncFunctionDef = _body
 
@@ -134,12 +153,28 @@ class _Reader(ast.NodeVisitor):
 			return
 		if name in QUIET_CALLS:
 			return
+		if name in ("log_action", "_log") and not self.path.endswith("whatsapp.py"):  # whose `_log` keeps a message
+			self._logged(node, first, name)
+			return
 		if self.table and name in ("S", "Section", "Module"):
-			for value in [*node.args[1:3], *(k.value for k in node.keywords if k.arg in ("hint", "options", "unit", "related"))]:
+			shown = [*node.args[1:3], *(k.value for k in node.keywords if k.arg in ("hint", "options", "unit", "related"))]
+			units = [k.value for k in node.keywords if k.arg == "unit"]
+			for value in shown:
 				for word in ast.walk(value):
-					if isinstance(word, ast.Constant) and isinstance(word.value, str) and re.match(r"[A-Z].*[a-z]{2}", word.value):
+					if isinstance(word, ast.Constant) and re.match(r"[A-Z].*[a-z]{2}" if value not in units else r"[a-z]", str(word.value)):
 						self._keep("tables", word.value, node)
 		self.generic_visit(node)
+
+	def _logged(self, node, first, name):
+		"""An action in the activity log: its name, and what it says of itself."""
+		for word in ast.walk(first) if first is not None else ():
+			if isinstance(word, ast.Constant) and isinstance(word.value, str) and re.fullmatch(r"[a-z][a-z_.]*[a-z]", word.value):
+				self.found["actions"].setdefault(action(word.value), f"{self.path}:{node.lineno}")
+		said = [k.value for k in node.keywords if k.arg == "rationale"] or (node.args[5:6] if name == "log_action" else node.args[1:])
+		self.journal = True
+		for value in said:
+			self.visit(value)
+		self.journal = False
 
 	def _thrown(self, first, node):
 		text = template(first)
@@ -165,8 +200,12 @@ class _Reader(ast.NodeVisitor):
 		text = template(node)
 		if text:
 			self.found["written"].setdefault(text, f"{self.path}:{node.lineno}")
-		if text and (_is_sentence(text, 2 if self.table else 3) or (not self.table and _is_short(text))):
-			self._keep("tables" if self.table else "said", text, node)
+		if text and (
+			_is_sentence(text, 2 if self.table else 3)
+			or (not self.table and _is_short(text))
+			or (self.journal and re.search(r"[A-Za-z]{3}", _GAP.sub("", text)) and not re.fullmatch(r"[a-z_]+", text))
+		):
+			self._keep("tables" if self.table and not self.journal else "said", text, node)
 			self._inside(node)
 		elif not isinstance(node, ast.Constant):
 			self.generic_visit(node)
@@ -189,7 +228,7 @@ class _Reader(ast.NodeVisitor):
 
 def read(app=APP):
 	"""{kind: {sentence: "file.py:line"}} of the code under `app`; `written`: every text, a sentence or not."""
-	found = {"asked": {}, "said": {}, "tables": {}, "written": {}}
+	found = {"asked": {}, "said": {}, "tables": {}, "written": {}, "actions": {}}
 	doctypes = {p.name for p in (app / "kamra/doctype").iterdir()}
 	for path in sorted(app.rglob("*.py")):
 		rel = "/" + path.relative_to(app).as_posix()
@@ -216,7 +255,7 @@ def catalogue(path=CATALOGUE, context=None):
 
 
 def lists():
-	empty = {"said": [], "asked_by_name": [], "left": [], "said_by_another_app": [], "spelled": {}, "inside": []}
+	empty = {"said": [], "asked_by_name": [], "left": [], "said_by_another_app": [], "spelled": {}, "inside": [], "journal": {}, "journal_by_hand": [], "pieces": []}
 	return {**empty, **(json.loads(LISTS.read_text()) if LISTS.exists() else {})}
 
 
@@ -224,8 +263,9 @@ def missing(app=APP):
 	"""What has no French, or is in no list: {what is wrong: {sentence: where}}."""
 	found, held, french = read(app), lists(), catalogue()
 	screens = json.loads(SCREENS.read_text()) if SCREENS.exists() else None
-	placed = {s for name in ("said", "asked_by_name", "left", "spelled") for s in held[name]}
+	placed = {s for name in ("said", "asked_by_name", "left", "spelled", "journal", "pieces") for s in held[name]}
 	spelled = [s for sentences in held["spelled"].values() for s in sentences]
+	journal = [s for template, sentences in held["journal"].items() for s in sentences or [template]]
 	# a word another application of the desk says already stays empty in the catalogue: the last one loaded would speak for all of them
 	out = {
 		"asked, no French in locale/fr.po": {
@@ -235,7 +275,7 @@ def missing(app=APP):
 			s: at for s, at in found["said"].items() if s not in placed and s not in (screens or {})
 		},
 		"in a list, no French in locale/fr.po": {
-			s: LISTS.name for s in [*held["said"], *held["asked_by_name"], *spelled]
+			s: LISTS.name for s in [*held["said"], *held["asked_by_name"], *spelled, *journal, *held["journal_by_hand"], *held["pieces"]]
 			if s not in french and s not in held["said_by_another_app"]
 		},
 		"inside a sentence, no French of the context NeoHotel in locale/fr.po": {
@@ -247,7 +287,7 @@ def missing(app=APP):
 	}
 	if screens is not None:
 		out["shown by a screen, no French in fr.json"] = {
-			s: at for s, at in found["tables"].items() if s not in screens and s not in placed
+			s: at for s, at in {**found["actions"], **found["tables"]}.items() if s not in screens and s not in placed
 		}
 	return {what: rows for what, rows in out.items() if rows}
 

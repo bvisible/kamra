@@ -301,7 +301,8 @@ export default function Ledgers() {
             empty={translate("No postings in these dates.")}
             columns={[
               { key: "transaction_code", label: translate("Code"), render: (r) => <span className="font-mono text-xs">{r.transaction_code}</span> },
-              { key: "description", label: translate("Description") },
+              //// Neoffice — the name of a transaction code is translated, as its own screen does
+              { key: "description", label: translate("Description"), render: (r) => translate(r.description) },
               { key: "debit", label: translate("Debit"), align: "right", render: (r) => inr(r.debit) },
               { key: "credit", label: translate("Credit"), align: "right", render: (r) => inr(r.credit) },
               { key: "entries", label: translate("Entries"), align: "right" },

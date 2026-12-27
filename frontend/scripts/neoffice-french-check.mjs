@@ -35,8 +35,9 @@ const text = `"((?:[^"\\\\\\n]|\\\\.)*)"`
 const SHOWN_LATER = [
   // a label of a list, a field or a component, wherever it is written
   new RegExp(`\\b(?:label|title|blurb|description|hint|help|sub|group|header|text|empty|placeholder)\\s*(?::|=)\\s*${text}`, "g"),
-  // ["needs_connecting", "Connecting rooms"], col("food0", "Food, day"), field("imap_host", "IMAP server")
-  new RegExp(`(?:\\[|\\b(?:col|field|port)\\()\\s*"[a-z_0-9]+",\\s*${text}`, "g"),
+  // ["needs_connecting", "Connecting rooms"], col("food0", "Food, day"), field("imap_host", "IMAP server"), ["/seasons", "Seasons", "Its help."]
+  new RegExp(`(?:\\[|\\b(?:col|field|port)\\()\\s*"[/a-z_0-9-]+",\\s*${text}`, "g"),
+  new RegExp(`\\[\\s*"/[a-z0-9/-]+",\\s*"[^"\\n]*",\\s*${text}`, "g"),
   // a message kept and translated where it is shown
   new RegExp(`\\b(?:msg|setError|setMsg|setNote|setNotice)\\(\\s*${text}`, "g"),
   // either side of a choice: `!lines.length ? "Add a line." : …`; the other side when it holds a space (a code has none)
@@ -56,6 +57,9 @@ const NOT_SHOWN = new Set([
 ])
 const EXAMPLES = ["components/OutletExtras.tsx", "lib/nationalities.ts", "lib/countryNames.ts", "lib/neoffice.ts", "lib/weekdays.ts", "lib/tracking.ts"]
 
+// a label written with the currency in it: `Quote ${cur()}` is looked for at « Quote {cur} » (currencyLabel, lib/neoffice.ts)
+const priced = /\blabel:\s*`([^`]*\$\{cur\(\)\}[^`]*)`/g
+
 const plain = (s) => s.replace(/\\n/g, "\n").replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
 const missing = new Map()
 function need(key, file) {
@@ -74,6 +78,7 @@ function walk(dir) {
 for (const file of walk(src)) {
   const text = fs.readFileSync(file, "utf8")
   for (const m of text.matchAll(call)) need(plain(m[2]), file)
+  for (const m of text.matchAll(priced)) need(m[1].replace("${cur()}", "{cur}"), file)
   for (const m of text.matchAll(plural)) for (const k of [m[2], m[4]]) need(plain(k), file)
   // the words of a state start with a capital; a code (`"all"`, `"room"`) is not shown as it is
   for (const m of text.matchAll(states)) for (const w of m[1].matchAll(/"([A-Z][^"]*)"/g)) need(plain(w[1]), file)

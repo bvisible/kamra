@@ -21,6 +21,22 @@ export function productName(text: string): string {
   return text.includes("Kamra") ? text.replace(ENGINE_IN_TEXT, `$1${PRODUCT_NAME}`) : text
 }
 
+const PRICED = new WeakMap<object, [RegExp, string][]>()
+/** A label upstream writes with the currency already in it (« Quote CHF », screens/configs.ts), in the language of `dictionary`, where it is
+ *  kept once with « {cur} » in its place. Undefined when no label of the dictionary is written so. */
+export function currencyLabel(dictionary: Record<string, string>, source: string): string | undefined {
+  let labels = PRICED.get(dictionary)
+  if (!labels) {
+    labels = Object.keys(dictionary).filter((k) => k.split("{").length === 2 && k.includes("{cur}")).map((k) =>
+      [new RegExp(`^${k.split("{cur}").map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("((?:[^\\s\\w]{1,3}|[A-Z]{2,3}|R\\$|kr) ?)")}$`), dictionary[k]])
+    PRICED.set(dictionary, labels)
+  }
+  for (const [label, said] of labels) {
+    const hit = label.exec(source)
+    if (hit) return said.replace("{cur}", hit[1])
+  }
+}
+
 /** Screens Neoffice does not offer, in any menu nor in the search: the engine's own assistant (Nora is the assistant), the
  *  vendor's shop, the experience bookings of v2.8.15, the leisure centre and the central reservations of a group of hotels
  *  (one hotel per instance; until 27.12.2026 only the menu of the desk left those two out, and the hotel opened by itself kept them). */

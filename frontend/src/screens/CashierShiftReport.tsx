@@ -179,7 +179,7 @@ export default function CashierShiftReport() {
                   </td>
                   <td className="px-3 py-2.5">
                     <Badge tone={s.status === "Open" ? "green" : "zinc"}>
-                      {String(s.status)}
+                      {translate(String(s.status)) /* //// Neoffice — shown in English */}
                     </Badge>
                   </td>
                   <td className="px-3 py-2.5 tabular-nums">{inr(s.system_cash)}</td>
@@ -210,7 +210,7 @@ export default function CashierShiftReport() {
               </span>
             </h2>
             <Badge tone={sessionDetail.status === "Open" ? "green" : "zinc"}>
-              {String(sessionDetail.status || "")}
+              {translate(String(sessionDetail.status || "")) /* //// Neoffice — shown in English */}
             </Badge>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">

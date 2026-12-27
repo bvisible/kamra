@@ -196,7 +196,7 @@ export default function CashierBoard() {
               <CardTitle className="flex items-center justify-between gap-2 text-base">
                 <span className="flex items-center gap-2">
                   {tl.kind === "Cash Office" ? <Landmark className="size-4" /> : null}
-                  {tl.terminal_name}
+                  {tl.name ? tl.terminal_name : translate(tl.terminal_name) /* //// Neoffice — the till nobody named, « Default » */}
                 </span>
                 <span
                   className={

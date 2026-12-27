@@ -351,7 +351,7 @@ export function ActivityTab({ property }: { property: string }) {
                   </td>
                   <td className="max-w-md px-3 py-2">
                     <span className="font-medium capitalize">
-                      {prettyAction(r.action_type)}
+                      {translate(prettyAction(r.action_type)) /* //// Neoffice — the names of the actions are in fr.json */}
                     </span>
                     {r.rationale && (
                       <span className="text-zinc-500"> - {r.rationale}</span>
@@ -362,7 +362,7 @@ export function ActivityTab({ property }: { property: string }) {
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
                     <Badge tone={statusTone[r.approval_status] ?? "zinc"}>
-                      {r.approval_status}
+                      {translate(r.approval_status) /* //// Neoffice — shown in English */}
                     </Badge>
                     {r.approver && (
                       <span className="ml-1 text-xs text-zinc-400">{translate("by ")}{r.approver.split("@")[0]}
@@ -383,8 +383,9 @@ export function ActivityTab({ property }: { property: string }) {
                               ["Executed", detail.executed_at ? fmtWhen(detail.executed_at) : "-"],
                               ["Actor", detail.actor ?? "system"],
                               ["Agent", detail.agent_name ?? "-"],
-                              ["Channel", detail.action_channel ?? "-"],
-                              ["Autonomy", detail.autonomy ?? "-"],
+                              //// Neoffice — the two values are translated, as their titles are
+                              ["Channel", translate(detail.action_channel ?? "-")],
+                              ["Autonomy", translate(detail.autonomy ?? "-")],
                               [
                                 "Reference",
                                 detail.reference_name

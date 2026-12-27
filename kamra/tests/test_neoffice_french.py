@@ -114,6 +114,42 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 		for value in ("Deep Clean", "Wedding", "Room 12", "Room Deluxe"):
 			self.assertEqual(self.book.say(value), value)
 
+	def test_the_activity_log_speaks_french_and_keeps_what_somebody_typed(self):
+		"""`rationale` is written in English once and for all: said as the answer leaves, under the names an answer gives it and nowhere else."""
+		self.book.journal = phrases.Journal(
+			{"Voided {0} {1} by {2}": "Annulé : {0} {1} par {2}", "{0} settings: {1}": "Réglages {0} : {1}", "Payment {0} by {1}": "Paiement {0} par {1}",
+			 "{0} departed": "Départ de {0}", "Merged {0} into {1}: {2}": "{0} fusionné dans {1} : {2}"}.items(),
+			{"; moved {0}": "\u00a0; déplacé {0}", " from {0}": " depuis {0}"}.items(),
+			{"Food & Beverage": "Restauration et boissons", "Minibar": "Mini-bar", "Cash": "Espèces", "Front Desk": "Réception", "Check-in time": "Heure d'arrivée",
+			 "Checked Out": "Départ enregistré"},
+			("Food & Beverage", "Minibar"), self.book)
+		for written, said in {
+			"Payment CHF 120 by Cash": "Paiement CHF 120 par Espèces",
+			"Voided Food & Beverage dinner CHF 38 by Marie; moved T-1": "Annulé : Restauration et boissons dinner CHF 38 par Marie\u00a0; déplacé T-1",
+			"Front Desk settings: Check-in time, Checked Out": "Réglages Réception : Heure d'arrivée, Départ enregistré",
+			"Minibar: two waters from the bar CHF 9": "Mini-bar\u00a0: two waters from the bar CHF 9",
+			"Merged A into B: the guest departed": "A fusionné dans B : the guest departed",
+			"Merged A into B: a towel from reception": "A fusionné dans B : a towel from reception",
+			"12 → 14; moved T-1": "12 → 14\u00a0; déplacé T-1",
+			"The till is closed": "La caisse est fermée",
+			"Guest changed their mind": "Guest changed their mind",
+		}.items():
+			with self.subTest(written=written):
+				self.assertEqual(self.book.journal.say(written), said)
+		row = {"rationale": "Marie departed", "guest_name": "Marie departed", "detail": {"note": "Marie departed"}}
+		self.assertEqual(_answer({"message": [row]}), {"message": [{**row, "rationale": "Départ de Marie"}]})
+
+	def test_the_night_is_closed_in_the_language_of_the_hotel(self):
+		"""Frappe runs its tasks in English, and what a night is refused for stays in the log of the audits as it was said."""
+		from kamra import night_audit
+
+		spoken = []
+		with patch.object(frappe.local, "lang", "en"), patch.object(frappe.db, "get_default", lambda *args, **kwargs: "fr"):
+			for trigger in ("Scheduled", "Manual"):
+				night_audit.record_run("ut-french", trigger, lambda: spoken.append(frappe.local.lang))
+			self.assertEqual(frappe.local.lang, "en", "the language of the task is put back")
+		self.assertEqual(spoken, ["fr", "en"])
+
 	def test_a_document_read_from_the_framework_keeps_its_texts(self):
 		"""It is saved back as it was read, and the code looks for some of its texts in English."""
 		doc = {"doctype": "Notification", "title": "Room 12 is empty - needs cleaning"}
