@@ -221,7 +221,8 @@ class TwoStepTestCase(IntegrationTestCase):
 		key = frappe.get_doc("User", DESK)._reset_password(send_email=False).split("key=")[1]
 		path = "frappe.core.doctype.user.user.update_password"
 		served = frappe.override_whitelisted_method(path)  # what a request to `path` runs
-		self.assertIn(served, (path, "kamra.sso.update_password"), "something else took the slot")
+		# //// Neoffice — upstream also holds the slot to two names. Here another application of the ERP may wrap it (Suite keeps its mail
+		# //// password in step, then calls Frappe's): what counts is what the slot answers, below.
 		manager = getattr(frappe.local, "login_manager", None)
 		frappe.set_user("Guest")  # nosemgrep: frappe-setuser -- a reset link is opened signed out
 		frappe.local.login_manager = MagicMock()

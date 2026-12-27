@@ -53,9 +53,17 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   request for an integration was sent to the vendor with the person's name and e-mail unless the hotel refused: here nothing leaves until
   somebody switches it on. System Health keeps upstream's list of the backups and its « How to upgrade » off the screen: Neoffice keeps the
   backups off the instance and updates the app. Tests: `kamra/tests/test_neoffice_shared_site.py`.
+- **One sign-in for the whole ERP** (`kamra/security.py`, `frontend/src/screens/settings/AccessPages.tsx`, marked): upstream takes the
+  two-step sign-in of the site for the hotel's. Switched off from the hotel it ended the code of every role of the ERP, and switched on it
+  chose the method and the issuer for all of them. Here the hotel asks its own roles only, leaves the site's method when others use it, and
+  changes nothing where the site asks everyone; the card says how far the code goes. Tests: `kamra/tests/test_neoffice_two_step.py`.
+  Remove when Kamra is installed only where a hotel is.
+- **A customer of the portal reads the contact details of the hotel as any visitor** (`kamra/guest_contact.py`, `_hotel_roles`, marked):
+  an account of the website may hold the roles of its other pages (a course, a request); one that holds a role of the hotel is judged by the right.
 - **Experience bookings** (v2.8.15, `/experience-desk`) are in no menu nor in the search, in the desk and in the hotel opened by itself
   (`HIDDEN_SCREENS` of `lib/neoffice.ts`): what a walk-in pays there goes in the hotel's till and in no account of the ERP. The screen
-  answers at its address. Test: `npm run brand:check`.
+  answers at its address. So are « Recreation » (`/recreation`) and « Central Reservations » (`/crs`), which only the menu of the desk left out
+  until 27.12.2026. Test: `npm run brand:check`.
   Upstream's « What's new » tour, whose first one presents them, is not mounted (`AppShell.tsx`): the news of Neoffice are in its manual.
 - **Framed in the Neoffice desk** (`?embed=1`): the application leaves out its own menu, top bar, search and nags, draws a one-row
   menu of the area it is in (`components/FramedStrip.tsx`), talks to the desk (`kamra:route` from the frame, `kamra:navigate`
@@ -67,13 +75,21 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   nothing. Each line opens the page of the month in the desk, without loading it again, and the lines are read again when the desk
   shows the frame again (`onFrameShownAgain`: the frame is only kept aside, nothing mounts again).
 - **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. Every sentence of
-  the screens (8,522 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
+  the screens (9,054 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
   « clôture du jour »). Inside the desk's frame, the application follows the desk's language (`deskLanguage` in
   `frontend/src/lib/dir.ts`, marked `//// Neoffice`). A new sentence needs its French entry in `fr.json`: `npm run french:check` reads the code
   and lists the missing ones. Upstream's `npm run i18n:coverage` does not see them all: it reads `catalog.csv`, which upstream rebuilds now
   and then (v2.8.13 brought 869 sentences it does not have). The same check refuses a label translated twice into another word: most components
   translate the label they are given, and a French word may be an English word of the dictionary too (« Sales », the rooms to clean, came
   out as « Ventes »). Such a label is given in English.
+- **The server speaks French too** (`kamra/locale/fr.po`, `kamra/neoffice_phrases.py` and `.json`, added; marked lines in `kamra/hooks.py`,
+  `owners.py`, `rate_sheet.py`, `api.py`): upstream asks for the translation of some 1,800 sentences and writes some 550 more straight into
+  its refusals and answers. The first come from the PO file. The others are listed in `neoffice_phrases.json` and said in French as the
+  answer leaves, so that seven hundred lines of upstream keep their own text. Code that reads a refusal to know what it is about reads its English
+  (`neoffice_phrases.english`), and the screens know both (`REFUSAL` in `lib/neoffice.ts`). A merge that brings a sentence turns
+  `kamra/tests/test_neoffice_french.py` red: `python -I kamra/tests/neoffice_sentences.py` lists what is missing. A French word may already
+  belong to another application of the desk (`said_by_another_app`): it is left out of the PO file, or the hotel's word would show everywhere.
+  Remove `neoffice_phrases` when upstream asks for the translation of what it says.
 - **The public booking page of a hotel outside India** (`kamra/public_api.py`, `frontend/src/screens/PublicBooking.tsx`,
   `PublicListing.tsx`, `BookingEngine.tsx`, `components/BookingLinks.tsx`): no leftover security deposit of 5,000, the region
   ("Lausanne, null"), the "Powered by Kamra" line removed (the name is reserved), the booking link under `/kamra/book` (a bare

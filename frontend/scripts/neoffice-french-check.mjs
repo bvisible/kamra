@@ -4,9 +4,12 @@
  *  sentences the catalogue did not have, so the coverage said 100 % while the hotel's first screen read « New bookings ».
  *
  *  Read: the literals of t() / translate() / translateUI() and tn(), the sentences the server sends to the « Finish setup » list
- *  and the menu defaults (as `i18n-extract.mjs` does), and the words of the lists of screens and fields that are translated where
- *  they are shown (`label: "…"` in the files of SHOWN_LATER), and the states a type lists (`export type EnquiryStatus = "Open" | …`):
- *  a screen shows them through a variable, `translate(status)`, where no literal says the word.
+ *  and the menu defaults (as `i18n-extract.mjs` does), and the words a screen shows through a variable, `translate(status)`, where no
+ *  literal of the call says the word (SHOWN_LATER): the labels of a list or a field in any file, the states a type lists, the words of a
+ *  record, of a pair ["key", "Words"], of a column, a message kept in a state, either side of a choice. Until 27.12 only six files were
+ *  read so: « Phones », « Guest arrival », « Roles & permissions » and a hundred others stayed in English, and the check said nothing.
+ *  What looks like such a word and is none (a brand, an example, a value kept in English) is listed in NOT_SHOWN.
+ *  The sentences of the server are read by `kamra/tests/neoffice_sentences.py`.
  *
  *  Refused too: a label translated twice into another word. Most components translate the label they are given, so `label={t("Dirty")}`
  *  goes twice through the dictionary: « Dirty » gives « Sales », which is an English word of the dictionary as well, and the rooms to
@@ -28,17 +31,35 @@ const plural = /\btn\([^,()]*(?:\([^()]*\))?[^,()]*,\s*(["'`])((?:\\.|(?!\1)[^\\
 const server = /\b_\(\s*(["'])((?:\\.|(?!\1)[^\\])*)\1\s*\)/g
 const menuDefaults =
   /\bS\("menu_(?:categories|courses|prep_stations|allergen_tags)",\s*"[^"\n]*",\s*"textarea",\s*"((?:\\.|[^"\\])*)"/g
-const shownLater = /\b(?:label|title|blurb|description|hint|help|sub|group)\s*:\s*"((?:[^"\\]|\\.)*)"/g
-const states = /\bexport type \w+\s*=\s*((?:\|?\s*"[^"]+"\s*)+)/g
+const text = `"((?:[^"\\\\\\n]|\\\\.)*)"`
+const SHOWN_LATER = [
+  // a label of a list, a field or a component, wherever it is written
+  new RegExp(`\\b(?:label|title|blurb|description|hint|help|sub|group|header|text|empty|placeholder)\\s*(?::|=)\\s*${text}`, "g"),
+  // ["needs_connecting", "Connecting rooms"], col("food0", "Food, day"), field("imap_host", "IMAP server")
+  new RegExp(`(?:\\[|\\b(?:col|field|port)\\()\\s*"[a-z_0-9]+",\\s*${text}`, "g"),
+  // a message kept and translated where it is shown
+  new RegExp(`\\b(?:msg|setError|setMsg|setNote|setNotice)\\(\\s*${text}`, "g"),
+  // either side of a choice: `!lines.length ? "Add a line." : …`; the other side when it holds a space (a code has none)
+  new RegExp(`\\?\\s*${text}\\s*[:,]`, "g"),
+  /(?<!doctype|parent|reason|note|item_name|fontFamily)\s*:\s*"([A-Z][^"\\\n]* [^"\\\n]*)"/g,
+]
+const record = /\bconst \w+: (?:Partial<)?Record<[^>=]*,\s*string>>?\s*=\s*\{([\s\S]*?)\n?\}/g
+const states = /(?:\btype \w+\s*=|\b\w+\??:)\s*((?:\|?\s*"[^"\n]+"\s*){2,}|(?:\|\s*"[^"\n]+"\s*)+)/g
 const given = /\b(?:label|title)(?:\s*:\s*|=\{)(?:t|translate|translateUI)\("((?:[^"\\]|\\.)*)"\)/g
 const SHOWN_AS_IS = ["components/GroupControl.tsx: Bill", "screens/StatusWall.tsx: Dirty"]
 const twice = []
-const SHOWN_LATER = ["lib/apps.ts", "lib/searchIndex.ts", "screens/AuditPack.tsx", "screens/ReportsHub.tsx", "screens/TapeChart.tsx", "screens/configs.ts"]
+// Read by a rule above, and nothing to translate: the brands, the examples of a field left empty, the words written into a file for another
+// program or kept in English in the records, and the short names of the days a browser gives in the reader's language (lib/weekdays.ts).
+const NOT_SHOWN = new Set([
+  "Tally", "Zoho Books", "ERPNext", "OpenAI", "CGST", "SGST", "SVB", "USD", "MCP Read", "MCP Manage", "VacationRental", "HotelRoom",
+  "Paneer Tikka", "Karnataka", "Sunrise Residency", "Neha Gupta",
+])
+const EXAMPLES = ["components/OutletExtras.tsx", "lib/nationalities.ts", "lib/countryNames.ts", "lib/neoffice.ts", "lib/weekdays.ts", "lib/tracking.ts"]
 
 const plain = (s) => s.replace(/\\n/g, "\n").replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
 const missing = new Map()
 function need(key, file) {
-  if (!/[A-Za-z]{2}/.test(key) || key.includes("${") || key in french) return
+  if (!/[A-Za-z]{2}/.test(key) || key.includes("${") || key in french || NOT_SHOWN.has(key)) return
   if (!missing.has(key)) missing.set(key, new Set())
   missing.get(key).add(path.relative(root, file).split(path.sep).join("/"))
 }
@@ -61,7 +82,13 @@ for (const file of walk(src)) {
     if (word in french && french[word] !== word && !SHOWN_AS_IS.includes(`${where}: ${plain(m[1])}`))
       twice.push(`translated twice: ${JSON.stringify(plain(m[1]))} is shown « ${french[word]} » and not « ${word} »  (src/${where})`)
   }
-  if (SHOWN_LATER.some((f) => file === path.join(src, f))) for (const m of text.matchAll(shownLater)) need(plain(m[1]), file)
+  if (EXAMPLES.some((f) => file === path.join(src, f))) continue
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/(^|\s)\/\/.*$/gm, "$1")
+  const words = [...SHOWN_LATER.flatMap((rx) => [...code.matchAll(rx)].map((m) => m[1])),
+    ...[...code.matchAll(record)].flatMap((m) => [...m[1].matchAll(/:\s*"((?:[^"\\]|\\.)*)"/g)].map((w) => w[1]))]
+  // words for a person start with a capital and hold small letters; a font, a header of a file and a time zone are none
+  for (const w of words)
+    if (/^[A-Z(]/.test(w) && /[a-z]{2}/.test(w) && !/\w,\w|, (?:sans-)?serif|^[A-Z][a-z]+\/[A-Z]/.test(w)) need(plain(w), file)
 }
 for (const [name, rx] of [["onboarding.py", server], ["settings.py", menuDefaults]]) {
   const file = path.join(root, "../kamra", name)

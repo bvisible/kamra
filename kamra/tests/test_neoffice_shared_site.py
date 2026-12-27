@@ -38,7 +38,10 @@ class TestTheErpAnswersAsBefore(AuditTestCase):
 
 	def setUp(self):
 		super().setUp()
+		if not frappe.db.exists("Role", "UT Erp Clerk"):  # someone who works at the desk, not a visitor of the portal
+			frappe.get_doc({"doctype": "Role", "role_name": "UT Erp Clerk", "desk_access": 1}).insert(ignore_permissions=True)
 		ensure_user(CLERK, ["UT Erp Clerk"])
+		self.assertEqual(frappe.db.get_value("User", CLERK, "user_type"), "System User")
 		self.assertFalse(guest_contact.can_view_contact(CLERK))
 
 	def test_the_phone_of_a_contact_of_the_erp_is_not_masked(self):
@@ -73,7 +76,32 @@ class TestTheErpAnswersAsBefore(AuditTestCase):
 			self.assertEqual(_after(CLERK, path, **form).status_code, 403, (path, form))
 
 	def test_a_customer_of_the_portal_books_like_any_visitor(self):
+		"""Also one who holds the roles of the portal's other pages: a course, a request, a gym."""
 		self.assertTrue(guest_contact.can_view_contact(ensure_user("ut.portal@example.com", ["Customer"])))
+		for role in ("UT Course Student", "UT Request Customer"):
+			if not frappe.db.exists("Role", role):
+				frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 0}).insert(ignore_permissions=True)
+		pupil = ensure_user("ut.portal.pupil@example.com", ["Customer", "UT Course Student", "UT Request Customer"])
+		self.assertEqual(frappe.db.get_value("User", pupil, "user_type"), "Website User")
+		self.assertTrue(guest_contact.can_view_contact(pupil))
+		self.assertIn(PHONE, _after(pupil, "/api/method/kamra.public_api.my_booking").get_data(as_text=True))
+
+	def test_an_account_of_the_portal_with_a_role_of_the_hotel_is_judged_by_the_right(self):
+		"""The owner of a unit may sign in on the portal: the hotel says who reads the contact of a guest."""
+		role, email = "UT Unit Owner", "ut.portal.unit@example.com"
+		if not frappe.db.exists("Role", role):
+			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 0}).insert(ignore_permissions=True)
+		right = frappe.get_doc({"doctype": "Custom DocPerm", "parent": "Guest", "parenttype": "DocType", "parentfield": "permissions",
+		                        "role": role, "permlevel": 0, "read": 1, "view_contact": 0}).insert(ignore_permissions=True)
+		ensure_user(email, [role])
+		self.assertEqual(frappe.db.get_value("User", email, "user_type"), "Website User")
+		for given in (0, 1):
+			frappe.db.set_value("Custom DocPerm", right.name, "view_contact", given)
+			frappe.clear_cache(doctype="Guest")
+			frappe.local.role_permissions = {}
+			frappe.local.request_cache.clear()
+			self.assertEqual(guest_contact.can_view_contact(email), bool(given))
+			self.assertEqual(PHONE in _after(email, "/api/method/kamra.owners.my_units").get_data(as_text=True), bool(given))
 
 	def test_a_bullet_in_a_record_of_the_erp_is_kept(self):
 		doc = frappe.new_doc("Contact")

@@ -44,6 +44,7 @@ from frappe.utils import (
 )
 
 from kamra.authz import require_roles
+from kamra.neoffice_phrases import english  # //// Neoffice — see block_unit
 
 OWNER_ROLE = "Owner"
 
@@ -631,7 +632,8 @@ def block_unit(property: str, room: str, from_date: str, to_date: str,
 		return {"name": doc.name}
 	except frappe.ValidationError as exc:
 		# the desk's clash message names the guest; an owner does not get that
-		if "booked" in str(exc).lower():
+		# //// Neoffice — the refusal is read in English: here it is said in the reader's language, and the guest's name went through
+		if "booked" in english(exc).lower():
 			frappe.throw(_("That unit is already booked for those dates."),
 			             frappe.ValidationError)
 		raise
@@ -690,7 +692,7 @@ def book_unit(property: str, room: str, check_in_date: str, check_out_date: str,
 				booker_relation="Other")
 	except frappe.ValidationError as exc:
 		# the desk's clash message can name another guest
-		if "booked" in str(exc).lower() or "available" in str(exc).lower():
+		if "booked" in english(exc).lower() or "available" in english(exc).lower():  # //// Neoffice — see block_unit
 			frappe.throw(_("That unit is not free for those dates."), frappe.ValidationError)
 		raise
 	from kamra.savings import log_action

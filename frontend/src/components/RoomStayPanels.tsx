@@ -11,6 +11,7 @@ import { serverError } from "../lib/resource"
 import { fmtMoney, loadLocale, locale, sellsAlcohol, useLocale } from "../lib/money"
 import { useCashierAuth } from "../lib/cashierAuth"
 import { useT, t as translate } from "../lib/i18n"
+import { REFUSAL } from "../lib/neoffice" //// Neoffice
 import { cn } from "../lib/utils"
 import { Badge } from "./ui/badge"
 import { Button } from "./ui/button"
@@ -323,7 +324,7 @@ export function StayBilling({ d, onChanged }: { d: RoomDetail; onChanged: () => 
       {error && (
         <Note tone="error">
           {translate(error)}{" "}
-          {/till|session|cashier/i.test(error) && (
+          {/* //// Neoffice — see REFUSAL */ REFUSAL.till.test(error) && (
             <Link to="/cashier" className="font-medium underline">
               {t("Open the till")}
             </Link>

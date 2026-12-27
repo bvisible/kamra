@@ -152,7 +152,7 @@ def export_rate_sheet(property: str, from_date: str | None = None, days: int = 3
 		"A restriction from the Stay restrictions screen can only be made stricter here.",
 		"Delete a column to leave it as it is. Do not change Room type or Date.",
 	):
-		notes.append([line])
+		notes.append([frappe._(line)])  # //// Neoffice — upstream writes the notes in English whatever the language
 	notes.column_dimensions["A"].width = 100
 
 	buf = BytesIO()

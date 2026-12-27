@@ -6,7 +6,7 @@ import {
   type CodeStep, type SignInOptions,
 } from "../lib/api"
 import { asset } from "../lib/asset"
-import { PRODUCT_MARK, PRODUCT_NAME } from "../lib/neoffice" //// Neoffice
+import { PRODUCT_MARK, PRODUCT_NAME, REFUSAL } from "../lib/neoffice" //// Neoffice
 import { Button } from "../components/ui/button"
 import { getSiteInfo } from "../lib/siteInfo" //// Neoffice: no version label
 import { getLang, setLang, type Lang } from "../lib/dir"
@@ -105,7 +105,8 @@ export default function Login(props: {
       props.onSuccess()
     } catch (e) {
       // Frappe keeps the step for three minutes; after that the password is needed again
-      if (/expired/i.test(String((e as { body?: string })?.body ?? (e as Error)?.message ?? ""))) {
+      //// Neoffice — see REFUSAL
+      if (REFUSAL.codeExpired.test(String((e as { body?: string })?.body ?? (e as Error)?.message ?? ""))) {
         startAgain()
         setError(t("That took too long. Sign in again."))
       } else {

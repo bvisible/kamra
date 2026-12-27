@@ -36,6 +36,7 @@ import { addUp } from "../lib/addUp"
 import { includesCharges, menuBill } from "../lib/posPrices"
 import { stockNotice } from "../lib/stockNotice"
 import { useT, t as translate } from "../lib/i18n"
+import { REFUSAL } from "../lib/neoffice" //// Neoffice
 import { docsUrl } from "../components/InfoTip"
 import { cardArgs } from "../lib/cardNetwork"
 
@@ -858,7 +859,7 @@ export default function POS() {
       return await run(false)
     } catch (e) {
       const msg = serverError(e)
-      if (/no price/i.test(msg) && window.confirm(msg)) return run(true)
+      if (REFUSAL.noPrice.test(msg) && window.confirm(msg)) return run(true) //// Neoffice — see REFUSAL
       throw e
     }
   }

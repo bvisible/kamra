@@ -10862,7 +10862,7 @@ def rooming_list_template(property: str):
 		"In NeoHôtel: copy the rows (with the header) and use Paste from Excel,",
 		"or File > Save As > CSV and use Upload CSV.",
 	], 1):
-		help_ws.cell(row=i, column=1, value=line).font = Font(name="Arial")
+		help_ws.cell(row=i, column=1, value=_(line)).font = Font(name="Arial")  # //// Neoffice — upstream: in English whatever the language
 	help_ws.column_dimensions["A"].width = 95
 	buf = BytesIO()
 	wb.save(buf)

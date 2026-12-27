@@ -27,7 +27,9 @@ assert.ok(HIDDEN_SCREENS.includes("/assistant") && HIDDEN_SCREENS.includes("/mar
 
 // The screens left out of every menu, the hotel opened by itself included: the experience bookings are one of them, and
 // a route that upstream renames would come back in the menus without a word.
-assert.ok(HIDDEN_SCREENS.includes("/experience-desk"), "the experience bookings would be offered in the menu of the hotel")
+for (const route of ["/experience-desk", "/recreation", "/crs"]) {
+  assert.ok(HIDDEN_SCREENS.includes(route), `${route} would be offered in the menu of the hotel`)
+}
 const menus = read("src/lib/apps.ts")
 for (const route of HIDDEN_SCREENS) {
   assert.ok(menus.includes(`"${route}"`), `${route} is no longer a route of the menus: has upstream renamed it?`)

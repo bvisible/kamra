@@ -13,6 +13,7 @@ import { downloadCsv } from "../lib/csv"
 import CityLedgerPayment from "./CityLedgerPayment"
 import AllowanceRequests from "../components/AllowanceRequests"
 import { serverLang, t as translate, useUILanguage } from "../lib/i18n"
+import { REFUSAL } from "../lib/neoffice" //// Neoffice
 
 // Accounts receivable: the company accounts the hotel bills on credit.
 // /receivables lists them; /receivables/:account is one account - its bills,
@@ -1193,7 +1194,7 @@ function NewInvoice(props: { acc: Account; onClose: () => void; onCreated: (invo
       props.onCreated(out.invoice_number)
     } catch (e) {
       const msg = serverError(e)
-      if (/credit control blocks/i.test(msg)) setNeedsOverride(true)
+      if (REFUSAL.creditControl.test(msg)) setNeedsOverride(true) //// Neoffice — see REFUSAL
       setErr(msg)
     } finally {
       setBusy(false)

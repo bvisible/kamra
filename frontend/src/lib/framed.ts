@@ -104,11 +104,10 @@ export function onFrameShownAgain(shown: () => void): () => void {
 // offered with one hotel per instance. A hidden screen still opens from a link or the address: only the menu leaves it out.
 /** The applications of the application's own menu that the framed menu does not offer. */
 export const FRAMED_HIDDEN_APPS: readonly string[] = ["fnb", "unit-owners"]
-/** The screens, by route, that the framed menu does not offer in the applications it keeps. */
+/** The screens, by route, that the framed menu does not offer in the applications it keeps. The ones no menu offers are HIDDEN_SCREENS
+ *  (lib/neoffice.ts): the leisure centre and the central reservations are there since 27.12.2026. */
 export const FRAMED_HIDDEN_ROUTES: readonly string[] = [
   "/assistant",
-  "/crs",
-  "/recreation",
   "/whatsapp",
   "/payables",
   "/cash-forecast",

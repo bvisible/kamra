@@ -22,10 +22,23 @@ export function productName(text: string): string {
 }
 
 /** Screens Neoffice does not offer, in any menu nor in the search: the engine's own assistant (Nora is the assistant), the
- *  vendor's shop, and the experience bookings of v2.8.15. */
+ *  vendor's shop, the experience bookings of v2.8.15, the leisure centre and the central reservations of a group of hotels
+ *  (one hotel per instance; until 27.12.2026 only the menu of the desk left those two out, and the hotel opened by itself kept them). */
 //// Neoffice — « Experience bookings »: upstream offers them to every hotel; what a walk-in pays there goes in the hotel's
 //// till and in no account of the ERP. Decided on 27.12.2026: kept out of the menus. The screen still opens at its address.
 //// To offer them again, take the route off this list, once that money reaches the books as a banquet's does.
-export const HIDDEN_SCREENS: readonly string[] = ["/assistant", "/agents", "/marketplace", "/experience-desk"]
+export const HIDDEN_SCREENS: readonly string[] = [
+  "/assistant", "/agents", "/marketplace", "/experience-desk", "/recreation", "/crs",
+]
 /** Settings pages left out with them, and the vendor's usage reporting (switched off, see kamra/telemetry.py). */
 export const HIDDEN_SETTINGS: readonly string[] = ["ai", "usage"]
+
+/** What a refusal of the server is about, read in its words. Upstream looks for the English ones; the server speaks the reader's language
+ *  (`kamra/locale/fr.po`), and a refusal nobody recognised lost its way out: the « Open the till » link, the free dish to confirm, the reason
+ *  that lifts the credit control. `kamra/tests/test_neoffice_french.py` holds the French words to these. */
+export const REFUSAL = {
+  noPrice: /no price|pas de prix/i,
+  creditControl: /credit control blocks|contrôle de crédit bloque/i,
+  till: /till|session|cashier|caisse/i,
+  codeExpired: /expired|expiré/i,
+} as const

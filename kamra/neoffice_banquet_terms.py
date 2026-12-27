@@ -12,6 +12,21 @@ from frappe.utils import flt, formatdate, getdate, nowdate
 FOR_THE_PRICE = ("Advance", "Payment")
 
 
+def close_to_the_cent(doc, worked_out) -> None:
+	"""A schedule of percentages that make the whole asks for the whole: the last milestone worked out just now takes the cents the roundings
+	left. Upstream rounds each on its own, and a quarter, a half and a quarter of 972.90 ask for 972.89: the banquet stayed one cent short,
+	« Scheduled 972.89 of 972.90 ». An amount somebody typed is never touched."""
+	from kamra.ledger import calc_digits
+
+	terms = doc.payment_terms
+	if not worked_out or not all(t.percent for t in terms) or abs(sum(flt(t.percent) for t in terms) - 100) > 0.005:
+		return
+	digits = calc_digits(doc.property)
+	left = flt(flt(doc.grand_total) - sum(flt(t.amount) for t in terms), digits)
+	if left and abs(left) <= len(terms) * 10**-digits:  # more than the roundings: one of them has an amount of its own
+		worked_out[-1].amount = flt(flt(worked_out[-1].amount) + left, digits)
+
+
 def settle(doc) -> None:
 	"""Spread the money received for the price over the milestones: the one picked on a receipt first, then by due date, in part when it
 	is not enough. A bill with nothing left to pay settles them all. Each milestone keeps what it got in `flags.received`; nothing is saved.

@@ -145,6 +145,9 @@ export type TwoStepStatus = {
   roles: { role: string; label: string; on: boolean; suggested: boolean }[]
   can_send_email: boolean
   can_change: boolean
+  /** //// Neoffice — the site asks everyone for a code, or people outside the hotel: one sign-in for the whole ERP (kamra/security.py) */
+  everyone?: boolean
+  outside?: boolean
 }
 
 export const twoStepStatus = () => call<TwoStepStatus>("kamra.security.two_step_status")

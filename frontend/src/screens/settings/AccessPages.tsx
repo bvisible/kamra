@@ -99,6 +99,13 @@ function TwoStepCard(props: { status: TwoStepStatus; onChange: (s: TwoStepStatus
                   })
               : t("After the password, staff enter a 6-digit code, from an authenticator app or by email. A stolen password alone can no longer open your hotel.")}
           </p>
+          {/* //// Neoffice — upstream says « your hotel »: here the same sign-in opens the whole ERP, and other people of the site may be
+              asked for a code already. The card says how far it goes, and what it leaves alone (kamra/security.py). */}
+          <p className="mt-1 text-xs text-zinc-500">
+            {s.everyone
+              ? t("Neoffice asks everyone for a code at sign-in. This is changed in its system settings, not from the hotel.")
+              : t("This is the sign-in to Neoffice: with one of these roles, the code is asked for everything the person opens there, not for the hotel only. The other roles of Neoffice are not touched.")}
+          </p>
           {!s.can_send_email && !s.enabled && (
             <p className="mt-1 text-xs text-amber-700">
               {t("Set up outgoing email first: each person's set-up link arrives by email.")}
@@ -106,7 +113,7 @@ function TwoStepCard(props: { status: TwoStepStatus; onChange: (s: TwoStepStatus
           )}
           {!s.can_change && <p className="mt-1 text-xs text-zinc-400">{t("Only IT can change this.")}</p>}
         </div>
-        {s.can_change && !open && (
+        {s.can_change && !open && !s.everyone && ( //// Neoffice — see above
           <Button
             variant="outline"
             disabled={busy || (!s.enabled && !s.can_send_email)}
@@ -122,8 +129,14 @@ function TwoStepCard(props: { status: TwoStepStatus; onChange: (s: TwoStepStatus
       </div>
       {open && (
         <div className="mt-3 border-t border-zinc-100 pt-3">
-          <p className="text-xs font-medium text-zinc-600">{t("Where does the code come from?")}</p>
-          <div className="mt-2 grid gap-1.5">
+          {/* //// Neoffice — one way to get the code for the whole site: already chosen when others use it */}
+          {s.outside && (
+            <p className="text-xs text-zinc-500">
+              {t("Neoffice already asks other people for a code: where it comes from is chosen in its system settings.")}
+            </p>
+          )}
+          <p className={cn("text-xs font-medium text-zinc-600", s.outside && "hidden")}>{t("Where does the code come from?")}</p>
+          <div className={cn("mt-2 grid gap-1.5", s.outside && "hidden")}>
             <label className="flex items-start gap-2 text-sm text-zinc-700">
               <input type="radio" name="two-step-method" className="mt-1" checked={method === "Email"} onChange={() => setMethod("Email")} />
               <span>{t("Email")}<span className="block text-xs text-zinc-500">{t("A new code by email at every sign-in. Nothing to install.")}</span></span>

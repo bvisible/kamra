@@ -24,6 +24,7 @@ Known limits, left for later:
 import json
 
 import frappe
+from frappe import _  # //// Neoffice — the email of reset_two_step
 from frappe.utils import cint
 
 from kamra.authz import IT_ADMIN, require_it_admin, require_perm
@@ -62,10 +63,22 @@ def _keep_admin_exempt():
 	frappe.get_roles("Administrator") returns every role regardless, so
 	removing the switched-on roles from Administrator's record changes only
 	the code prompt."""
-	on = frappe.get_all("Role", filters={"two_factor_auth": 1}, pluck="name")
+	on = _roles_on()  # //// Neoffice — the hotel's own; upstream: every role of the site that asks for a code
 	if on:
 		frappe.db.delete("Has Role", {"parent": "Administrator", "parenttype": "User", "role": ("in", on)})
 		frappe.clear_cache(user="Administrator")
+
+
+# //// Neoffice — the hotel shares its sign-in with the ERP: one setting of the site, and a code asked role by role. Upstream takes the site
+# //// for its own: switching it off from the hotel switched it off for the accountants, switching it on took away the code the site asks
+# //// of everyone, and the sign-in of the whole ERP wore the name of a hotel. From here the hotel's roles only, the rest stays as it is.
+def _asked_of_everyone() -> bool:
+	return _is_on() and bool(cint(frappe.db.get_value("Role", "All", "two_factor_auth")))
+
+
+def _asked_outside() -> bool:
+	"""Whether the site asks a code of people who hold no role of the hotel."""
+	return _is_on() and bool(frappe.get_all("Role", filters={"two_factor_auth": 1, "name": ("not in", role_names())}, limit=1))
 
 
 def _can_send() -> bool:
@@ -79,8 +92,14 @@ def two_step_status() -> dict:
 	labels = {r: label for r, label, _d in ROLES}
 	on = _is_on()
 	roles_on = set(_roles_on()) if on else set()
+	# //// Neoffice — see _asked_outside: what the hotel's roles have, and what the site asks of the others
+	everyone = _asked_of_everyone()
+	if everyone:
+		roles_on = set(role_names())
 	return {
-		"enabled": on,
+		"enabled": bool(roles_on),  # //// Neoffice — upstream: the switch of the whole site
+		"everyone": everyone,
+		"outside": _asked_outside(),
 		"method": _method(),
 		"roles": [{"role": r, "label": labels.get(r, r), "on": r in roles_on,
 		           "suggested": r not in DEFAULT_OFF} for r in role_names()],
@@ -108,14 +127,21 @@ def set_two_step(enabled, roles=None, method: str = "OTP App") -> dict:
 		             "so without it nobody could sign in.")
 	before = {"enabled": _is_on(), "roles": _roles_on(), "method": _method()}
 
-	settings = frappe.get_doc("System Settings")
-	settings.enable_two_factor_auth = 1 if enabled else 0
-	if enabled:
-		settings.two_factor_method = method
-		settings.otp_issuer_name = (frappe.db.get_value("Property", {}, "property_name", order_by="creation asc")
-		                            or "Kamra")[:60]
-	settings.flags.ignore_mandatory = True
-	settings.save(ignore_permissions=True)
+	# //// Neoffice — see _asked_outside
+	outside = _asked_outside()
+	if _asked_of_everyone():
+		frappe.throw(_("Neoffice asks everyone for a code at sign-in. This is changed in its system settings, not from the hotel."))
+	if outside:
+		method = _method()
+	else:
+		settings = frappe.get_doc("System Settings")
+		settings.enable_two_factor_auth = 1 if enabled else 0
+		if enabled:
+			settings.two_factor_method = method
+			if (settings.otp_issuer_name or "Frappe Framework") == "Frappe Framework":
+				settings.otp_issuer_name = "Neoffice"
+		settings.flags.ignore_mandatory = True
+		settings.save(ignore_permissions=True)
 	# Frappe switches it on for the "All" role, which is everyone who can sign
 	# in: owners, housekeeping, anyone left out on purpose. Roles decide here.
 	for r in (*names, "All"):
@@ -166,11 +192,11 @@ def reset_two_step(user: str) -> dict:
 	try:
 		frappe.sendmail(
 			recipients=frappe.db.get_value("User", user, "email"),
-			subject="Your two-step sign-in was reset",
-			message="<p>Your authenticator app was removed from your Kamra account by "
-			        f"{frappe.utils.escape_html(frappe.session.user)}. The next time you sign in, "
-			        "we email you a link to set it up again.</p>"
-			        "<p>If you did not ask for this, tell your manager now.</p>")
+			# //// Neoffice — in the language of the site, and by the product's name: upstream writes this one in English
+			subject=_("Your two-step sign-in was reset"),
+			message="<p>" + _("Your authenticator app was removed from your account by {0}. The next time you sign in, we email you "
+			                  "a link to set it up again.").format(frappe.utils.escape_html(frappe.session.user)) + "</p>"
+			        "<p>" + _("If you did not ask for this, tell your manager now.") + "</p>")
 	except Exception:
 		frappe.log_error(title="Two-step reset: notice email failed")
 	return {"ok": True, "user": user}

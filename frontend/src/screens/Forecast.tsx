@@ -87,19 +87,22 @@ export default function Forecast() {
           {data?.summary && <p className="text-sm text-zinc-700">{data.summary}</p>}
           <table className="w-full text-sm">
             <thead><tr className="text-left text-zinc-500">
-              <th className="py-1">{t("Night")}</th>
-              <th>{t("Booked")}</th>
-              <th>{t("Forecast occupancy")}</th>
-              <th className="text-right">{t("Room revenue")}</th>
+              {/* //// Neoffice — upstream leaves no space between the columns: on a phone « Booked » and « Forecast occupancy » ran into
+                  each other. Air between them, and a shorter bar under 640 px. */}
+              <th className="py-1 pr-3">{t("Night")}</th>
+              <th className="py-1 pr-3">{t("Booked")}</th>
+              <th className="py-1 pr-3">{t("Forecast occupancy")}</th>
+              <th className="py-1 text-right">{t("Room revenue")}</th>
             </tr></thead>
             <tbody>
               {nights.map((n) => (
                 <tr key={n.date} className="border-t border-zinc-100">
-                  <td className="py-1">{new Date(n.date + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</td>
-                  <td>{n.booked} ({n.on_books_pct}%)</td>
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <div className="relative h-2 w-32 rounded bg-zinc-100" aria-hidden>
+                  {/* //// Neoffice — the space of the titles above */}
+                  <td className="py-1 pr-3">{new Date(n.date + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</td>
+                  <td className="py-1 pr-3">{n.booked} ({n.on_books_pct}%)</td>
+                  <td className="py-1 pr-3">
+                    <div className="flex flex-wrap items-center gap-x-2">
+                      <div className="relative h-2 w-16 rounded bg-zinc-100 sm:w-32" aria-hidden>
                         <div className="absolute h-2 rounded bg-zinc-300" style={{ left: `${n.occupancy_low}%`, width: `${n.occupancy_high - n.occupancy_low}%` }} />
                         <div className="absolute h-2 rounded bg-emerald-600" style={{ width: `${n.on_books_pct}%` }} />
                         <div className="absolute h-2 w-0.5 bg-zinc-900" style={{ left: `${n.occupancy_pct}%` }} />

@@ -596,6 +596,7 @@ after_request = [
 	# every service account call goes in the Agent Action Log
 	"kamra.service_accounts.after_request",
 	"kamra.compat_v15.send_response_headers",  # //// Neoffice: the headers Frappe 15 has no place for (compat_v15.py)
+	"kamra.neoffice_phrases.after_request",  # //// Neoffice: what upstream says without `_()`, in the reader's language
 ]
 
 # Job Events

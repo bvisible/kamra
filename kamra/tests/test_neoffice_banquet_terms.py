@@ -23,20 +23,20 @@ class TestTheScheduleFollowsTheMoney(AuditTestCase):
 		super().setUp()
 		ensure_user(OFFICE, ["Front Desk"])
 		make_property(HOTEL, country="Germany", currency="EUR")
-		# 900 at 8.1 %: 972.90, whose quarter, half and quarter make 972.89
+		# 900 at 8.1 %: 972.90, whose quarter, half and quarter make 972.89 once each is rounded
 		self.hall = frappe.get_doc({"doctype": "Venue", "property": HOTEL, "venue_name": "UT Terms Hall", "capacity": 80, "base_price": 900,
 		                            "gst_rate": 8.1}).insert(ignore_permissions=True)
 		self.name = self.banquet()
 
 	def banquet(self, day=2):
-		"""A confirmed banquet of 972.90 in two days, with the usual schedule: 243.22 today, 486.45 before it, 243.22 on the day."""
+		"""A confirmed banquet of 972.90 in two days, with the usual schedule: 243.22 today, 486.45 before it, 243.23 on the day."""
 		with as_role(OFFICE):
 			name = bq.create_enquiry(property=HOTEL, venue=self.hall.name, event_date=add_days(nowdate(), day), customer_name="UT Terms Customer",
 			                         attendees=10, session="Evening")["function"]
 			bq.set_status(name, "Confirmed")
 			bq.default_payment_terms(name, advance_percent=25, interim_percent=50, interim_days_before=1)
 		doc = frappe.get_doc("Venue Booking", name)
-		self.assertEqual((doc.grand_total, [t.amount for t in doc.payment_terms]), (972.9, [243.22, 486.45, 243.22]))
+		self.assertEqual((doc.grand_total, [t.amount for t in doc.payment_terms]), (972.9, [243.22, 486.45, 243.23]))
 		return name
 
 	def receive(self, amount, kind="Payment", term=None, name=None):
@@ -70,7 +70,22 @@ class TestTheScheduleFollowsTheMoney(AuditTestCase):
 		self.assertEqual(len(asked), 2)
 		self.assertIn("429.67", asked[0], "what is left of the second one, not its whole amount")
 		self.assertIn("56.78", asked[0])
-		self.assertAlmostEqual(self.sheet()["scheduled_total"], 429.67 + 243.22, places=2)
+		self.assertAlmostEqual(self.sheet()["scheduled_total"], 429.67 + 243.23, places=2)
+
+	def test_the_schedule_asks_for_the_whole_price_to_the_cent(self):
+		def amounts():
+			return [t.amount for t in frappe.get_doc("Venue Booking", self.name).payment_terms]
+
+		self.assertEqual(round(sum(amounts()), 2), 972.9)
+		with as_role(OFFICE):
+			rows = [{"milestone": m, "percent": p} for m, p in (("One", 33.33), ("Two", 33.33), ("Three", 33.34))]
+			bq.set_payment_terms(self.name, rows)
+			self.assertEqual((amounts(), round(sum(amounts()), 2)), ([324.27, 324.27, 324.36], 972.9))
+			# a part of the price asks for that part, and an amount that was typed stays
+			bq.set_payment_terms(self.name, [{"milestone": "Half", "percent": 50}])
+			self.assertEqual(amounts(), [486.45])
+			bq.set_payment_terms(self.name, [{"milestone": "Agreed", "percent": 50, "amount": 400}, {"milestone": "Rest", "percent": 50}])
+			self.assertEqual(amounts(), [400, 486.45])
 
 	def test_the_order_is_the_one_of_the_dates_not_of_the_lines(self):
 		with as_role(OFFICE):
@@ -143,8 +158,8 @@ class TestTheScheduleFollowsTheMoney(AuditTestCase):
 		self.receive(300)
 		row = frappe.get_doc("Venue Booking", self.name).payment_terms[2]
 		with as_role("Guest"):  # the call of the gateway
-			self.assertTrue(ops.settle_term_link(f"{ops.LINK_PREFIX}{self.name}:{row.name}", "plink_UT", 243.22))
-		self.assertEqual(self.schedule(), [("Received", 243.22), ("Pending", 56.78), ("Received", 243.22)])
+			self.assertTrue(ops.settle_term_link(f"{ops.LINK_PREFIX}{self.name}:{row.name}", "plink_UT", 243.23))
+		self.assertEqual(self.schedule(), [("Received", 243.22), ("Pending", 56.78), ("Received", 243.23)])
 		self.assertEqual(frappe.db.get_value("Banquet Payment Term", row.name, "reference"), "plink_UT")
 
 	def test_only_the_price_can_pick_a_milestone(self):

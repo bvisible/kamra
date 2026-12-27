@@ -403,9 +403,11 @@ class VenueBooking(Document):
 		"""A term stated as a percentage follows the quote as it moves; one
 		stated as an amount is a number both sides agreed and stays put."""
 		today = getdate(nowdate())
+		worked_out = []  # //// Neoffice — see close_to_the_cent
 		for term in self.payment_terms:
 			if term.percent and not term.amount:
 				from kamra.ledger import calc_digits
+				worked_out.append(term)  # //// Neoffice — idem
 				term.amount = round(
 					float(self.grand_total or 0) * float(term.percent) / 100,
 					calc_digits(self.property))
@@ -418,7 +420,8 @@ class VenueBooking(Document):
 			if term.status == "Received" and not term.received_on:
 				term.received_on = nowdate()
 		# //// Neoffice — then the schedule follows the money received (upstream: only the milestone picked on the receipt). See the file.
-		from kamra.neoffice_banquet_terms import settle
+		from kamra.neoffice_banquet_terms import close_to_the_cent, settle
+		close_to_the_cent(self, worked_out)
 		settle(self)
 
 	# ── the invoice ──────────────────────────────────────────────────────

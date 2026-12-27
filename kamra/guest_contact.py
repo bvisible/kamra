@@ -28,6 +28,7 @@ import re
 from urllib.parse import unquote  # //// Neoffice — is_hotel_request
 
 import frappe
+from frappe.utils.caching import request_cache  # //// Neoffice — _hotel_roles
 
 from kamra.compat_v15 import has_permission as compat_has_permission  # //// Neoffice: Frappe 15 custom rights
 
@@ -216,14 +217,33 @@ def is_hotel_request(path: str, form) -> bool:
 	return any(_names_hotel_doctype(form.get(key)) for key in _DOCTYPE_ARGS if form.get(key))
 
 
+# //// Neoffice — the ERP's portal has its own accounts, and a role for each thing they do there (a course, a request): 511 of the 532 of
+# //// one site hold more than « Customer ». Upstream knows two kinds of accounts, a guest without a role and the staff: those customers were
+# //// taken for staff without the right, and read a masked phone and email on the hotel's own pages. A role of a hotel is one that has a right
+# //// on one of its documents, or one the application names.
+@request_cache
+def _hotel_roles() -> frozenset:
+	from kamra.staff import ROLE_NAMES
+
+	documents = frappe.get_all("DocType", filters={"module": "Kamra"}, pluck="name")
+	given = [role for table in ("DocPerm", "Custom DocPerm")
+	         for role in frappe.get_all(table, filters={"parent": ("in", documents)}, pluck="role", distinct=True)]
+	return frozenset({*ROLE_NAMES, *given}) - _NO_ROLE
+
+
+# "Customer", "Supplier": a customer of the ERP's portal books like any visitor, and holds no role of a hotel
+_NO_ROLE = frozenset({"Guest", "All", "Desk User", "Customer", "Supplier"})
+
+
 def can_view_contact(user: str | None = None) -> bool:
 	user = user or frappe.session.user
 	if user == "Administrator":
 		return True
 	# a public page or a guest's own login shows the hotel's or their own
 	# contact; the rule is for staff, who always hold a role
-	# //// Neoffice — "Customer", "Supplier": a customer of the ERP's portal books like any visitor, and holds no role of a hotel
-	if not set(frappe.get_roles(user)) - {"Guest", "All", "Desk User", "Customer", "Supplier"}:
+	# //// Neoffice — see _hotel_roles: an account of the portal without a role of the hotel is a visitor
+	held = set(frappe.get_roles(user)) - _NO_ROLE
+	if not held or (not held & _hotel_roles() and frappe.get_cached_value("User", user, "user_type") == "Website User"):
 		return True
 	return bool(compat_has_permission(*PERM, user=user, ignore_share_permissions=True))
 

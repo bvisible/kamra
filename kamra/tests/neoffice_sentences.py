@@ -1,0 +1,229 @@
+# //// Neoffice — added file (no upstream equivalent)
+"""The English sentences the server can put in front of a person, read from the code itself.
+
+Four kinds, by the way each one reaches the screen:
+
+* asked      `_("…")`, or `_tr("…", lang)`: Frappe translates it from `kamra/locale/fr.po`;
+* said       thrown, raised or carried by an answer without `_()`: `kamra.neoffice_phrases` puts its French in the answer, from the same file;
+* tables     the labels and helps of the settings, of the reports and of the step lists: the screens translate them (`t(spec.hint)`), from
+             `frontend/src/i18n/locales/fr.json`;
+* left       a prompt, a header, a log line, an answer written in the guest's language: listed by hand in `kamra/neoffice_phrases.json`,
+             so that nothing is left out unread.
+
+`asked_by_name` in that file: a text kept in a table and asked through its name (`_(text, lang=lang)`), which no reader of the code sees.
+
+`python -I kamra/tests/neoffice_sentences.py` prints what is missing, `--json` the same for a tool."""
+
+import ast
+import json
+import pathlib
+import re
+
+APP = pathlib.Path(__file__).resolve().parents[1]
+LISTS = APP / "neoffice_phrases.json"
+SCREENS = APP.parent / "frontend/src/i18n/locales/fr.json"
+CATALOGUE = APP / "locale/fr.po"
+
+# What no person of a hotel reads: the tests, the patches, the demo and the scripts, and what is written for an AI model.
+NOT_READ = ("/tests/", "/patches/", "/scripts/", "/demo", "/seed", "/neoffice_phrases.py")
+# Their `_()` is read, the rest is not: written for an AI model, for the tax office of another country, or for the Marketplace, which
+# NeoHôtel hides.
+ASKED_ONLY = ("/mcp", "/assistant.py", "/agent", "/zatca/", "/marketplace.py")
+COUNTRY_PACK = re.compile(r"/localization/(?!__init__)\w+")
+# The tables whose words the screens translate themselves.
+TABLES = ("settings.py", "sop.py", "custom_reports.py", "staff.py", "webhooks.py", "engines/builtin.py")
+QUIET_CALLS = {
+	"log_error", "log_action", "sql", "get_all", "get_list", "get_value", "get_single_value", "set_value", "exists", "count", "delete",
+	"compile", "sub", "match", "search", "fullmatch", "info", "warning", "error", "debug", "exception", "print", "add_comment",
+	"get_doc", "new_doc", "get_cached_doc", "get_cached_value", "getenv", "strptime", "strftime", "db_set", "enqueue",
+}
+QUIET_WORDS = {"rationale", "order_by", "filters", "or_filters", "action_type", "doctype", "remarks", "fields"}
+CODE = re.compile(
+	r"SELECT |FROM `|INSERT |UPDATE `|ORDER BY|\bWHERE\b|</|<html|%\(|IFNULL|COALESCE|^[A-Z0-9_:;=/.-]+$|^[A-Z]+[:;][A-Z{-]"
+	r"|^\(?'|application/|https?://\S+$|[\"']>|\b[a-z]+\.[a-z_]+ (?:IN|IS|!=) |\bIN \("
+)
+
+
+def _name(func):
+	return func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+
+
+def template(node):
+	"""The sentence a node writes, `{0}` where a value goes, or None when it writes none of its own."""
+	parts = []
+
+	def add(n):
+		if isinstance(n, ast.Constant):
+			parts.append(n.value if isinstance(n.value, str) else None)
+		elif isinstance(n, ast.JoinedStr):
+			for value in n.values:
+				add(value) if isinstance(value, ast.Constant) else parts.append(None)
+		elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+			add(n.left)
+			add(n.right)
+		else:
+			parts.append(None)
+
+	add(node)
+	if not any(parts):
+		return None
+	out, at = "", 0
+	for part in parts:
+		if part is None:
+			out, at = out + "{%d}" % at, at + 1
+		else:
+			out += part
+	return out
+
+
+def _is_sentence(text, words=3):
+	text = (text or "").strip()
+	return (
+		bool(re.match(r"[A-Z({\"'0-9]", text))
+		and len(re.findall(r"[A-Za-z']{2,}", re.sub(r"\{\w*\}", " ", text))) >= words
+		and bool(re.search(r"[a-z]", text))
+		and not CODE.search(text)
+	)
+
+
+class _Reader(ast.NodeVisitor):
+	def __init__(self, path, doctypes, found):
+		self.path, self.doctypes, self.found = path, doctypes, found
+		self.table = path.endswith(TABLES)
+		self.asked_only = any(part in "/" + path for part in ASKED_ONLY) or bool(COUNTRY_PACK.match("/" + path))
+
+	def _keep(self, kind, text, node):
+		if kind != "asked" and self.asked_only:
+			return
+		if text.strip().lower().replace(" ", "_").replace("-", "_") not in self.doctypes:
+			self.found[kind].setdefault(text, f"{self.path}:{node.lineno}")
+
+	def _body(self, node):
+		for child in node.body:
+			if not (isinstance(child, ast.Expr) and isinstance(child.value, ast.Constant)):  # a docstring
+				self.visit(child)
+
+	visit_Module = visit_ClassDef = visit_FunctionDef = visit_AsyncFunctionDef = _body
+
+	def visit_Call(self, node):
+		name = _name(node.func)
+		first = node.args[0] if node.args else None
+		if name in ("_", "_lt", "_tr") and first is not None:
+			text = template(first)
+			if text and re.search(r"[A-Za-z]{2}", text):
+				self._keep("asked", text, node)
+			return
+		if name in ("throw", "msgprint") and first is not None:
+			self._thrown(first, node)
+			return
+		if name in QUIET_CALLS:
+			return
+		if self.table and name in ("S", "Section", "Module"):
+			for value in [*node.args[1:3], *(k.value for k in node.keywords if k.arg in ("hint", "options", "unit", "related"))]:
+				for word in ast.walk(value):
+					if isinstance(word, ast.Constant) and isinstance(word.value, str) and re.match(r"[A-Z].*[a-z]{2}", word.value):
+						self._keep("tables", word.value, node)
+		self.generic_visit(node)
+
+	def _thrown(self, first, node):
+		text = template(first)
+		if text and re.search(r"[A-Za-z]{2}", re.sub(r"\{\w*\}", "", text)):
+			self._keep("said", text, node)
+		if not isinstance(first, ast.Constant):
+			self.visit(first)
+
+	def visit_Raise(self, node):
+		if isinstance(node.exc, ast.Call) and node.exc.args and "frappe" in ast.unparse(node.exc.func):
+			self._thrown(node.exc.args[0], node)
+
+	def visit_keyword(self, node):
+		if node.arg not in QUIET_WORDS:
+			self.visit(node.value)
+
+	def visit_Dict(self, node):
+		for key, value in zip(node.keys, node.values, strict=True):
+			if not (isinstance(key, ast.Constant) and key.value in QUIET_WORDS):
+				self.visit(value)
+
+	def _value(self, node):
+		text = template(node)
+		if text and _is_sentence(text, 2 if self.table else 3):
+			self._keep("tables" if self.table else "said", text, node)
+		elif not isinstance(node, ast.Constant):
+			self.generic_visit(node)
+
+	visit_Constant = visit_JoinedStr = visit_BinOp = _value
+
+
+def read(app=APP):
+	"""{kind: {sentence: "file.py:line"}} of the code under `app`."""
+	found = {"asked": {}, "said": {}, "tables": {}}
+	doctypes = {p.name for p in (app / "kamra/doctype").iterdir()}
+	for path in sorted(app.rglob("*.py")):
+		rel = "/" + path.relative_to(app).as_posix()
+		if not any(part in rel for part in NOT_READ):
+			_Reader(rel[1:], doctypes, found).visit(ast.parse(path.read_text()))
+	return found
+
+
+def catalogue(path=CATALOGUE):
+	"""{msgid: msgstr} of a PO file, the empty and the uncertain ones left out."""
+	out = {}
+	if not path.exists():
+		return out
+	for block in path.read_text().split("\n\n"):
+		if re.search(r"^#,.*fuzzy", block, re.M) or "msgctxt" in block:
+			continue
+		both = re.search(r'^msgid ((?:"(?:[^"\\]|\\.)*"\s*)+)msgstr ((?:"(?:[^"\\]|\\.)*"\s*)+)', block, re.M)
+		if both:
+			key, value = ("".join(ast.literal_eval(line) for line in part.strip().splitlines()) for part in both.groups())
+			if key and value:
+				out[key] = value
+	return out
+
+
+def lists():
+	empty = {"said": [], "asked_by_name": [], "left": [], "said_by_another_app": []}
+	return {**empty, **(json.loads(LISTS.read_text()) if LISTS.exists() else {})}
+
+
+def missing(app=APP):
+	"""What has no French, or is in no list: {what is wrong: {sentence: where}}."""
+	found, held, french = read(app), lists(), catalogue()
+	screens = json.loads(SCREENS.read_text()) if SCREENS.exists() else None
+	placed = {s for name in ("said", "asked_by_name", "left") for s in held[name]}
+	# a word another application of the desk says already stays empty in the catalogue: the last one loaded would speak for all of them
+	out = {
+		"asked, no French in locale/fr.po": {
+			s: at for s, at in found["asked"].items() if s not in french and s not in held["said_by_another_app"]
+		},
+		"said without _(), in no list of neoffice_phrases.json": {
+			s: at for s, at in found["said"].items() if s not in placed and s not in (screens or {})
+		},
+		"in a list, no French in locale/fr.po": {
+			s: LISTS.name for name in ("said", "asked_by_name") for s in held[name]
+			if s not in french and s not in held["said_by_another_app"]
+		},
+		"in a list, no longer in the code": {
+			s: LISTS.name for s in placed if not any(s in kind for kind in found.values())
+		},
+	}
+	if screens is not None:
+		out["shown by a screen, no French in fr.json"] = {
+			s: at for s, at in found["tables"].items() if s not in screens and s not in placed
+		}
+	return {what: rows for what, rows in out.items() if rows}
+
+
+if __name__ == "__main__":
+	import sys
+
+	rows = missing()
+	if "--json" in sys.argv:
+		print(json.dumps(rows, indent=1, ensure_ascii=False))
+	else:
+		for what, sentences in rows.items():
+			print(f"{len(sentences)} {what}")
+			for sentence, at in sentences.items():
+				print(f"   {at}  {sentence[:160]!r}")
+	sys.exit(1 if rows else 0)
