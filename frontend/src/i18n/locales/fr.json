@@ -8640,5 +8640,6 @@
   "Stronger: the code is on the person's phone, not in their mailbox.": "Plus sûr : le code est sur le téléphone de la personne, et non dans sa boîte e-mail.",
   "Codes go to each person's email, so check that every staff email is a real mailbox first. API keys and connected apps are not affected.": "Les codes partent sur l'e-mail de chaque personne : vérifiez d'abord que chaque adresse de collaborateur est une vraie boîte. Les clés API et les applications connectées ne sont pas concernées.",
   "This module is not in your Kamra Cloud plan. Unlock it from your Kamra Cloud account: it switches on by itself a few minutes after.": "Ce module ne fait pas partie de votre formule Kamra Cloud. Débloquez-le depuis votre compte Kamra Cloud : il s'active tout seul quelques minutes après.",
-  "OTP App": "Application d'authentification"
+  "OTP App": "Application d'authentification",
+  "Occupancy and room revenue for the next 14 to 90 nights, forecast from your own history and what is already booked.": "Occupation et revenu des chambres pour les 14 à 90 prochaines nuits, prévus d'après votre historique et ce qui est déjà réservé."
 }

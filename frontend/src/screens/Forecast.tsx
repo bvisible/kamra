@@ -4,7 +4,7 @@
     forecast; with a key a Mistral model makes it. The server checks every figure. */
 
 import { useCallback, useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+//// Neoffice — no Link import: the notice that used it is left out, see below.
 import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { cur, moneyLocale, useLocale } from "../lib/money"
@@ -69,13 +69,8 @@ export default function Forecast() {
 
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
-      {data?.reason === "no_key" && (
-        <p className="rounded bg-amber-50 p-3 text-sm text-amber-900">
-          {t("This is a baseline from your own history. The AI time-series forecast is also available: turn it on with Kamra Cloud, or add an OpenRouter key under")}{" "}
-          <Link className="underline" to="/settings/ai">{t("Settings → AI assistant")}</Link>
-          {" "}{t("with OpenRouter as the provider.")}
-        </p>
-      )}
+      {/* //// Neoffice — upstream says here that an AI forecast can be had with Kamra Cloud or an OpenRouter key of the assistant's settings:
+          NeoHôtel offers neither (Nora is the assistant, those settings are hidden). The foot of the table already says where the figures come from. */}
       {data?.reason === "model_failed" && (
         <p className="rounded bg-amber-50 p-3 text-sm text-amber-900">
           {t("The AI forecast could not be reached, so this is a baseline from your own history. Try Refresh later.")}

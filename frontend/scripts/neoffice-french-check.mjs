@@ -28,12 +28,12 @@ const plural = /\btn\([^,()]*(?:\([^()]*\))?[^,()]*,\s*(["'`])((?:\\.|(?!\1)[^\\
 const server = /\b_\(\s*(["'])((?:\\.|(?!\1)[^\\])*)\1\s*\)/g
 const menuDefaults =
   /\bS\("menu_(?:categories|courses|prep_stations|allergen_tags)",\s*"[^"\n]*",\s*"textarea",\s*"((?:\\.|[^"\\])*)"/g
-const shownLater = /\b(?:label|title|description|hint|help|sub|group)\s*:\s*"((?:[^"\\]|\\.)*)"/g
+const shownLater = /\b(?:label|title|blurb|description|hint|help|sub|group)\s*:\s*"((?:[^"\\]|\\.)*)"/g
 const states = /\bexport type \w+\s*=\s*((?:\|?\s*"[^"]+"\s*)+)/g
 const given = /\b(?:label|title)(?:\s*:\s*|=\{)(?:t|translate|translateUI)\("((?:[^"\\]|\\.)*)"\)/g
 const SHOWN_AS_IS = ["components/GroupControl.tsx: Bill", "screens/StatusWall.tsx: Dirty"]
 const twice = []
-const SHOWN_LATER = ["lib/apps.ts", "lib/searchIndex.ts", "screens/AuditPack.tsx", "screens/TapeChart.tsx", "screens/configs.ts"]
+const SHOWN_LATER = ["lib/apps.ts", "lib/searchIndex.ts", "screens/AuditPack.tsx", "screens/ReportsHub.tsx", "screens/TapeChart.tsx", "screens/configs.ts"]
 
 const plain = (s) => s.replace(/\\n/g, "\n").replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
 const missing = new Map()
