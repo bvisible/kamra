@@ -102,6 +102,7 @@ export function onFrameShownAgain(shown: () => void): () => void {
 // What the Hotel space leaves out of the application's own menu (the table of Neoffice/Kamra-PMS note 17, validated by
 // Jérémy on 27.11): the restaurant is NeoResto's, the books are the ERP's, the assistant is Nora, the rest is not
 // offered with one hotel per instance. A hidden screen still opens from a link or the address: only the menu leaves it out.
+// Experience bookings (v2.8.15) wait beside Recreation: what a walk-in pays there goes in the hotel's till and in no account.
 /** The applications of the application's own menu that the framed menu does not offer. */
 export const FRAMED_HIDDEN_APPS: readonly string[] = ["fnb", "unit-owners"]
 /** The screens, by route, that the framed menu does not offer in the applications it keeps. */
@@ -109,6 +110,7 @@ export const FRAMED_HIDDEN_ROUTES: readonly string[] = [
   "/assistant",
   "/crs",
   "/recreation",
+  "/experience-desk",
   "/whatsapp",
   "/payables",
   "/cash-forecast",

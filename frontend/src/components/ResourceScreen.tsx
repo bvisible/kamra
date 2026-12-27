@@ -927,7 +927,6 @@ export function ResourceScreen({
               </button>
             )}
             {config.dateFilter && (
-              //// Neoffice — flex-wrap: at 390 px the second date field ran 10 px out of its card
               <div className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-500">
                 <span className="text-xs">{t(config.dateFilter.label)}</span>
                 <input

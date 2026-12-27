@@ -10,10 +10,11 @@ import json
 from unittest.mock import patch
 
 import frappe
+from frappe.utils.password import get_decrypted_password
 from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request, Response
 
-from kamra import compat_v15, guest_contact, roles, session_guard
+from kamra import api, compat_v15, guest_contact, marketplace, roles, session_guard
 from kamra.authz import act_as
 from kamra.tests.audit_fixtures import PROP_A, TODAY, AuditTestCase, d, ensure_user, make_guest, make_property, make_reservation, make_room_type
 
@@ -21,6 +22,7 @@ PHONE = "+41 79 123 45 67"
 CLERK = "ut.erp.clerk@example.com"      # a role of the ERP, none of the hotel
 HOUSE = "ut.house.scan@example.com"
 DESK = "ut.desk.scan@example.com"
+IT = "ut.it.of.the.erp@example.com"      # an administrator who also stands at the desk
 
 
 def _after(user: str, path: str, body=None, **form) -> Response:
@@ -104,6 +106,52 @@ class TestTheErpAnswersAsBefore(AuditTestCase):
 		self.assertEqual(ours.get("website_redirects") or [], [])
 		for event in ("before_request", "before_job"):
 			self.assertEqual(ours[event][0], "kamra.compat_v15.prepare_process")
+
+	def test_the_groups_of_a_sign_in_provider_decide_nothing_in_the_erp(self):
+		"""Upstream rewrites the roles of whoever signs in, and empties the role profiles an ERP gives its accounts."""
+		self.assertFalse(frappe.get_hooks("on_social_login", app_name="kamra"))
+		self.assertFalse(frappe.db.exists("Custom Field", {"dt": "Social Login Key", "fieldname": ["like", "kamra_%"]}))
+
+	def test_a_password_changed_in_the_erp_ends_no_key_of_the_erp(self):
+		"""The key of an integration and the sign-in of the mobile application end with the password of the hotel's staff only."""
+		ensure_user(DESK, ["Front Desk"])
+		ensure_user(IT, ["Front Desk", "System Manager"])
+		for user, ends in ((CLERK, False), (IT, False), (DESK, True)):
+			doc = frappe.get_doc("User", user)
+			doc.api_key, doc.api_secret = frappe.generate_hash(length=15), "ut-secret-of-an-integration"
+			doc.save(ignore_permissions=True)
+			token = frappe.get_doc({"doctype": "OAuth Bearer Token", "user": user, "status": "Active",
+			                        "access_token": frappe.generate_hash(length=30)})
+			token.db_insert()
+			doc = frappe.get_doc("User", user)
+			doc.new_password = "Changed-pass-" + frappe.generate_hash(length=8)
+			doc.save(ignore_permissions=True)
+			held = get_decrypted_password("User", user, "api_secret", raise_exception=False)
+			self.assertEqual(held, None if ends else "ut-secret-of-an-integration", user)
+			self.assertEqual(frappe.db.get_value("OAuth Bearer Token", token.name, "status"), "Revoked" if ends else "Active", user)
+
+
+class TestNothingIsLockedNorSent(AuditTestCase):
+	properties = (PROP_A,)
+
+	def test_no_plan_locks_a_module_of_the_hotel(self):
+		make_property(PROP_A, business_date=TODAY)
+		frappe.db.set_value("Property", PROP_A, "enabled_modules", "")
+		with patch.dict(frappe.local.conf, {"kamra_allowed_modules": "front-desk,admin"}):
+			self.assertEqual(api.running_modules(PROP_A), list(api.ALL_MODULES))
+			self.assertEqual(api.plan_lock()["locked"], [])
+			api.set_enabled_modules(PROP_A, ["front-desk", "admin", "events"])
+			self.assertEqual(set(api.running_modules(PROP_A)), {"front-desk", "admin", "events"})
+		self.assertNotIn("kamra.api.sync_plan_modules", json.dumps(frappe.get_hooks("scheduler_events", app_name="kamra")))
+
+	def test_nothing_goes_to_the_vendor_until_somebody_asks_for_it(self):
+		had = frappe.db.get_default(marketplace.SEND_OFF_KEY)
+		self.addCleanup(frappe.db.set_default, marketplace.SEND_OFF_KEY, had)
+		frappe.db.set_default(marketplace.SEND_OFF_KEY, None)
+		self.assertFalse(marketplace.sending_on())
+		marketplace.use_transport(lambda *a, **k: self.fail("sent to the vendor"))
+		self.addCleanup(marketplace.use_transport, None)
+		marketplace.sync_requests()
 
 
 class TestTheFilesOfAGuest(AuditTestCase):

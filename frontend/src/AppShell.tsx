@@ -20,6 +20,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { PRODUCT_MARK, PRODUCT_NAME } from "./lib/neoffice" //// Neoffice
 import ErrorBoundary from "./components/ErrorBoundary"
 import SetupNag from "./components/SetupNag"
+import WhatsNewTour from "./components/WhatsNewTour"
 import { Avatar } from "./components/ui/avatar"
 import { Button } from "./components/ui/button"
 import {
@@ -189,7 +190,7 @@ function AccountMenu({
         <span className="hidden min-w-0 truncate text-xs font-medium sm:inline">
           {user}
         </span>
-        <ChevronDown className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
+        <ChevronDown className="hidden size-3.5 shrink-0 text-zinc-400 sm:block" aria-hidden />
       </button>
       {open && (
         <div
@@ -294,17 +295,14 @@ function LanguageToggle() {
   return (
     <label
       title={t("Language")}
-      //// Neoffice — on a phone the list made the top bar wider than the screen: the globe alone is shown, with the
-      //// list laid over it
-      className="relative flex items-center gap-1 rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+      className="relative flex shrink-0 items-center gap-1 rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
     >
       <Globe className="size-4 shrink-0" aria-hidden />
       <select
         aria-label={t("Language")}
         value={lang}
         onChange={(e) => setLang(e.target.value)}
-        //// Neoffice — the other half of the phone rule above
-        className="max-w-[6rem] cursor-pointer bg-transparent text-xs outline-none max-sm:absolute max-sm:inset-0 max-sm:opacity-0"
+        className="absolute inset-0 cursor-pointer opacity-0 sm:static sm:max-w-[6rem] sm:bg-transparent sm:text-xs sm:opacity-100 sm:outline-none"
       >
         {langs.map((l) => (
           <option key={l.code} value={l.code}>
@@ -617,6 +615,7 @@ export default function AppShell() {
         key={item.to}
         to={item.to!}
         end={item.to === "/" || !!item.end}
+        data-tour={`nav-${item.to!.slice(1).replace(/\//g, "-")}`}
         className={({ isActive }) =>
           cn(
             "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium",
@@ -719,6 +718,7 @@ export default function AppShell() {
       )}
       {/* //// Neoffice — no « a newer release is available » banner: Neoffice updates the app (see kamra/health.py) */}
       {!kiosk && !demoMode && properties.some((p) => p.name === property) && <SetupNag />}
+      {!kiosk && !demoMode && <WhatsNewTour />}{/* //// Neoffice: `kiosk` holds the frame too: no tour over the desk */}
       <div className="flex min-h-0 flex-1">
       {!kiosk && (
       <aside className="hidden w-56 shrink-0 flex-col border-r border-zinc-200 bg-white px-3 py-5 sm:sticky sm:top-0 sm:flex sm:h-screen sm:overflow-y-auto sm:overscroll-contain print:hidden">
@@ -806,7 +806,7 @@ export default function AppShell() {
               <Search className="size-4" aria-hidden />
             </button>
           </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <NotificationBell property={property} />
             <LanguageToggle />
             {user ? <AccountMenu user={user} onSignOut={signOut} /> : null}

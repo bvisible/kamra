@@ -20,6 +20,7 @@ these files cannot.
 | `package.json` | Root `build` script guarded as in our other forks: an instance keeps the committed app (`[skip-build]`), only `FORCE_REBUILD=1` builds. Upstream's runs `npm install` and Vite on every `bench build`, and Vite empties `kamra/public/frontend` first. JSON cannot carry a marker. |
 | `kamra/translations/es.csv`, `pt.csv`, `ar.csv`, `zh.csv` | The lines whose English source is a server message renamed to NeoHôtel carry the new name on both sides, so the translation still applies. CSV cannot carry a marker. |
 | `kamra/kamra/doctype/guest_loyalty_point_entry/guest_loyalty_point_entry.json` | Upstream's `loyalty_point_entry.json` under a name of its own: « Loyalty Point Entry » is ERPNext's record, and the migrate of an ERP put Kamra's definition in its place (neoffice-maintenance#4299, 25.12.2026). A merge that changes upstream's file is carried into this one. JSON cannot carry a marker. |
+| `kamra/kamra/doctype/hotel_integration_request/hotel_integration_request.json` | Upstream's `integration_request.json` (v2.8.15) under a name of its own: « Integration Request » is Frappe's record, the journal of every online payment, and the migrate of an ERP would put Kamra's definition in its place. A merge that changes upstream's file is carried into this one. JSON cannot carry a marker. |
 
 ## Contracts: what a merge must not undo
 
@@ -32,11 +33,18 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/hooks.py` | absent | `^_key\["validate"\]` | a shop or a portal may let its customers make an account with a sign-in key |
 | `kamra/hooks.py` | absent | `^website_redirects = \[\s*[{*]` | upstream's redirects would send a site's own /book page and every password link into /kamra |
 | `kamra/hooks.py` | present | `"kamra\.compat_v15\.prepare_process"` | Frappe 15 keeps the hooks in its cache: what compat_v15 changes in Frappe is set before each request and job |
+| `kamra/hooks.py` | absent | `^on_social_login` | the groups of a sign-in provider would rewrite the roles of an account of the ERP and empty its role profiles |
+| `kamra/hooks.py` | absent | `^[^#]*"kamra\.api\.sync_plan_modules"` | no plan in this fork: a job that switches modules on would undo a hotel's own choice |
+| `kamra/api.py` | absent | `conf\.get\("kamra_allowed_modules"\)` | a hotel's modules would be locked behind « Unlock » by a line of the site config |
+| `kamra/install.py` | absent | `^\tensure_login_key_fields\(\)` | a table of groups that decides nothing must not stand on the ERP's Social Login Key |
+| `kamra/marketplace.py` | present | `get_default\(SEND_OFF_KEY\) == "0"` | the name and e-mail of a hotel's staff would go to the vendor by default |
+| `kamra/mcp_oauth.py` | present | `not held & set\(role_names\(\)\)` | a password changed anywhere in the ERP would end the key of an integration and the sign-in of the mobile application |
 | `kamra/guest_contact.py` | present | `not is_hotel_request\(path, form\)` | the phones, prints and exports of the ERP are not the hotel's to mask |
 | `kamra/guest_contact.py` | present | `doc\.meta\.module != "Kamra"` | the hook runs on every document of the site |
 | `kamra/session_guard.py` | present | `startswith\(\("kamra\.", "neohotel\."\)\)` | a queued job of the ERP runs even when its account was switched off since |
 | `kamra/authz.py` | present | `"attached_to_doctype": \["in", list\(_GUEST_FILES\)\]` | Frappe's own rule answers for the private files of the ERP |
 | `kamra/kamra/doctype/*/*.json` | absent | `^ "name": "Loyalty Point Entry"` | ERPNext's record: the migrate would put the hotel's definition in its place, and every sale that gives points would fail (neoffice-maintenance#4299) |
+| `kamra/kamra/doctype/*/*.json` | absent | `^ "name": "Integration Request"` | Frappe's record: the migrate would put the hotel's definition in its place, and every online payment of the ERP would fail |
 | `kamra/compat_v15.py` | present | `^def guard_guest_files` | Frappe 15 has no `extend_doctype_class`: without it a guest's ID scan is open to whoever reads the booking |
 | `kamra/kamra/doctype/venue/venue.json` | absent | `"default": "(5\|18)"` | the tax rates of India would be given again to every hotel that names none |
 | `kamra/kamra/doctype/banquet_menu/banquet_menu.json` | absent | `"default": "(5\|18)"` | the tax rates of India would be given again to every hotel that names none |
@@ -70,3 +78,4 @@ above would excuse the file from the check.
 | Date | Upstream line | From | To | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-25 | `main` | v2.8.3 (`63fd19b9a`) | v2.8.13 (`4cbbfd77d`) | Whole merge. Ours removed because upstream carries it: the idempotency key of the booking page, the rate the charge form starts at, the first hotel of a new browser, the tax taken out of a meal at billing. |
+| 2026-12-27 | `main` | v2.8.13 (`4cbbfd77d`) | v2.8.15 (`537112bea`) | Whole merge. Ours removed because upstream carries it: the language picker that made the top bar wider than a phone, the date filter that ran out of its card. |

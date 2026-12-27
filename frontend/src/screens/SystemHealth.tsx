@@ -39,6 +39,7 @@ type HealthPayload = {
     error?: string | null
     body_preview?: string
   }
+  managed_updates?: boolean
   upgrade: {
     docs: string
     releases: string
@@ -216,7 +217,8 @@ export default function SystemHealth() {
             </CardContent>
           </Card>
 
-          {/* //// Neoffice — upstream's « How to upgrade » (Docker, bench, GitHub): Neoffice updates the app itself */}
+          {/* //// Neoffice — upstream's list of the backups on this server and its « How to upgrade » (Docker, bench, GitHub): Neoffice
+              //// keeps the backups off the instance, restores them and updates the app itself */}
         </>
       )}
     </div>

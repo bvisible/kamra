@@ -8,7 +8,7 @@ NeoHôtel and says it is based on Kamra PMS.
 
 ## Branch
 
-`version-15` is the only branch: upstream `main` at v2.8.13 plus the changes listed here. Upstream stays reachable
+`version-15` is the only branch: upstream `main` at v2.8.15 plus the changes listed here. Upstream stays reachable
 through the `upstream` remote.
 
 ## What differs from upstream
@@ -42,8 +42,19 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   record or a report of its module), upstream masks every answer of the site and refuses every print view and Desk export; a queued
   job of a switched-off account is dropped when it is the hotel's; a private file is held to the desk when it belongs to a stay or a guest.
   Left out: `website_context` (Kamra's icon and splash screen on every site), the `kamra.sso` overrides of Frappe's sign-in and password
-  reset, and the rule that no sign-in key may let a visitor make an account. Tests: `kamra/tests/test_neoffice_shared_site.py`. The
+  reset, and the rule that no sign-in key may let a visitor make an account. Since v2.8.15 also left out: the groups of a sign-in provider
+  that rewrite the roles of an account and empty its role profiles (`on_social_login`, the fields `kamra_*` of Social Login Key); held to
+  the hotel's staff: the end of the API key and of the mobile application's sign-in when a password changes
+  (`kamra/mcp_oauth.py`, `revoke_on_password_change`). Tests: `kamra/tests/test_neoffice_shared_site.py`. The
   contracts in `NEOFFICE_FORK_MARKERS.md` turn red if a merge brings them back. Remove when Kamra is installed only where a hotel is.
+- **No plan locks a module, nothing goes to the vendor by itself** (`kamra/api.py`, `plan_modules`; `kamra/hooks.py`; `kamra/marketplace.py`,
+  `sending_on`, marked): upstream reads in the site config the plan sold by Kamra Cloud, hides the modules outside it behind « Unlock »
+  and switches them on every five minutes after an upgrade; here every hotel runs every module and only its own choice switches one off. A
+  request for an integration was sent to the vendor with the person's name and e-mail unless the hotel refused: here nothing leaves until
+  somebody switches it on. System Health keeps upstream's list of the backups and its « How to upgrade » off the screen: Neoffice keeps the
+  backups off the instance and updates the app. Tests: `kamra/tests/test_neoffice_shared_site.py`.
+- **Experience bookings** (v2.8.15, `/experience-desk`) are left out of the framed menu, beside Recreation (`lib/framed.ts`): what a walk-in
+  pays there goes in the hotel's till and in no account of the ERP. The screen answers at its address.
 - **Framed in the Neoffice desk** (`?embed=1`): the application leaves out its own menu, top bar, search and nags, draws a one-row
   menu of the area it is in (`components/FramedStrip.tsx`), talks to the desk (`kamra:route` from the frame, `kamra:navigate`
   to it: `components/FramedBridge.tsx`) and wears the desk's theme (`lib/theme.ts`). Files: `frontend/src/lib/framed.ts`,

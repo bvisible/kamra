@@ -52,3 +52,6 @@ kamra.patches.v48.expand_saved_day_ranges
 kamra.patches.neoffice.take_back_unshipped_rights
 # //// Neoffice — ours: the 5 % and 18 % of India a hotel elsewhere was given by the doctypes (neoffice_default_tax.py)
 kamra.patches.neoffice.drop_the_indian_default_rates
+kamra.patches.v49.end_old_connector_keys
+kamra.patches.v49.experience_sessions_access
+kamra.patches.v49.family_plans_keep_shared_visits
