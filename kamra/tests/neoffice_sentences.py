@@ -44,6 +44,9 @@ CODE = re.compile(
 )
 
 
+_GAP = re.compile(r"\{\w*\}")
+
+
 def _name(func):
 	return func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
 
@@ -84,6 +87,19 @@ def _is_sentence(text, words=3):
 		and bool(re.search(r"[a-z]", text))
 		and not CODE.search(text)
 	)
+
+
+def _is_short(text):
+	"""What `_is_sentence` leaves out and a person reads all the same: a word or two around a value (« Checked in - {0} », « - Room {0} »), a
+	word with its full stop, or a sentence that starts small (« no room number », in the list of what an import refuses). A bare word or two
+	are left out: a value of a field, that the code compares."""
+	text = (text or "").strip()
+	words = re.findall(r"[A-Za-z']{2,}", re.sub(r"\{\w*\}", " ", text))
+	if not words or CODE.search(text) or not re.search(r"[a-z]", text):
+		return False
+	if re.match(r"[a-z]", text):
+		return len(re.findall(r"(?:^|\s)[\"'(]?[A-Za-z'-]{2,}(?=[\s,.;:)\"']|$)", re.sub(r"\{\w*\}", " ", text))) >= 4
+	return bool(re.match(r"[-·|(,\s]*[A-Z{\"'0-9]", text) and (_GAP.search(text) or text[-1] in ".!?…"))
 
 
 class _Reader(ast.NodeVisitor):
@@ -147,17 +163,33 @@ class _Reader(ast.NodeVisitor):
 
 	def _value(self, node):
 		text = template(node)
-		if text and _is_sentence(text, 2 if self.table else 3):
+		if text:
+			self.found["written"].setdefault(text, f"{self.path}:{node.lineno}")
+		if text and (_is_sentence(text, 2 if self.table else 3) or (not self.table and _is_short(text))):
 			self._keep("tables" if self.table else "said", text, node)
+			self._inside(node)
 		elif not isinstance(node, ast.Constant):
 			self.generic_visit(node)
+
+	def _inside(self, node):
+		"""What fills the gaps of a sentence already kept: another sentence, sometimes."""
+		if isinstance(node, ast.JoinedStr):
+			for part in node.values:
+				if isinstance(part, ast.FormattedValue):
+					self.visit(part.value)
+		elif isinstance(node, ast.BinOp):
+			for side in (node.left, node.right):
+				if isinstance(side, (ast.JoinedStr, ast.BinOp)):
+					self._inside(side)
+				elif not isinstance(side, ast.Constant):
+					self.visit(side)
 
 	visit_Constant = visit_JoinedStr = visit_BinOp = _value
 
 
 def read(app=APP):
-	"""{kind: {sentence: "file.py:line"}} of the code under `app`."""
-	found = {"asked": {}, "said": {}, "tables": {}}
+	"""{kind: {sentence: "file.py:line"}} of the code under `app`; `written`: every text, a sentence or not."""
+	found = {"asked": {}, "said": {}, "tables": {}, "written": {}}
 	doctypes = {p.name for p in (app / "kamra/doctype").iterdir()}
 	for path in sorted(app.rglob("*.py")):
 		rel = "/" + path.relative_to(app).as_posix()
@@ -166,13 +198,14 @@ def read(app=APP):
 	return found
 
 
-def catalogue(path=CATALOGUE):
-	"""{msgid: msgstr} of a PO file, the empty and the uncertain ones left out."""
+def catalogue(path=CATALOGUE, context=None):
+	"""{msgid: msgstr} of a PO file, the empty and the uncertain ones left out; `context`: the entries that have this one."""
 	out = {}
 	if not path.exists():
 		return out
 	for block in path.read_text().split("\n\n"):
-		if re.search(r"^#,.*fuzzy", block, re.M) or "msgctxt" in block:
+		held = re.search(r'^msgctxt "(.*)"', block, re.M)
+		if re.search(r"^#,.*fuzzy", block, re.M) or (held[1] if held else None) != context:
 			continue
 		both = re.search(r'^msgid ((?:"(?:[^"\\]|\\.)*"\s*)+)msgstr ((?:"(?:[^"\\]|\\.)*"\s*)+)', block, re.M)
 		if both:
@@ -183,7 +216,7 @@ def catalogue(path=CATALOGUE):
 
 
 def lists():
-	empty = {"said": [], "asked_by_name": [], "left": [], "said_by_another_app": []}
+	empty = {"said": [], "asked_by_name": [], "left": [], "said_by_another_app": [], "spelled": {}, "inside": []}
 	return {**empty, **(json.loads(LISTS.read_text()) if LISTS.exists() else {})}
 
 
@@ -191,7 +224,8 @@ def missing(app=APP):
 	"""What has no French, or is in no list: {what is wrong: {sentence: where}}."""
 	found, held, french = read(app), lists(), catalogue()
 	screens = json.loads(SCREENS.read_text()) if SCREENS.exists() else None
-	placed = {s for name in ("said", "asked_by_name", "left") for s in held[name]}
+	placed = {s for name in ("said", "asked_by_name", "left", "spelled") for s in held[name]}
+	spelled = [s for sentences in held["spelled"].values() for s in sentences]
 	# a word another application of the desk says already stays empty in the catalogue: the last one loaded would speak for all of them
 	out = {
 		"asked, no French in locale/fr.po": {
@@ -201,8 +235,11 @@ def missing(app=APP):
 			s: at for s, at in found["said"].items() if s not in placed and s not in (screens or {})
 		},
 		"in a list, no French in locale/fr.po": {
-			s: LISTS.name for name in ("said", "asked_by_name") for s in held[name]
+			s: LISTS.name for s in [*held["said"], *held["asked_by_name"], *spelled]
 			if s not in french and s not in held["said_by_another_app"]
+		},
+		"inside a sentence, no French of the context NeoHotel in locale/fr.po": {
+			s: LISTS.name for s in held["inside"] if s not in catalogue(context="NeoHotel")
 		},
 		"in a list, no longer in the code": {
 			s: LISTS.name for s in placed if not any(s in kind for kind in found.values())

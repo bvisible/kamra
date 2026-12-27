@@ -10,6 +10,9 @@ listed in `neoffice_phrases.json` instead, their French is in `locale/fr.po` wit
 * only a whole value: a sentence of the list, or a template of it (« Room {0} is empty - needs cleaning ») filled in;
 * a document read or saved through Frappe's own endpoints keeps its texts: only the refusals of the answer are translated;
 * a value a setting or the code compares is not a sentence: it is in the list `left`, and goes out as it is;
+* a sentence made of pieces (« Checked in - {0}{1} », where {1} is « - Room 12 » or nothing) is in `spelled`, with each sentence it becomes;
+* a value or a name somebody could have given (« Wedding », « Room {0} ») is said inside another sentence and never alone: the list `inside`,
+  whose French has the context « NeoHotel » in the catalogue, so that it speaks for no other application of the desk;
 * whatever goes wrong, the answer goes out as it was.
 
 `kamra/tests/test_neoffice_french.py` refuses a new sentence that has no French or is in no list. To be removed when upstream asks for the
@@ -17,12 +20,14 @@ translation of what it says."""
 
 import json
 import re
+from operator import itemgetter
 from pathlib import Path
 
 import frappe
 from frappe.utils.caching import site_cache
 
 LISTS = Path(__file__).with_suffix(".json")
+CONTEXT = "NeoHotel"
 _GAP = re.compile(r"\{\w*(?:[:!][^{}]*(?:\{\w*\}[^{}]*)*)?\}")  # {0}, {name}, {0:,.2f}, {1:,.{digits}f}
 _EXCEPTION = re.compile(r"^([\w.]+(?:Error|Exception|Expired|Missing)): (.+)$", re.S)
 LONGEST = 2000  # a value longer than any sentence is a page, a letter or a file
@@ -46,10 +51,11 @@ def _edge(text: str) -> tuple[str, str]:
 
 
 class Phrasebook:
-	"""Sentences and what stands for each: {English: French}, or the other way round."""
+	"""Sentences and what stands for each: {English: French}, or the other way round. `inside`: what is only said inside another one."""
 
-	def __init__(self, pairs):
+	def __init__(self, pairs, inside=()):
 		self.exact, self.templates = {}, {}
+		self.inside = Phrasebook(inside) if inside else None
 		for source, target in pairs:
 			if not _GAP.search(source):
 				self.exact[source] = target
@@ -57,7 +63,7 @@ class Phrasebook:
 			rx, names = _pattern(source)
 			self.templates.setdefault(_edge(source), []).append((len(_GAP.sub("", source)), rx, names, target))
 		for rows in self.templates.values():  # the most words first: « {0} {1}: not in Kamra » before « {0}: … »
-			rows.sort(key=lambda row: -row[0])
+			rows.sort(key=itemgetter(0), reverse=True)
 
 	def __bool__(self):
 		return bool(self.exact or self.templates)
@@ -75,11 +81,14 @@ class Phrasebook:
 		return None
 
 	def say(self, text, deep: int = DEEPEST):
-		if not isinstance(text, str) or not 3 < len(text) <= LONGEST or " " not in text.strip():
+		if not isinstance(text, str) or len(text) > LONGEST or not text.strip():
 			return text
-		found = self.find(text)
-		if not found:
+		found = self.inside.find(text) if self.inside and deep < DEEPEST else None
+		if not found and (len(text) <= 3 or " " not in text.strip()):
 			return text
+		found = found or self.find(text)
+		if not found:  # several refusals in one line: « no guest name; unreadable date(s) »
+			return "; ".join(self.say(part, deep) for part in text.split("; ")) if "; " in text else text
 		target, values = found
 		values = {k: self.say(v, deep - 1) if deep else v for k, v in values.items()}
 		return _GAP.sub(lambda gap: values.get(re.match(r"\{(\w*)", gap[0])[1], gap[0]), target)
@@ -95,7 +104,10 @@ def phrasebook(lang: str) -> Phrasebook:
 	from frappe.translate import get_all_translations
 
 	words = get_all_translations(lang)
-	return Phrasebook((s, words[s]) for s in _lists()["said"] if words.get(s) and words[s] != s)
+	held = _lists()
+	said = [*held["said"], *(sentence for sentences in held["spelled"].values() for sentence in sentences)]
+	inside = {s: words[f"{s}:{CONTEXT}"] for s in held["inside"] if words.get(f"{s}:{CONTEXT}")}
+	return Phrasebook(((s, words[s]) for s in said if words.get(s) and words[s] != s), inside.items())
 
 
 @site_cache(ttl=3600)
@@ -103,7 +115,8 @@ def _sources(lang: str) -> Phrasebook:
 	"""The other way round, for every sentence of this application."""
 	from frappe.translate import get_translations_from_apps
 
-	return Phrasebook((said, english) for english, said in get_translations_from_apps(lang, apps=["kamra"]).items() if said and said != english)
+	words = get_translations_from_apps(lang, apps=["kamra"])
+	return Phrasebook((said, english) for english, said in words.items() if said and said != english and not english.endswith(f":{CONTEXT}"))
 
 
 def english(text) -> str:

@@ -38,7 +38,7 @@ class TestEverySentenceHasItsFrench(unittest.TestCase):
 	def test_a_translation_keeps_the_values_the_tags_and_the_code_of_its_sentence(self):
 		"""A value lost or renamed stops the request in French only; a refusal's code (« PIN_REQUIRED: ») is read by the screens."""
 		wrong = []
-		for source, said in sentences.catalogue().items():
+		for source, said in [*sentences.catalogue().items(), *sentences.catalogue(context=phrases.CONTEXT).items()]:
 			if sorted(GAP.findall(source)) != sorted(GAP.findall(said)) or PREFIX.findall(source) != PREFIX.findall(said):
 				wrong.append((source, said))
 			elif source == said and len(source.split()) > 2:
@@ -77,7 +77,11 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 			"{0}: not in Kamra": "{0} : absent de Kamra",
 			"{0} {1}: not in Kamra": "{0} {1} : absent de Kamra",
 			"The till is closed": "La caisse est fermée",
-		}.items())
+			"New task: {0} - Room {1}": "Nouvelle tâche : {0} - Chambre {1}",
+			"New task: {0}": "Nouvelle tâche : {0}",
+			"no guest name": "aucun nom de client",
+			"room {0} is not a {1} room": "la chambre {0} n'est pas une chambre {1}",
+		}.items(), {"Deep Clean": "Nettoyage en profondeur", "Wedding": "Mariage", "Room {0}": "Chambre {0}"}.items())
 		one = patch.object(phrases, "phrasebook", lambda lang: self.book)
 		one.start()
 		self.addCleanup(one.stop)
@@ -99,6 +103,16 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 	def test_a_sentence_inside_another_is_said_too_and_the_closest_template_wins(self):
 		self.assertEqual(self.book.say("Night audit for Lakeside was held - The till is closed."), "La clôture de Lakeside attend : La caisse est fermée.")
 		self.assertEqual(self.book.say("Room 12: not in Kamra"), "Room 12 : absent de Kamra")
+
+	def test_a_sentence_made_of_pieces_and_the_words_in_it_are_said_too(self):
+		self.assertEqual(self.book.say("New task: Deep Clean - Room 12"), "Nouvelle tâche : Nettoyage en profondeur - Chambre 12")
+		self.assertEqual(self.book.say("New task: Wedding"), "Nouvelle tâche : Mariage")
+		self.assertEqual(self.book.say("no guest name; room 12 is not a Suite room"), "aucun nom de client; la chambre 12 n'est pas une chambre Suite")
+
+	def test_a_name_or_a_value_alone_is_never_translated(self):
+		"""« Room 12 » is the name of a room somebody typed, « Deep Clean » the value of a field: the screen saves back what it reads."""
+		for value in ("Deep Clean", "Wedding", "Room 12", "Room Deluxe"):
+			self.assertEqual(self.book.say(value), value)
 
 	def test_a_document_read_from_the_framework_keeps_its_texts(self):
 		"""It is saved back as it was read, and the code looks for some of its texts in English."""

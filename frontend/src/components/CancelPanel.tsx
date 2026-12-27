@@ -22,6 +22,12 @@ const REASONS = [
   "Other",
 ]
 
+// //// Neoffice — what the hotel charges, in the reader's words: a choice of the policy, or a share of the stay the server writes itself
+const feeBasis = (basis: string) => {
+  const share = basis.match(/^([\d.]+)% of stay$/)
+  return (share ? translate("{percent}% of the stay", { percent: share[1] }) : translate(basis)).toLowerCase()
+}
+
 interface Preview {
   days_before_arrival: number
   free_cancel_days: number
@@ -96,7 +102,8 @@ export default function CancelPanel({ row, reload }: { row: Row; reload: () => v
                 <>
                   {t("Inside the {days}-day window - the {basis} ({amount}) will be charged.", {
                     days: preview.free_cancel_days,
-                    basis: preview.fee_basis.toLowerCase(),
+                    // //// Neoffice — upstream writes « first night » or « 50% of stay » in English in every language
+                    basis: feeBasis(preview.fee_basis),
                     amount: `${cur()}${inr(preview.estimated_fee)}`,
                   })}
                 </>

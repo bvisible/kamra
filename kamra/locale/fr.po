@@ -7757,10 +7757,24 @@ msgstr "Numéro de bâtiment (4 chiffres)"
 msgid "Postal code (5 digits)"
 msgstr "Code postal (5 chiffres)"
 
+#: kamra/api.py
+msgid " (all room types)."
+msgstr " (tous les types de chambre)."
+
+#: kamra/health.py
+#, python-brace-format
+msgid " Optional: {0}."
+msgstr " Facultatif : {0}."
+
 #: kamra/booking_refs.py
 #, python-brace-format
 msgid "\"{0}\" matches more than one {1} {2} at {3}: {4}. Pass the id instead."
 msgstr "« {0} » correspond à plusieurs {1} {2} à {3} : {4}. Indiquez plutôt l'identifiant."
+
+#: kamra/public_api.py
+#, python-brace-format
+msgid "'{0}' applied - {1}."
+msgstr "'{0}' appliqué - {1}."
 
 #: kamra/erpnext_bridge.py
 msgid "(no transaction code)"
@@ -7770,9 +7784,17 @@ msgstr "(aucun code de transaction)"
 msgid "A cancellation needs a reason - it goes on the record."
 msgstr "Une annulation demande un motif : il est inscrit au dossier."
 
+#: kamra/golive.py
+msgid "a city ledger line needs an amount"
+msgstr "une ligne de comptes débiteurs demande un montant"
+
 #: kamra/ledger.py
 msgid "A company is required for city ledger transfer."
 msgstr "Une société est requise pour un transfert vers le compte débiteur."
+
+#: kamra/golive.py
+msgid "a deposit must be positive"
+msgstr "un acompte doit être positif"
 
 #: kamra/ledger.py
 msgid "A reason code or reason text is required."
@@ -7807,10 +7829,6 @@ msgstr "Un {0} est obligatoire."
 msgid "AC set point agreed for the hall"
 msgstr "Température de climatisation convenue pour la salle"
 
-#: kamra/kamra/doctype/channel_manager_connection/channel_manager_connection.py
-msgid "API username and API key"
-msgstr "Nom d'utilisateur API et clé API"
-
 #: kamra/access.py
 msgid "Access instructions are not available yet."
 msgstr "Les instructions d'accès ne sont pas encore disponibles."
@@ -7831,6 +7849,10 @@ msgstr "Avance imputée au séjour"
 #: kamra/ledger.py
 msgid "Advance bill only for active reservations."
 msgstr "Note d'avance seulement pour les réservations actives."
+
+#: kamra/api.py
+msgid "advance_percent must be between 0 and 100."
+msgstr "advance_percent doit être compris entre 0 et 100."
 
 #: kamra/channels/aiosell.py
 #, python-brace-format
@@ -7890,9 +7912,17 @@ msgstr "Une clé d'intégration et un identifiant d'installation sont requis."
 msgid "Another active {0} connection already exists for {1}: {2}. Deactivate it first."
 msgstr "Une autre connexion {0} active existe déjà pour {1} : {2}. Désactivez-la d'abord."
 
+#: kamra/kamra/doctype/channel_manager_connection/channel_manager_connection.py
+msgid "API username and API key"
+msgstr "Nom d'utilisateur API et clé API"
+
 #: kamra/service_accounts.py
 msgid "Approve: allowances, till variances, booking requests"
 msgstr "Approuver : gestes commerciaux, écarts de caisse, demandes de réservation"
+
+#: kamra/no_show.py
+msgid "arrivals check in automatically"
+msgstr "les arrivées s'enregistrent automatiquement"
 
 #: kamra/reports.py
 #, python-brace-format
@@ -7902,6 +7932,11 @@ msgstr "Demandez au maximum {0} jours à la fois."
 #: kamra/checkin.py
 msgid "Assigned at check-in"
 msgstr "Attribuée à l'arrivée"
+
+#: kamra/pbx_asterisk.py
+#, python-brace-format
+msgid "Asterisk {0} answers"
+msgstr "Asterisk {0} répond"
 
 #: kamra/public_api.py
 msgid "At least one adult is required."
@@ -7926,13 +7961,13 @@ msgstr "Retour du compte débiteur {0}"
 msgid "Background jobs are enabled (night audit, reminders, sync)."
 msgstr "Les tâches de fond sont activées (clôture du jour, rappels, synchronisation)."
 
-#: kamra/receivables.py
-msgid "Bad Debt Write-off"
-msgstr "Passage en perte de créance douteuse"
-
 #: kamra/ledger.py
 msgid "Bad debt - the company will not pay"
 msgstr "Créance irrécouvrable - la société ne paiera pas"
+
+#: kamra/receivables.py
+msgid "Bad Debt Write-off"
+msgstr "Passage en perte de créance douteuse"
 
 #: kamra/receivables.py
 #, python-brace-format
@@ -7980,6 +8015,20 @@ msgstr "Réservez {0}{1} directement auprès de l'hôtel."
 msgid "Booked online for {0} above capacity - the property confirms the sleeping arrangement and price"
 msgstr "Réservé en ligne pour {0} au-delà de la capacité : l'hôtel confirme la répartition des couchages et le prix"
 
+#: kamra/api.py
+#, python-brace-format
+msgid "Booked {0} · {1} night{2}"
+msgstr "Réservé {0} · {1} nuit{2}"
+
+#: kamra/api.py
+msgid "Booking cancelled"
+msgstr "Réservation annulée"
+
+#: kamra/notifications.py
+#, python-brace-format
+msgid "Booking cancelled - {0}"
+msgstr "Réservation annulée - {0}"
+
 #: kamra/folio.py
 msgid "Booking discount (voucher)"
 msgstr "Remise de réservation (bon)"
@@ -8014,6 +8063,11 @@ msgstr "Débit d'appel en attente de décision : {0} ({1})"
 msgid "Cancellation fee (one night)"
 msgstr "Frais d'annulation (une nuit)"
 
+#: kamra/channel_manager.py
+#, python-brace-format
+msgid "Cancelled by {0} ({1})"
+msgstr "Annulée par {0} ({1})"
+
 #: kamra/api.py
 #, python-brace-format
 msgid "Cannot confirm from status {0}."
@@ -8041,6 +8095,11 @@ msgstr "Channex conserve au plus {0} photos ici."
 msgid "Charge amount must be a number."
 msgstr "Le montant de la charge doit être un nombre."
 
+#: kamra/notifications.py
+#, python-brace-format
+msgid "Charge posted - {0} {1} - {2}"
+msgstr "Débit passé - {0} {1} - {2}"
+
 #: kamra/folio.py
 #, python-brace-format
 msgid "Charge {0} not found on {1}."
@@ -8053,6 +8112,10 @@ msgstr "Conversation effacée (fin de la durée de conservation)"
 #: kamra/public_api.py
 msgid "Check-in details were already verified by the desk."
 msgstr "Les détails d'arrivée ont déjà été vérifiés par la réception."
+
+#: kamra/migrate.py
+msgid "check-out before check-in"
+msgstr "départ avant arrivée"
 
 #: kamra/api.py
 #, python-brace-format
@@ -8127,6 +8190,10 @@ msgstr "Confirmer avec le client le nombre de couverts garanti"
 msgid "Confirm payment schedule and tax ID"
 msgstr "Confirmer l'échéancier de paiement et le numéro de TVA"
 
+#: kamra/whatsapp.py
+msgid "connection missing token or phone number ID"
+msgstr "connexion sans jeton ni identifiant de numéro de téléphone"
+
 #: kamra/api.py
 msgid "Could not check in"
 msgstr "Arrivée impossible"
@@ -8173,6 +8240,10 @@ msgstr "Colonne(s) introuvable(s) pour : {0}. Renommez les en-têtes ou utilise
 msgid "Couldn't find column(s) for: {0}. Use Kamra's opening-balance template."
 msgstr "Colonne(s) introuvable(s) pour : {0}. Utilisez le modèle des soldes d'ouverture de NeoHôtel."
 
+#: kamra/golive.py
+msgid "credit limit can't be negative"
+msgstr "la limite de crédit ne peut pas être négative"
+
 #: kamra/ledger.py
 msgid "Credit notes need a closed invoice as the original."
 msgstr "Les notes de crédit exigent une facture clôturée comme original."
@@ -8193,11 +8264,6 @@ msgstr "Les plages de jours comme '{0}' ne sont pas prises en charge. Indiquez c
 #: kamra/day_use.py
 msgid "Day use · full day"
 msgstr "Day use · journée entière"
-
-#: kamra/day_use.py
-#, python-brace-format
-msgid "Day-use past checkout ({0}) - {1}{2}"
-msgstr "Day use au-delà de l'heure de départ ({0}) - {1}{2}"
 
 #: kamra/pricing.py
 #, python-brace-format
@@ -8233,28 +8299,32 @@ msgstr "Remises et gestes commerciaux"
 msgid "Do not add the main guest - they are already room 1."
 msgstr "N'ajoutez pas le client principal : il est déjà la chambre 1."
 
+#: kamra/api.py
+msgid "Early check-in requested"
+msgstr "Arrivée anticipée demandée"
+
 #: kamra/pbx_api.py
 #, python-brace-format
 msgid "EMERGENCY call to {0} from {1}"
 msgstr "Appel d'urgence vers {0} depuis {1}"
-
-#: kamra/no_show.py
-#, python-brace-format
-msgid "ETA {0} is after the audit ({1})"
-msgstr "L'heure d'arrivée prévue ({0}) est après la clôture ({1})"
-
-#: kamra/api.py
-msgid "Early check-in requested"
-msgstr "Arrivée anticipée demandée"
 
 #: kamra/door_lock.py
 #, python-brace-format
 msgid "Encode {0} key card(s) for room {1}, valid until {2}."
 msgstr "Encoder {0} carte(s) d'accès pour la chambre {1}, valable jusqu'au {2}."
 
+#: kamra/public_api.py
+msgid "Enter a code."
+msgstr "Saisissez un code."
+
 #: kamra/ledger.py
 msgid "Entered in error"
 msgstr "Saisi par erreur"
+
+#: kamra/no_show.py
+#, python-brace-format
+msgid "ETA {0} is after the audit ({1})"
+msgstr "L'heure d'arrivée prévue ({0}) est après la clôture ({1})"
 
 #: kamra/api.py
 msgid "Event not found."
@@ -8268,6 +8338,11 @@ msgstr "Dépasse la limite de change par transaction."
 msgid "Extended one night by night audit"
 msgstr "Prolongé d'une nuit par la clôture du jour"
 
+#: kamra/pbx_asterisk.py
+#, python-brace-format
+msgid "Extension {0} removed"
+msgstr "Poste {0} supprimé"
+
 #: kamra/folio.py
 msgid "Extra guests by arrangement"
 msgstr "Clients supplémentaires sur accord"
@@ -8275,6 +8350,15 @@ msgstr "Clients supplémentaires sur accord"
 #: kamra/banquet_ops.py
 msgid "Extra staff (male / female) rostered"
 msgstr "Personnel supplémentaire (hommes / femmes) planifié"
+
+#: kamra/api.py
+msgid "extra_night_percent cannot be negative."
+msgstr "extra_night_percent ne peut pas être négatif."
+
+#: kamra/engines/__init__.py
+#, python-brace-format
+msgid "Failed: {0}"
+msgstr "Échec : {0}"
 
 #: kamra/api.py
 msgid "File is too large - keep photos/videos under 25 MB."
@@ -8345,13 +8429,13 @@ msgstr "Montant total payé en ligne"
 msgid "Full payment ({0}{1}) on booking for these dates"
 msgstr "Paiement intégral ({0}{1}) à la réservation pour ces dates"
 
-#: kamra/rate_sheet.py
-msgid "Give a Price or a Percent, not both. Leave both blank to take the calendar price away."
-msgstr "Indiquez un prix ou un pourcentage, pas les deux. Laissez les deux vides pour retirer le prix du calendrier."
-
 #: kamra/folio.py
 msgid "Give a percent or an amount to split off."
 msgstr "Indiquez un pourcentage ou un montant à détacher."
+
+#: kamra/rate_sheet.py
+msgid "Give a Price or a Percent, not both. Leave both blank to take the calendar price away."
+msgstr "Indiquez un prix ou un pourcentage, pas les deux. Laissez les deux vides pour retirer le prix du calendrier."
 
 #: kamra/api.py
 msgid "Give at least one payment."
@@ -8472,6 +8556,11 @@ msgstr "Version installée {0} — la dernière version stable est {1}."
 
 #: kamra/health.py
 #, python-brace-format
+msgid "Installed {0}."
+msgstr "Installé : {0}."
+
+#: kamra/health.py
+#, python-brace-format
 msgid "Installed {0}. Could not reach GitHub ({1})."
 msgstr "Version installée {0}. GitHub est injoignable ({1})."
 
@@ -8550,6 +8639,18 @@ msgstr "Paiement NeoHôtel du {0} par {1} {2}"
 msgid "Kamra supplier bill {0} {1}"
 msgstr "Facture fournisseur NeoHôtel {0} {1}"
 
+#: kamra/api.py
+msgid "kind must be 'id' or 'address'."
+msgstr "kind doit être 'id' ou 'address'."
+
+#: kamra/api.py
+msgid "kind must be 'id' or 'photo'."
+msgstr "kind doit être 'id' ou 'photo'."
+
+#: kamra/api.py
+msgid "kind must be Payment, Advance or Security Deposit."
+msgstr "kind doit être Payment, Advance ou Security Deposit."
+
 #: kamra/banquet_ops.py
 msgid "Kitchen indent reviewed"
 msgstr "Bon de commande de cuisine vérifié"
@@ -8562,11 +8663,6 @@ msgstr "Départ tardif demandé"
 msgid "Laundry pickup is available once you're checked in."
 msgstr "Le retrait du linge est possible une fois votre arrivée enregistrée."
 
-#: kamra/notifications.py
-#, python-brace-format
-msgid "Laundry to collect{0}{1}"
-msgstr "Linge à récupérer{0}{1}"
-
 #: kamra/night_audit.py
 msgid "Left as it is (arrivals check in automatically, No Shows are set by hand)"
 msgstr "Laissé tel quel (les arrivées s'enregistrent automatiquement, les non-présentations se saisissent à la main)"
@@ -8574,6 +8670,10 @@ msgstr "Laissé tel quel (les arrivées s'enregistrent automatiquement, les non-
 #: kamra/connect/client.py
 msgid "Link Kamra Connect first: Settings → Kamra Verify."
 msgstr "Reliez d'abord Kamra Connect : Réglages → Kamra Verify."
+
+#: kamra/golive.py
+msgid "listed twice"
+msgstr "listé deux fois"
 
 #: kamra/booking_slugs.py
 msgid "Listing not found."
@@ -8600,9 +8700,17 @@ msgstr "Dérogation de tarif par le responsable"
 msgid "Manual (encode cards at the lock's encoder)"
 msgstr "Manuel (encoder les cartes sur l'encodeur de la serrure)"
 
+#: kamra/golive.py
+msgid "matches more than one stay - add the Reservation No"
+msgstr "correspond à plusieurs séjours - ajoutez le numéro de réservation"
+
 #: kamra/channel_manager.py
 msgid "Missing connection."
 msgstr "Connexion manquante."
+
+#: kamra/menu_import.py
+msgid "missing or invalid price"
+msgstr "prix manquant ou invalide"
 
 #: kamra/health.py
 msgid "Missing release tag."
@@ -8628,10 +8736,6 @@ msgstr "Mode corrigé en {0} : {1}"
 msgid "Multiple Holiday Packages match '{0}': {1}. Specify the package ID."
 msgstr "Plusieurs forfaits correspondent à '{0}' : {1}. Indiquez l'ID du forfait."
 
-#: kamra/cashier.py
-msgid "NO_OPEN_SESSION: open your till under Finance → Cashier first."
-msgstr "NO_OPEN_SESSION: ouvrez d'abord votre caisse sous Finance → Caissier."
-
 #: kamra/public_api.py
 msgid "Name and email are required."
 msgstr "Le nom et l'adresse e-mail sont requis."
@@ -8644,13 +8748,17 @@ msgstr "Le nom et le téléphone sont requis."
 msgid "Name is required. Phone, Room type and Other guests are optional."
 msgstr "Le nom est requis. Le téléphone, le type de chambre et les autres clients sont facultatifs."
 
+#: kamra/allocation.py
+msgid "Needs a reservation and a room"
+msgstr "Il faut une réservation et une chambre"
+
 #: kamra/authz.py
 msgid "Needs a System / site administrator (IT)."
 msgstr "Demande un administrateur du système ou du site (service informatique)."
 
-#: kamra/allocation.py
-msgid "Needs a reservation and a room"
-msgstr "Il faut une réservation et une chambre"
+#: kamra/laundry.py
+msgid "needs an item, a valid service (Wash & Iron / Dry Clean / Iron Only) and a positive rate"
+msgstr "il faut un article, un service valide (Lavage et repassage / Nettoyage à sec / Repassage seul) et un tarif positif"
 
 #: kamra/health.py
 #, python-brace-format
@@ -8672,32 +8780,14 @@ msgstr "Nouveau code d'appairage pour {0}"
 msgid "Night audit for {0} was held - {1}. The business date was not rolled. Resolve or acknowledge the checks and run the audit from End of Day."
 msgstr "La clôture du jour de {0} a été retenue : {1}. La date comptable n'a pas avancé. Réglez ou confirmez les contrôles, puis lancez la clôture depuis la fin de journée."
 
-#: kamra/channels/channex.py
-#, python-brace-format
-msgid "No Channex facility with this name: {0}"
-msgstr "Aucun établissement Channex portant ce nom : {0}"
-
-#: kamra/api.py
-msgid "No Holiday Package fields were provided to update."
-msgstr "Aucun champ du forfait n'a été fourni pour la mise à jour."
-
-#: kamra/api.py
-#, python-brace-format
-msgid "No Holiday Packages configured for property '{0}'."
-msgstr "Aucun forfait configuré pour l'hôtel '{0}'."
-
-#: kamra/api.py
-msgid "No ID document on this booking."
-msgstr "Aucune pièce d'identité sur cette réservation."
-
-#: kamra/whatsapp.py
-msgid "No WhatsApp payment template configured for this property. Set it on the Meta Business connection."
-msgstr "Aucun modèle de paiement WhatsApp configuré pour cet hôtel. Réglez-le sur la connexion Meta Business."
-
 #: kamra/api.py
 #, python-brace-format
 msgid "No active hurdle rate found for occupancy >= {0}%{1}"
 msgstr "Aucun taux seuil actif pour un taux d'occupation >= {0} %{1}"
+
+#: kamra/golive.py
+msgid "no amount"
+msgstr "aucun montant"
 
 #: kamra/room_alerts.py
 #, python-brace-format
@@ -8713,9 +8803,18 @@ msgstr "Aucun solde à transférer sur le compte débiteur."
 msgid "No channel-manager provider registered for {0}."
 msgstr "Aucun fournisseur de gestionnaire de canaux enregistré pour {0}."
 
+#: kamra/channels/channex.py
+#, python-brace-format
+msgid "No Channex facility with this name: {0}"
+msgstr "Aucun établissement Channex portant ce nom : {0}"
+
 #: kamra/api.py
 msgid "No checked-in guest in that room to bill."
 msgstr "Aucun client en séjour dans cette chambre à facturer."
+
+#: kamra/golive.py
+msgid "no company name"
+msgstr "aucun nom de société"
 
 #: kamra/ledger.py
 msgid "No foreign currencies listed. Add them under Settings, Finance, Exchange rates."
@@ -8725,9 +8824,34 @@ msgstr "Aucune devise étrangère n'est proposée. Ajoutez-les dans Réglages, F
 msgid "No free room of this type"
 msgstr "Aucune chambre libre de ce type"
 
+#: kamra/migrate.py
+msgid "no guest name"
+msgstr "aucun nom de client"
+
+#: kamra/api.py
+msgid "No Holiday Package fields were provided to update."
+msgstr "Aucun champ du forfait n'a été fourni pour la mise à jour."
+
+#: kamra/api.py
+#, python-brace-format
+msgid "No Holiday Packages configured for property '{0}'."
+msgstr "Aucun forfait configuré pour l'hôtel '{0}'."
+
+#: kamra/api.py
+msgid "No ID document on this booking."
+msgstr "Aucune pièce d'identité sur cette réservation."
+
+#: kamra/menu_import.py
+msgid "no item name"
+msgstr "aucun nom d'article"
+
 #: kamra/ledger.py
 msgid "No open guest folio."
 msgstr "Aucune note de client ouverte."
+
+#: kamra/menu_import.py
+msgid "no outlet - pick one above, or add an 'outlet' column"
+msgstr "aucun point de vente - choisissez-en un ci-dessus, ou ajoutez une colonne 'outlet'"
 
 #: kamra/payments.py
 msgid "No payment gateway configured for this property. Add API keys under Payment Gateway Settings."
@@ -8752,6 +8876,10 @@ msgstr "Aucune correspondance de chambres à envoyer."
 #: kamra/channel_manager.py
 msgid "No room mappings yet - map your room types to the provider's room/rate ids first."
 msgstr "Aucune correspondance de chambres pour l'instant : associez d'abord vos types de chambre aux identifiants chambre/tarif du fournisseur."
+
+#: kamra/golive.py
+msgid "no room number"
+msgstr "aucun numéro de chambre"
 
 #: kamra/channel_manager.py
 msgid "No room types are mapped yet."
@@ -8788,10 +8916,24 @@ msgstr "Non-présentation - frais de {0} passés"
 msgid "No such occupant row on this stay."
 msgstr "Cet occupant n'existe pas sur ce séjour."
 
+#: kamra/whatsapp.py
+msgid "No WhatsApp payment template configured for this property. Set it on the Meta Business connection."
+msgstr "Aucun modèle de paiement WhatsApp configuré pour cet hôtel. Réglez-le sur la connexion Meta Business."
+
+#: kamra/golive.py
+#, python-brace-format
+msgid "no {0} found - import the bookings first (same Reservation No, or guest name + check-in)"
+msgstr "aucun {0} trouvé - importez d'abord les réservations (même numéro de réservation, ou nom du client + arrivée)"
+
 #: kamra/ledger.py
 #, python-brace-format
 msgid "No {0} rate set for {1}. Finance fetches or types today's rate on the Currency Desk first."
 msgstr "Aucun tarif {0} défini pour {1}. La finance récupère ou saisit d'abord le taux du jour au bureau des devises."
+
+#: kamra/notifications.py
+#, python-brace-format
+msgid "No-show - {0}"
+msgstr "Non-présentation - {0}"
 
 #: kamra/folio.py
 #, python-brace-format
@@ -8802,6 +8944,14 @@ msgstr "Frais de non-présentation ({0})"
 #, python-brace-format
 msgid "No-show credit refund: {0}"
 msgstr "Remboursement du crédit de non-présentation : {0}"
+
+#: kamra/no_show.py
+msgid "no-show timing is one day later"
+msgstr "la non-présentation intervient un jour plus tard"
+
+#: kamra/cashier.py
+msgid "NO_OPEN_SESSION: open your till under Finance → Cashier first."
+msgstr "NO_OPEN_SESSION: ouvrez d'abord votre caisse sous Finance → Caissier."
 
 #: kamra/kitchen_alerts.py
 #, python-brace-format
@@ -8846,6 +8996,10 @@ msgstr "Non autorisé : nécessite l'un de : {0}."
 msgid "Not permitted to see reservations."
 msgstr "Vous n'êtes pas autorisé à voir les réservations."
 
+#: kamra/apps.py
+msgid "not waiting to pair"
+msgstr "n'attend pas d'appairage"
+
 #: kamra/payments.py
 msgid "Nothing due on this folio."
 msgstr "Rien à payer sur cette note."
@@ -8858,23 +9012,14 @@ msgstr "Rien à facturer sur cette note."
 msgid "Nothing to update."
 msgstr "Rien à mettre à jour."
 
+#: kamra/api.py
+msgid "Occupancy threshold must be between 0 and 100."
+msgstr "Le seuil d'occupation doit être compris entre 0 et 100."
+
 #: kamra/channel_ari.py
 #, python-brace-format
 msgid "OK: {0} availability, {1} restrictions"
 msgstr "OK : {0} disponibilités, {1} restrictions"
-
-#: kamra/channel_manager.py
-#, python-brace-format
-msgid "OTA currency mismatch — resolve: {0} {1}; property currency {2}"
-msgstr "Devise OTA différente : à régler : {0} {1} ; devise de l'hôtel {2}"
-
-#: kamra/channel_manager.py
-msgid "OTA overbooking — resolve"
-msgstr "Survente OTA : à régler"
-
-#: kamra/api.py
-msgid "Occupancy threshold must be between 0 and 100."
-msgstr "Le seuil d'occupation doit être compris entre 0 et 100."
 
 #: kamra/api.py
 msgid "One guest per row: the guest the room is booked for."
@@ -8883,14 +9028,6 @@ msgstr "Un client par ligne : le client pour lequel la chambre est réservée."
 #: kamra/public_api.py
 msgid "Online booking is not enabled for this property."
 msgstr "La réservation en ligne n'est pas activée pour cet hôtel."
-
-#: kamra/security.py
-msgid "Only IT can reset an IT administrator."
-msgstr "Seul le service informatique peut réinitialiser un administrateur informatique."
-
-#: kamra/connect/client.py
-msgid "Only a System / site administrator (IT) can change the hub URL."
-msgstr "Seul un administrateur système ou du site (informatique) peut modifier l'adresse du hub."
 
 #: kamra/roles.py
 msgid "Only a role you created can be deleted."
@@ -8904,6 +9041,10 @@ msgstr "Seule une note réglée avec facture peut être annulée."
 msgid "Only a submitted pre-check-in can be verified."
 msgstr "Seule une pré-arrivée transmise peut être vérifiée."
 
+#: kamra/connect/client.py
+msgid "Only a System / site administrator (IT) can change the hub URL."
+msgstr "Seul un administrateur système ou du site (informatique) peut modifier l'adresse du hub."
+
 #: kamra/api.py
 msgid "Only active reservations can be amended."
 msgstr "Seules les réservations actives peuvent être modifiées."
@@ -8915,6 +9056,10 @@ msgstr "Seules les réservations actives peuvent être déplacées."
 #: kamra/api.py
 msgid "Only confirmed, held or pending-payment bookings can be cancelled - checked-in stays check out."
 msgstr "Seules les réservations confirmées, retenues ou en attente de paiement peuvent être annulées : un séjour en cours se clôture au départ."
+
+#: kamra/security.py
+msgid "Only IT can reset an IT administrator."
+msgstr "Seul le service informatique peut réinitialiser un administrateur informatique."
 
 #: kamra/folio.py
 msgid "Only positive charge lines can be split."
@@ -8933,13 +9078,13 @@ msgstr "Seules les réservations en liste d'attente peuvent être promues."
 msgid "Only {0} was collected on this folio - can't refund more than that."
 msgstr "Seuls {0} ont été encaissés sur cette note : impossible de rembourser davantage."
 
+#: kamra/night_audit.py
+msgid "open, not sent to kitchen"
+msgstr "ouverte, non envoyée en cuisine"
+
 #: kamra/assistant_privacy.py
 msgid "OpenAI / Azure OpenAI: messages and tool results are processed under your cloud account (typically outside India unless you chose a regional deployment)."
 msgstr "OpenAI / Azure OpenAI : les messages et les résultats d'outils sont traités sous votre compte cloud (en général hors de l'Inde, sauf si vous avez choisi un déploiement régional)."
-
-#: kamra/assistant_privacy.py
-msgid "OpenRouter: routes to the model you selected; that upstream provider processes messages and tool results under its terms and region."
-msgstr "OpenRouter : achemine vers le modèle que vous avez choisi ; ce fournisseur en amont traite les messages et les résultats d'outils selon ses conditions et sa région."
 
 #: kamra/ledger.py
 msgid "Opening Balance (go-live)"
@@ -8958,44 +9103,26 @@ msgstr "Les soldes d'ouverture ne sont enregistrés que par l'import de mise en 
 msgid "Opening balances row {0} ({1}): {2}"
 msgstr "Ligne {0} des soldes d'ouverture ({1}) : {2}"
 
+#: kamra/assistant_privacy.py
+msgid "OpenRouter: routes to the model you selected; that upstream provider processes messages and tool results under its terms and region."
+msgstr "OpenRouter : achemine vers le modèle que vous avez choisi ; ce fournisseur en amont traite les messages et les résultats d'outils selon ses conditions et sa région."
+
+#: kamra/channel_manager.py
+#, python-brace-format
+msgid "OTA currency mismatch — resolve: {0} {1}; property currency {2}"
+msgstr "Devise OTA différente : à régler : {0} {1} ; devise de l'hôtel {2}"
+
+#: kamra/channel_manager.py
+msgid "OTA overbooking — resolve"
+msgstr "Survente OTA : à régler"
+
 #: kamra/api.py
 msgid "Other guests: everyone else staying in that room, separated by ; (e.g. Ravi Rao; Meera Rao)."
 msgstr "Autres clients : toutes les autres personnes logées dans cette chambre, séparées par ; (p. ex. Ravi Rao ; Meera Rao)."
 
-#: kamra/authz.py
-#, python-brace-format
-msgid "PIN_LOCKED: too many wrong attempts - locked for {0} minutes."
-msgstr "PIN_LOCKED: trop de tentatives erronées, verrouillé pendant {0} minutes."
-
-#: kamra/authz.py
-msgid "PIN_LOCKED: too many wrong attempts - try again later."
-msgstr "PIN_LOCKED: trop de tentatives erronées, réessayez plus tard."
-
-#: kamra/authz.py
-msgid "PIN_MUST_RESET: your PIN was reset by an admin - enroll a new PIN first."
-msgstr "PIN_MUST_RESET: votre code PIN a été réinitialisé par un administrateur ; enregistrez d'abord un nouveau code PIN."
-
-#: kamra/authz.py
-msgid "PIN_NOT_SET: set your cashier PIN first (ask for it on this screen), then retry."
-msgstr "PIN_NOT_SET: enregistrez d'abord votre code PIN de caissier (demandé sur cet écran), puis réessayez."
-
-#: kamra/authz.py
-#, python-brace-format
-msgid "PIN_NOT_SET: {0} has no cashier PIN yet. They set one the first time a money action asks for it."
-msgstr "PIN_NOT_SET: {0} n'a pas encore de code PIN de caissier. Il en choisit un la première fois qu'une opération d'argent le demande."
-
-#: kamra/authz.py
-msgid "PIN_REQUIRED: this action needs your cashier PIN."
-msgstr "PIN_REQUIRED: cette opération demande votre code PIN de caissier."
-
-#: kamra/authz.py
-msgid "PIN_REQUIRED: this money action needs your cashier PIN. Unlock with your PIN on the Kamra screen, then ask again."
-msgstr "PIN_REQUIRED: cette opération d'argent demande votre code PIN de caissier. Déverrouillez-vous avec votre code PIN sur l'écran NeoHôtel, puis relancez."
-
-#: kamra/pos.py
-#, python-brace-format
-msgid "POS bill {0} cancelled: {1}"
-msgstr "Note du point de vente {0} annulée : {1}"
+#: kamra/api.py
+msgid "package_nights must be at least 1."
+msgstr "package_nights doit être au moins 1."
 
 #: kamra/ledger.py
 msgid "Pass folio names only."
@@ -9053,9 +9180,44 @@ msgstr "Choisissez une année au plus."
 msgid "Pick two different profiles to merge."
 msgstr "Choisissez deux profils différents à fusionner."
 
+#: kamra/authz.py
+#, python-brace-format
+msgid "PIN_LOCKED: too many wrong attempts - locked for {0} minutes."
+msgstr "PIN_LOCKED: trop de tentatives erronées, verrouillé pendant {0} minutes."
+
+#: kamra/authz.py
+msgid "PIN_LOCKED: too many wrong attempts - try again later."
+msgstr "PIN_LOCKED: trop de tentatives erronées, réessayez plus tard."
+
+#: kamra/authz.py
+msgid "PIN_MUST_RESET: your PIN was reset by an admin - enroll a new PIN first."
+msgstr "PIN_MUST_RESET: votre code PIN a été réinitialisé par un administrateur ; enregistrez d'abord un nouveau code PIN."
+
+#: kamra/authz.py
+msgid "PIN_NOT_SET: set your cashier PIN first (ask for it on this screen), then retry."
+msgstr "PIN_NOT_SET: enregistrez d'abord votre code PIN de caissier (demandé sur cet écran), puis réessayez."
+
+#: kamra/authz.py
+#, python-brace-format
+msgid "PIN_NOT_SET: {0} has no cashier PIN yet. They set one the first time a money action asks for it."
+msgstr "PIN_NOT_SET: {0} n'a pas encore de code PIN de caissier. Il en choisit un la première fois qu'une opération d'argent le demande."
+
+#: kamra/authz.py
+msgid "PIN_REQUIRED: this action needs your cashier PIN."
+msgstr "PIN_REQUIRED: cette opération demande votre code PIN de caissier."
+
+#: kamra/authz.py
+msgid "PIN_REQUIRED: this money action needs your cashier PIN. Unlock with your PIN on the Kamra screen, then ask again."
+msgstr "PIN_REQUIRED: cette opération d'argent demande votre code PIN de caissier. Déverrouillez-vous avec votre code PIN sur l'écran NeoHôtel, puis relancez."
+
 #: kamra/public_api.py
 msgid "Please accept the registration declaration to sign."
 msgstr "Veuillez accepter la déclaration d'inscription pour signer."
+
+#: kamra/pos.py
+#, python-brace-format
+msgid "POS bill {0} cancelled: {1}"
+msgstr "Note du point de vente {0} annulée : {1}"
 
 #: kamra/ledger.py
 msgid "Post to one property's folios at a time."
@@ -9090,6 +9252,10 @@ msgstr "Prix modifié - {0} {1} : de {2} à {3}"
 #: kamra/rate_sheet.py
 msgid "Price: the night's own price, final, as on the Rate calendar. Percent: a change on the base price."
 msgstr "Price : le prix propre de la nuit, définitif, tel qu'au Calendrier des tarifs. Percent : une variation du prix de base."
+
+#: kamra/privacy.py
+msgid "Profile erased."
+msgstr "Profil effacé."
 
 #: kamra/banquet_ops.py
 msgid "Projector, HDMI and microphones tested"
@@ -9175,15 +9341,30 @@ msgstr "Le montant du remboursement doit être positif."
 msgid "Registration law needs only the name and age of a guest under {0}; their ID and photo are not kept."
 msgstr "La loi sur l'enregistrement n'exige que le nom et l'âge d'un client de moins de {0} ans ; sa pièce d'identité et sa photo ne sont pas conservées."
 
+#: kamra/channel_ari.py
+#, python-brace-format
+msgid "Rejected: {0}"
+msgstr "Refusé : {0}"
+
 #: kamra/ical.py
 #, python-brace-format
 msgid "Removed from the {0} calendar"
 msgstr "Retiré du calendrier {0}"
 
+#: kamra/tickets.py
+#, python-brace-format
+msgid "Reopened: {0}"
+msgstr "Rouvert : {0}"
+
 #: kamra/checkin.py
 #, python-brace-format
 msgid "Request at check-in ({0})"
 msgstr "Demande à l'arrivée ({0})"
+
+#: kamra/booking_requests.py
+#, python-brace-format
+msgid "Request declined: {0}"
+msgstr "Demande refusée : {0}"
 
 #: kamra/api.py
 msgid "Reservation is not active."
@@ -9198,10 +9379,6 @@ msgstr "Répond aux requêtes."
 msgid "Role {0} created as a copy of {1}"
 msgstr "Rôle {0} créé comme copie de {1}"
 
-#: kamra/ledger.py
-msgid "Room Rate Adjustment"
-msgstr "Ajustement du tarif de chambre"
-
 #: kamra/night_audit.py
 #, python-brace-format
 msgid "Room night posted at {0}; {1} usually posts {2} (sd {3})."
@@ -9212,10 +9389,23 @@ msgstr "Nuitée passée à {0} ; {1} passe habituellement {2} (écart-type {3})
 msgid "Room nights, long stay {0}% off"
 msgstr "Nuitées en long séjour, réduction de {0}%"
 
+#: kamra/golive.py
+msgid "room number repeated in the file"
+msgstr "numéro de chambre répété dans le fichier"
+
+#: kamra/ledger.py
+msgid "Room Rate Adjustment"
+msgstr "Ajustement du tarif de chambre"
+
 #: kamra/channel_manager.py
 #, python-brace-format
 msgid "Room removed on modify by {0}"
 msgstr "Chambre retirée lors de la modification par {0}"
+
+#: kamra/golive.py
+#, python-brace-format
+msgid "room type '{0}' is not set up at this property"
+msgstr "le type de chambre '{0}' n'est pas configuré dans cet hôtel"
 
 #: kamra/api.py
 msgid "Room type: pick from the list. Empty = any room of the group."
@@ -9225,6 +9415,11 @@ msgstr "Type de chambre : choisissez dans la liste. Vide = toute chambre du gro
 #, python-brace-format
 msgid "Room {0} is empty - needs cleaning"
 msgstr "La chambre {0} est vide : à nettoyer"
+
+#: kamra/migrate.py
+#, python-brace-format
+msgid "room {0} is not a {1} room"
+msgstr "la chambre {0} n'est pas une chambre {1}"
 
 #: kamra/housekeeping.py
 #, python-brace-format
@@ -9236,21 +9431,10 @@ msgstr "La chambre {0} est prête pour l'arrivée du jour."
 msgid "Room {0} marked out of order"
 msgstr "La chambre {0} est marquée hors service"
 
-#: kamra/channels/staah.py
-msgid "STAAH partner credentials pending - join their connectivity partner program, then set the API key and endpoint on this connection."
-msgstr "Identifiants partenaire STAAH en attente : rejoignez leur programme de partenaires de connectivité, puis renseignez la clé API et le point d'accès sur cette connexion."
-
-#: kamra/authz.py
-msgid "SUPERVISOR_PIN_REQUIRED: the supervisor enters their PIN."
-msgstr "SUPERVISOR_PIN_REQUIRED: le superviseur saisit son code PIN."
-
-#: kamra/ledger.py
-msgid "SUPERVISOR_PIN_REQUIRED: this reason needs approval."
-msgstr "SUPERVISOR_PIN_REQUIRED: ce motif demande une approbation."
-
-#: kamra/authz.py
-msgid "SUPERVISOR_REQUIRED: pick the supervisor who approves this."
-msgstr "SUPERVISOR_REQUIRED: choisissez le superviseur qui approuve cette opération."
+#: kamra/golive.py
+#, python-brace-format
+msgid "Row {0} ({1}): {2}"
+msgstr "Ligne {0} ({1}) : {2}"
 
 #: kamra/folio.py
 msgid "Scheduled audit: run and reported as exceptions"
@@ -9267,6 +9451,10 @@ msgstr "Remboursement de la caution"
 #: kamra/rate_sheet.py
 msgid "Selling rate is what the night sells for now, for two adults. It is not read back."
 msgstr "Le tarif de vente est le prix auquel la nuit se vend maintenant, pour deux adultes. Il n'est pas relu."
+
+#: kamra/night_audit.py
+msgid "served, not settled"
+msgstr "servi, non encaissé"
 
 #: kamra/kamra/doctype/channel_provider_connection/channel_provider_connection.py
 msgid "Set the Meta App Secret: inbound WhatsApp messages are rejected until it is configured."
@@ -9302,6 +9490,11 @@ msgstr "Connectez-vous pour générer une clé API."
 msgid "Site clock is {0}; no Property yet."
 msgstr "L'horloge du site indique {0} ; aucun hôtel encore."
 
+#: kamra/health.py
+#, python-brace-format
+msgid "Site clock: {0}."
+msgstr "Heure du site : {0}."
+
 #: kamra/cashier.py
 msgid "Someone other than the cashier has to approve the variance."
 msgstr "Une autre personne que le caissier doit approuver l'écart."
@@ -9314,6 +9507,10 @@ msgstr "Quelqu'un d'autre que la personne qui a déposé les espèces doit les r
 #, python-brace-format
 msgid "Split must be between 0 and {0} (exclusive)."
 msgstr "La division doit être comprise entre 0 et {0} (exclu)."
+
+#: kamra/channels/staah.py
+msgid "STAAH partner credentials pending - join their connectivity partner program, then set the API key and endpoint on this connection."
+msgstr "Identifiants partenaire STAAH en attente : rejoignez leur programme de partenaires de connectivité, puis renseignez la clé API et le point d'accès sur cette connexion."
 
 #: kamra/api.py
 msgid "Status must be In Progress, Done or Verified."
@@ -9344,6 +9541,18 @@ msgstr "Remplacée : plus recommandée"
 msgid "Supervisor role required for this reason."
 msgstr "Le rôle de superviseur est requis pour ce motif."
 
+#: kamra/authz.py
+msgid "SUPERVISOR_PIN_REQUIRED: the supervisor enters their PIN."
+msgstr "SUPERVISOR_PIN_REQUIRED: le superviseur saisit son code PIN."
+
+#: kamra/ledger.py
+msgid "SUPERVISOR_PIN_REQUIRED: this reason needs approval."
+msgstr "SUPERVISOR_PIN_REQUIRED: ce motif demande une approbation."
+
+#: kamra/authz.py
+msgid "SUPERVISOR_REQUIRED: pick the supervisor who approves this."
+msgstr "SUPERVISOR_REQUIRED: choisissez le superviseur qui approuve cette opération."
+
 #: kamra/api.py
 msgid "Take a security deposit in the hotel's currency: it is refunded in that currency."
 msgstr "Prenez une caution dans la devise de l'hôtel : elle est restituée dans cette devise."
@@ -9360,10 +9569,6 @@ msgstr "Impôt retenu par le payeur"
 msgid "Thanks - we'll get back to you within a day."
 msgstr "Merci, nous vous répondrons dans la journée."
 
-#: kamra/api.py
-msgid "That ID document is no longer stored."
-msgstr "Cette pièce d'identité n'est plus conservée."
-
 #: kamra/cashier.py
 msgid "That cash office is not available at this property."
 msgstr "Ce bureau de caisse n'est pas disponible dans cet hôtel."
@@ -9371,6 +9576,10 @@ msgstr "Ce bureau de caisse n'est pas disponible dans cet hôtel."
 #: kamra/api.py
 msgid "That file is not attached to this task."
 msgstr "Ce fichier n'est pas joint à cette tâche."
+
+#: kamra/api.py
+msgid "That ID document is no longer stored."
+msgstr "Cette pièce d'identité n'est plus conservée."
 
 #: kamra/cashier.py
 msgid "That is more than the safe holds."
@@ -9412,10 +9621,6 @@ msgstr "Ce terminal est désactivé."
 msgid "That till is not at this property."
 msgstr "Cette caisse n'est pas dans cet hôtel."
 
-#: kamra/api.py
-msgid "The PIN must be 4 to 8 digits."
-msgstr "Le code PIN doit comporter de 4 à 8 chiffres."
-
 #: kamra/night_audit.py
 msgid "The audit extends each of these stays by one night and posts it. Check out anyone who has left before you run it."
 msgstr "La clôture prolonge chacun de ces séjours d'une nuit et la passe. Enregistrez le départ de toute personne déjà partie avant de la lancer."
@@ -9453,6 +9658,10 @@ msgstr "Le nombre d'enfants ne peut pas être négatif."
 #: kamra/pbx.py
 msgid "The phone system did not report this attempt."
 msgstr "Le système téléphonique n'a pas signalé cette tentative."
+
+#: kamra/api.py
+msgid "The PIN must be 4 to 8 digits."
+msgstr "Le code PIN doit comporter de 4 à 8 chiffres."
 
 #: kamra/api.py
 msgid "The primary guest folio can't be deleted."
@@ -9543,6 +9752,10 @@ msgstr "Ce transfert n'attend pas d'être réceptionné."
 msgid "Till over/short by {0}; {1} usual is {2} (sd {3})."
 msgstr "Caisse en excédent/déficit de {0} ; {1} habituellement {2} (écart-type {3})."
 
+#: kamra/dashboards.py
+msgid "to_date is before from_date."
+msgstr "to_date est antérieur à from_date."
+
 #: kamra/ledger.py
 #, python-brace-format
 msgid "Transfer to city ledger {0}"
@@ -9555,6 +9768,11 @@ msgstr "La connexion en deux étapes est désactivée."
 #: kamra/kamra/doctype/sellable_unit/sellable_unit.py
 msgid "Unit Name is required."
 msgstr "Le nom de l'unité est obligatoire."
+
+#: kamra/golive.py
+#, python-brace-format
+msgid "unknown company '{0}' - import the companies file first"
+msgstr "société '{0}' inconnue - importez d'abord le fichier des sociétés"
 
 #: kamra/privacy.py
 #, python-brace-format
@@ -9580,6 +9798,11 @@ msgstr "Type de caisse inconnu."
 msgid "Unknown messaging kind {0}"
 msgstr "Type de message inconnu {0}"
 
+#: kamra/golive.py
+#, python-brace-format
+msgid "unknown payment mode '{0}' (use: {1})"
+msgstr "mode de paiement '{0}' inconnu (utilisez : {1})"
+
 #: kamra/roles.py
 msgid "Unknown permission."
 msgstr "Permission inconnue."
@@ -9587,6 +9810,21 @@ msgstr "Permission inconnue."
 #: kamra/roles.py
 msgid "Unknown role."
 msgstr "Rôle inconnu."
+
+#: kamra/golive.py
+#, python-brace-format
+msgid "unknown room '{0}'"
+msgstr "chambre '{0}' inconnue"
+
+#: kamra/migrate.py
+#, python-brace-format
+msgid "unknown room type '{0}' (have: {1})"
+msgstr "type de chambre '{0}' inconnu (disponibles : {1})"
+
+#: kamra/api.py
+#, python-brace-format
+msgid "unknown room type code {0}"
+msgstr "code de type de chambre inconnu {0}"
 
 #: kamra/api.py
 #, python-brace-format
@@ -9597,9 +9835,36 @@ msgstr "Code de type de chambre inconnu {0}"
 msgid "Unknown tour."
 msgstr "Visite inconnue."
 
-#: kamra/allocation.py
-msgid "VIP - best available"
-msgstr "VIP - meilleure disponibilité"
+#: kamra/golive.py
+#, python-brace-format
+msgid "unknown type '{0}' (use In-house, City ledger or Deposit)"
+msgstr "type '{0}' inconnu (utilisez Client en séjour, Comptes débiteurs ou Acompte)"
+
+#: kamra/booking_refs.py
+#, python-brace-format
+msgid "Unknown {0} \"{1}\" at {2}."
+msgstr "Introuvable : {0} « {1} » à {2}."
+
+#: kamra/golive.py
+msgid "unreadable check-in date"
+msgstr "date d'arrivée illisible"
+
+#: kamra/golive.py
+#, python-brace-format
+msgid "unreadable credit days '{0}'"
+msgstr "nombre de jours de crédit '{0}' illisible"
+
+#: kamra/migrate.py
+msgid "unreadable date(s)"
+msgstr "date(s) illisible(s)"
+
+#: kamra/golive.py
+msgid "unreadable invoice date"
+msgstr "date de facture illisible"
+
+#: kamra/api.py
+msgid "user is required."
+msgstr "user est requis."
 
 #: kamra/ledger.py
 msgid "Vendor paid-out"
@@ -9608,6 +9873,10 @@ msgstr "Paiement fournisseur"
 #: kamra/banquet_ops.py
 msgid "Verify advance received against terms"
 msgstr "Vérifier l'acompte reçu par rapport aux conditions"
+
+#: kamra/allocation.py
+msgid "VIP - best available"
+msgstr "VIP - meilleure disponibilité"
 
 #: kamra/pricing.py
 #, python-brace-format
@@ -9710,42 +9979,16 @@ msgstr "Votre rôle masque le téléphone et l'e-mail des clients : l'export de
 msgid "Your role hides guest phone and email, so this request is not allowed."
 msgstr "Votre rôle masque le téléphone et l'e-mail des clients : cette demande n'est pas autorisée."
 
-#: kamra/api.py
-msgid "advance_percent must be between 0 and 100."
-msgstr "advance_percent doit être compris entre 0 et 100."
-
-#: kamra/api.py
-msgid "extra_night_percent cannot be negative."
-msgstr "extra_night_percent ne peut pas être négatif."
-
-#: kamra/api.py
-msgid "kind must be 'id' or 'address'."
-msgstr "kind doit être 'id' ou 'address'."
-
-#: kamra/api.py
-msgid "kind must be 'id' or 'photo'."
-msgstr "kind doit être 'id' ou 'photo'."
-
-#: kamra/api.py
-msgid "kind must be Payment, Advance or Security Deposit."
-msgstr "kind doit être Payment, Advance ou Security Deposit."
-
-#: kamra/api.py
-msgid "package_nights must be at least 1."
-msgstr "package_nights doit être au moins 1."
-
-#: kamra/dashboards.py
-msgid "to_date is before from_date."
-msgstr "to_date est antérieur à from_date."
-
-#: kamra/api.py
+#: kamra/savings.py
 #, python-brace-format
-msgid "unknown room type code {0}"
-msgstr "code de type de chambre inconnu {0}"
-
-#: kamra/api.py
-msgid "user is required."
-msgstr "user est requis."
+msgid ""
+"{0}\n"
+"\n"
+"Rejected: {1}"
+msgstr ""
+"{0}\n"
+"\n"
+"Refusé : {1}"
 
 #: kamra/booking_refs.py
 #, python-brace-format
@@ -9767,15 +10010,10 @@ msgstr "{0} (nuitée supplémentaire)"
 msgid "{0} ({1}) is in house but has no opening balance row - add it, even at 0"
 msgstr "{0} ({1}) est en séjour mais n'a pas de ligne de solde d'ouverture : ajoutez-la, même à 0"
 
-#: kamra/health.py
+#: kamra/printing.py
 #, python-brace-format
-msgid "{0} GB free of {1} GB ({2}% free)."
-msgstr "{0} Go libres sur {1} Go ({2} % libres)."
-
-#: kamra/booking_refs.py
-#, python-brace-format
-msgid "{0} Valid {1}s: {2}. Pass the id, the code, or the exact name."
-msgstr "{0} Valeurs valables pour {1} : {2}. Indiquez l'identifiant, le code ou le nom exact."
+msgid "{0} - sent to {1}"
+msgstr "{0} - envoyé à {1}"
 
 #: kamra/channels/channex.py
 #, python-brace-format
@@ -9816,6 +10054,16 @@ msgstr "{0} ne correspondent pas encore"
 #, python-brace-format
 msgid "{0} extra guests by arrangement"
 msgstr "{0} clients supplémentaires sur accord"
+
+#: kamra/pbx.py
+#, python-brace-format
+msgid "{0} failed: {1}"
+msgstr "Échec de {0} : {1}"
+
+#: kamra/health.py
+#, python-brace-format
+msgid "{0} GB free of {1} GB ({2}% free)."
+msgstr "{0} Go libres sur {1} Go ({2} % libres)."
 
 #: kamra/public_api.py
 #, python-brace-format
@@ -9877,6 +10125,11 @@ msgstr "{0} est la devise propre de cet hôtel."
 msgid "{0} of {1} arrivals from {2} no-showed in {3} days ({4}); the property's rate is {5}."
 msgstr "{0} arrivées sur {1} en provenance de {2} ne se sont pas présentées en {3} jours ({4}) ; le taux de l'hôtel est de {5}."
 
+#: kamra/ical.py
+#, python-brace-format
+msgid "{0} overbooking — resolve"
+msgstr "{0} surréservation — à résoudre"
+
 #: kamra/ledger.py
 #, python-brace-format
 msgid "{0} owes {1} - can't apply {2} to it."
@@ -9902,6 +10155,11 @@ msgstr "{0} a refusé l'envoi : {1}"
 msgid "{0} row(s) repeat another row - only one of each is imported"
 msgstr "{0} ligne(s) répètent une autre ligne : une seule de chaque est importée"
 
+#: kamra/booking_refs.py
+#, python-brace-format
+msgid "{0} Valid {1}s: {2}. Pass the id, the code, or the exact name."
+msgstr "{0} Valeurs valables pour {1} : {2}. Indiquez l'identifiant, le code ou le nom exact."
+
 #: kamra/night_audit.py
 #, python-brace-format
 msgid "{0} {1} today; {2} usual is {3} a day (sd {4})."
@@ -9917,6 +10175,11 @@ msgstr "{0} {1} : absent de NeoHôtel"
 msgid "{0}% advance ({1}{2}) now, rest at the hotel"
 msgstr "Acompte de {0}% ({1}{2}) maintenant, le solde à l'hôtel"
 
+#: kamra/pbx_asterisk.py
+#, python-brace-format
+msgid "{0}: applied"
+msgstr "{0} : appliqué"
+
 #: kamra/golive.py
 #, python-brace-format
 msgid "{0}: credit allowed differs"
@@ -9931,6 +10194,11 @@ msgstr "{0} : délai de crédit {1} non défini"
 #, python-brace-format
 msgid "{0}: credit limit {1} not set"
 msgstr "{0} : plafond de crédit {1} non défini"
+
+#: kamra/golive.py
+#, python-brace-format
+msgid "{0}: file {1}, Kamra {2}"
+msgstr "{0} : fichier {1}, NeoHôtel {2}"
 
 #: kamra/golive.py
 #, python-brace-format
@@ -9961,6 +10229,259 @@ msgstr "{0} : {1} dans le fichier, absent de NeoHôtel"
 #, python-brace-format
 msgid "{0}{1} registration fee now, rest at the hotel"
 msgstr "Frais d'inscription de {0}{1} maintenant, le solde à l'hôtel"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Checked in - {0} - Room {1}"
+msgstr "Arrivée enregistrée - {0} - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Checked in - {0}"
+msgstr "Arrivée enregistrée - {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Checked out - {0} - Room {1}"
+msgstr "Départ enregistré - {0} - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Checked out - {0}"
+msgstr "Départ enregistré - {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New task: {0} - Room {1}"
+msgstr "Nouvelle tâche : {0} - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New task: {0}"
+msgstr "Nouvelle tâche : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} done - Room {1}"
+msgstr "{0} terminé - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} checked - Room {1}"
+msgstr "{0} vérifié - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Laundry to collect - Room {0} ({1})"
+msgstr "Linge à récupérer - Chambre {0} ({1})"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Laundry to collect - Room {0}"
+msgstr "Linge à récupérer - Chambre {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Laundry to collect ({0})"
+msgstr "Linge à récupérer ({0})"
+
+#: kamra/neoffice_phrases.json
+msgid "Laundry to collect"
+msgstr "Linge à récupérer"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New {0} order - Room {1}"
+msgstr "Nouvelle commande {0} - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New {0} order - Table {1}"
+msgstr "Nouvelle commande {0} - Table {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New {0} order - {1}"
+msgstr "Nouvelle commande {0} - {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New {0} order"
+msgstr "Nouvelle commande {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New banquet enquiry - {0}, {1}"
+msgstr "Nouveau banquet, demande - {0}, {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New banquet tentative - {0}, {1}"
+msgstr "Nouveau banquet, provisoire - {0}, {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New banquet confirmed - {0}, {1}"
+msgstr "Nouveau banquet, confirmé - {0}, {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Banquet confirmed - {0}, {1}"
+msgstr "Banquet confirmé - {0}, {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Banquet cancelled - {0}, {1}"
+msgstr "Banquet annulé - {0}, {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New request: {0} - Room {1}"
+msgstr "Nouvelle demande : {0} - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "New request: {0}"
+msgstr "Nouvelle demande : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Request resolved: {0} - Room {1}"
+msgstr "Demande résolue : {0} - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Request resolved: {0}"
+msgstr "Demande résolue : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Payment received - {0} {1} - {2}"
+msgstr "Paiement reçu - {0} {1} - {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Payment received - {0} - {1}"
+msgstr "Paiement reçu - {0} - {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Advance received - {0} {1} - {2}"
+msgstr "Acompte reçu - {0} {1} - {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Advance received - {0} - {1}"
+msgstr "Acompte reçu - {0} - {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Security Deposit received - {0} {1} - {2}"
+msgstr "Caution reçue - {0} {1} - {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Security Deposit received - {0} - {1}"
+msgstr "Caution reçue - {0} - {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Refund - {0} {1} - {2}"
+msgstr "Remboursement - {0} {1} - {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Refund - {0} - {1}"
+msgstr "Remboursement - {0} - {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Order ready (KOT {0}) - Room {1}"
+msgstr "Commande prête (KOT {0}) - Chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Order ready (KOT {0}) - Table {1}"
+msgstr "Commande prête (KOT {0}) - Table {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Order ready (KOT {0}) - {1}"
+msgstr "Commande prête (KOT {0}) - {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Order ready (KOT {0})"
+msgstr "Commande prête (KOT {0})"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Order ready - Room {0}"
+msgstr "Commande prête - Chambre {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Order ready - Table {0}"
+msgstr "Commande prête - Table {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Order ready - {0}"
+msgstr "Commande prête - {0}"
+
+#: kamra/neoffice_phrases.json
+msgid "Order ready"
+msgstr "Commande prête"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Rate added - {0} to {1}"
+msgstr "Tarif ajouté - du {0} au {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Rate changed - {0} to {1}"
+msgstr "Tarif modifié - du {0} au {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Rate added {0} - {1} to {2}"
+msgstr "Tarif ajouté {0} - du {1} au {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Rate changed {0} - {1} to {2}"
+msgstr "Tarif modifié {0} - du {1} au {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Day-use past checkout ({0}) - {1} · Room {2}"
+msgstr "Day use au-delà de l'heure de départ ({0}) - {1} · Chambre {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Day-use past checkout ({0}) - {1}"
+msgstr "Day use au-delà de l'heure de départ ({0}) - {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Cancel {0} · {1} · unpaid hold released"
+msgstr "Annulation {0} · {1} · option non payée libérée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Cancel {0} · {1} · fee waived"
+msgstr "Annulation {0} · {1} · frais offerts"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Cancel {0} · {1} · one night charged"
+msgstr "Annulation {0} · {1} · une nuit débitée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Cancel {0} · {1}"
+msgstr "Annulation {0} · {1}"
 
 #: kamra/install.py
 msgid "At each sign-in with this provider, a person's Kamra roles and properties are replaced by what their groups give below. A person in none of them can't sign in."
@@ -10068,6 +10589,10 @@ msgstr "Rôles et hôtels NeoHôtel"
 msgid "One row per group, role and property. Write each group exactly as the provider sends it, capitals included."
 msgstr "Une ligne par groupe, rôle et hôtel. Écrivez chaque groupe exactement comme le fournisseur l'envoie, majuscules comprises."
 
+#: kamra/api.py
+msgid "or File > Save As > CSV and use Upload CSV."
+msgstr "ou Fichier > Enregistrer sous > CSV, puis utilisez « Importer CSV »."
+
 #: kamra/statements.py
 msgid "Paid this month"
 msgstr "Payé ce mois"
@@ -10125,3 +10650,208 @@ msgstr "Votre réservation à {property_name} est confirmée"
 #, python-brace-format
 msgid "Your membership at {property_name} ends on {ends_on}"
 msgstr "Votre abonnement à {property_name} prend fin le {ends_on}"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Checkout Clean"
+msgstr "Nettoyage de départ"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Stayover Clean"
+msgstr "Nettoyage en recouche"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Deep Clean"
+msgstr "Nettoyage en profondeur"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Inspection"
+msgstr "Contrôle"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Maintenance"
+msgstr "Entretien"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Room Check"
+msgstr "Vérification de la chambre"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "dine in"
+msgstr "sur place"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "room service"
+msgstr "service en chambre"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "takeaway"
+msgstr "à emporter"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "delivery"
+msgstr "livraison"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "food"
+msgstr "restauration"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Dine In"
+msgstr "Sur place"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Room Service"
+msgstr "Service en chambre"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Takeaway"
+msgstr "À emporter"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Delivery"
+msgstr "Livraison"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Wedding"
+msgstr "Mariage"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Reception"
+msgstr "Réception"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Engagement"
+msgstr "Engagement"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Conference"
+msgstr "Conférence"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Seminar"
+msgstr "Séminaire"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Training"
+msgstr "Formation"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Product Launch"
+msgstr "Lancement de produit"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Birthday"
+msgstr "Anniversaire"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Anniversary"
+msgstr "Anniversaire"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Corporate Offsite"
+msgstr "Séminaire d'entreprise"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Exhibition"
+msgstr "Exposition"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Other"
+msgstr "Autre"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Cash"
+msgstr "Espèces"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Foreign Cash"
+msgstr "Espèces en devises"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Card"
+msgstr "Carte"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Bank Transfer"
+msgstr "Virement bancaire"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "OTA Prepaid"
+msgstr "OTA prépayé"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Company Credit"
+msgstr "Crédit société"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Payment Link"
+msgstr "Lien de paiement"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Cheque"
+msgstr "Chèque"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "Room {0}"
+msgstr "Chambre {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "Table {0}"
+msgstr "Table {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "Extension {0}"
+msgstr "Poste {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "{0} off"
+msgstr "{0} de rabais"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "{0}% off"
+msgstr "{0}% de rabais"
