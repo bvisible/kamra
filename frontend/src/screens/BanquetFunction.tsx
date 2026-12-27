@@ -1934,6 +1934,9 @@ function RevisionsCard({ fn }: { fn: FunctionSheet }) {
 
 /* ── terms, receipts, settlement ──────────────────────────────────────── */
 
+//// Neoffice — a deposit against damage and money given back pay no milestone of the price
+const paysThePrice = (kind: string) => kind === "Advance" || kind === "Payment"
+
 function MoneyTab({
   fn,
   busy,
@@ -2042,7 +2045,8 @@ function MoneyTab({
                   >
                     <option value={"Pending"}>{translate("Pending")}</option>
                     <option value={"Overdue"}>{translate("Overdue")}</option>
-                    <option value={"Received"}>{translate("Received")}</option>
+                    {/* //// Neoffice — the money settles a milestone; a tick by hand only holds while no money was entered */}
+                    <option value={"Received"} disabled={t.status !== "Received" && fn.advance_received > 0}>{translate("Received")}</option>
                     <option value={"Waived"}>{translate("Waived")}</option>
                   </select>
                   {/* a one-off gateway link the guest pays this milestone by */}
@@ -2054,6 +2058,12 @@ function MoneyTab({
                       onClick={() => act(() => banquet.sendPaymentLink(fn.name, t.name as string, ["email", "whatsapp"]))}
                     >{t.payment_link_url ? translate("Resend pay link") : translate("Send pay link")}</Button>
                   ) : <span />}
+                  {/* //// Neoffice — a milestone paid in part says what came in and what is left */}
+                  {t.status !== "Received" && Number(t.received_amount) > 0 && (
+                    <p className="text-xs text-zinc-500 sm:col-span-6">
+                      {translate("{v0} received, {v1} still due", { v0: inr(Number(t.received_amount)), v1: inr(Math.max(0, Number(t.amount || 0) - Number(t.received_amount))) })}
+                    </p>
+                  )}
                 </div>
               ))}
               <p className="pt-1 text-xs text-zinc-400">{translate("Scheduled ")}{inr(scheduled)}{translate(" of ")}{inr(fn.grand_total)}
@@ -2137,8 +2147,9 @@ function MoneyTab({
                     </td>
                     <td className="py-2">
                       {translate(r.kind)}
+                      {/* //// Neoffice — the hotel holds this money: « held » alone is also a course the kitchen keeps waiting */}
                       {r.kind === "Security Deposit" && (
-                        <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">{translate("held")}</span>
+                        <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">{translate("deposit|held")}</span>
                       )}
                     </td>
                     <td className="py-2 text-zinc-500">{translate(r.mode)}</td>
@@ -2264,7 +2275,8 @@ function MoneyTab({
               <Field label={translate("What is it")}>
                 <Select
                   value={receipt.kind}
-                  onChange={(v) => setReceipt({ ...receipt, kind: v })}
+                  //// Neoffice — only money for the price pays a milestone (the server refuses the others)
+                  onChange={(v) => setReceipt({ ...receipt, kind: v, settle_term: paysThePrice(v) ? receipt.settle_term : "" })}
                   options={["Advance", "Payment", "Security Deposit", "Refund"]}
                 />
               </Field>
@@ -2285,7 +2297,8 @@ function MoneyTab({
                 }
               />
             </Field>
-            {fn.payment_terms.some((t) => t.status !== "Received") && (
+            {/* //// Neoffice — idem: a deposit or a refund has no milestone to pick */}
+            {paysThePrice(receipt.kind) && fn.payment_terms.some((t) => t.status !== "Received") && (
               <Field label={translate("Ticks off which milestone")}>
                 <select
                   className={inputCls}
@@ -2294,12 +2307,14 @@ function MoneyTab({
                     setReceipt({ ...receipt, settle_term: e.target.value })
                   }
                 >
-                  <option value="">{translate("None")}</option>
+                  {/* //// Neoffice — nothing picked is not « none »: the money goes to the milestones by due date */}
+                  <option value="">{translate("In the order of their dates")}</option>
                   {fn.payment_terms
                     .filter((t) => t.status !== "Received")
+                    //// Neoffice — what is left of it, not its whole amount
                     .map((t) => (
                       <option key={t.name} value={t.name}>
-                        {t.milestone} · {inr(t.amount)}
+                        {t.milestone} · {inr(Math.max(0, t.amount - Number(t.received_amount || 0)))}
                       </option>
                     ))}
                 </select>

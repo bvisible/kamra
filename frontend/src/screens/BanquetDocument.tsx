@@ -206,6 +206,10 @@ export default function BanquetDocument() {
                       }
                     >
                       {translate(t.status)}
+                      {/* //// Neoffice — a milestone paid in part says so on the paper too */}
+                      {t.status !== "Received" && Number(t.received) > 0 && (
+                        <span className="block text-xs text-zinc-400">{translate("received {v0}", { v0: inrExact(Number(t.received)) })}</span>
+                      )}
                     </td>
                   </tr>
                 ))}

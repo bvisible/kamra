@@ -80,6 +80,13 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   the rate (the Swiss pack of the hotel app: its standard rate); every other pack keeps 18, so no other country changes. Tests live
   in the hotel app (`test_the_swiss_vat_rates_follow_the_settings.py`, `test_a_hotel_outside_switzerland_is_as_before.py`). Remove
   the day upstream resolves the rate of an alcohol line from the pack.
+- **The payment schedule of a banquet follows the money it received** (`kamra/neoffice_banquet_terms.py`, added; marked hunks in
+  `kamra/banquet.py`, `banquet_ops.py`, `venue_booking.py` and the banquet screens): upstream settles a milestone only when somebody picks
+  it on the receipt, so a banquet paid in full, closed and invoiced went on asking for its three milestones over a balance of 0. The money
+  goes to the milestone picked, then to the others by due date, in part when it is not enough; money given back opens them again; the
+  deposit against damage pays none of them; a banquet that was called off asks for nothing. It is worked out when a banquet is read and
+  when it is saved: one paid before reads right too, and no closed banquet is saved again (its invoice would go through the accounts once
+  more). A payment link and a reminder ask for what is left of a milestone.
 - **A rate nobody said is the one of the hotel's country** (`kamra/neoffice_default_tax.py`, added; marked hunks in `kamra/banquet.py`,
   `venue_booking.py`, `banquet_service_item.py`, `experience.py`, `pos_outlet.py` and the banquet screens): a hall, a service and an extra
   were born at 18 % and a menu and a till at 5 %, India's rates, by the `default` of their doctypes; a Swiss hotel quoted a hall let for 900

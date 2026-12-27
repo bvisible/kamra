@@ -677,6 +677,9 @@ LINK_PREFIX = "VB:"
 
 
 def _term(doc, term: str):
+	# //// Neoffice — as the money received settles it
+	from kamra.neoffice_banquet_terms import settle
+	settle(doc)
 	row = next((t for t in doc.payment_terms if t.name == term), None)
 	if not row:
 		frappe.throw(_("No such payment term on this function."))
@@ -689,8 +692,8 @@ def create_term_link(doc, row) -> dict:
 	from kamra.payments import _settings
 	if row.status == "Received":
 		frappe.throw(_("{0} is already received.").format(row.milestone))
-	from kamra.ledger import calc_digits
-	amount = round(float(row.amount or 0), calc_digits(doc.property))
+	from kamra.neoffice_banquet_terms import still_due
+	amount = still_due(doc, row)  # //// Neoffice — what is left of it (upstream: its whole amount, also when a part is paid)
 	if amount <= 0:
 		frappe.throw(_("{0} has no amount to pay.").format(row.milestone))
 	pack = loc.pack_for(doc.property)
@@ -722,7 +725,8 @@ def _email_term(doc, row, url: str | None, reminder: bool) -> bool:
 	email = (doc.customer_email or "").strip()
 	if not email:
 		return False
-	amount = frappe.format_value(float(row.amount or 0), "Currency")
+	from kamra.neoffice_banquet_terms import still_due
+	amount = frappe.format_value(still_due(doc, row), "Currency")  # //// Neoffice — what is left of it
 	pay = (f'<p><a href="{frappe.utils.escape_html(url)}">' + _("Pay {0} online").format(amount)
 	       + "</a></p>") if url else ""
 	frappe.sendmail(
@@ -768,7 +772,7 @@ def send_payment_link(function: str, term: str, channels: str | list | None = No
 			send_outbound(doc.property, "WhatsApp", doc.customer_phone.strip(), _(
 				"{0} for your event on {1}: {2}. Pay here: {3}").format(
 				row.milestone, doc.event_date,
-				frappe.format_value(float(row.amount or 0), "Currency"), link["url"]))
+				frappe.format_value(link["amount"], "Currency"), link["url"]))  # //// Neoffice — what the link asks for
 			sent.append("whatsapp")
 		except Exception:
 			frappe.log_error(title="Banquet: payment link WhatsApp failed")
@@ -797,7 +801,10 @@ def settle_term_link(ref: str, link_id: str, amount: float) -> bool:
 		"mode": "Payment Link", "amount": float(amount), "reference": link_id,
 		"received_by": frappe.session.user})
 	if row and row.status != "Received":
-		row.status, row.received_on, row.reference = "Received", rd, link_id
+		# //// Neoffice — the money settles it when saved (upstream ticked it here, for any amount)
+		from kamra.neoffice_banquet_terms import pick
+		pick(doc, row)
+		row.reference = link_id
 	doc.save(ignore_permissions=True)
 	from kamra.banquet import copy_to_bill
 	copy_to_bill(doc, ignore_permissions=True)
@@ -816,13 +823,16 @@ def remind_guest_balance(doc, today=None) -> list[str]:
 	sent = []
 	if doc.status not in ("Tentative", "Confirmed", "Completed"):
 		return sent
+	# //// Neoffice — what the money received leaves due
+	from kamra.neoffice_banquet_terms import settle
+	settle(doc)
 	for row in doc.payment_terms:
 		if row.status not in ("Pending", "Overdue") or not row.due_date \
 				or getdate(row.due_date) > add_days(today, 3) or float(row.amount or 0) <= 0:
 			continue
 		if row.guest_reminded_on and (today - getdate(row.guest_reminded_on)).days < 3:
 			continue
-		url = row.payment_link_url
+		url = row.payment_link_url if not row.flags.received else None  # //// Neoffice — a link made for the whole amount asks too much
 		if not url:
 			try:
 				url = create_term_link(doc, row)["url"]

@@ -1000,6 +1000,8 @@ export interface PaymentTerm {
   reference: string | null
   payment_link_url?: string | null
   guest_reminded_on?: string | null
+  received_amount?: number //// Neoffice — what the money received pays of it, on the sheet (kamra/neoffice_banquet_terms.py)
+  received?: number //// Neoffice — the same, on a printed document
 }
 export interface OpenItem {
   name: string

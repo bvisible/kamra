@@ -8053,5 +8053,8 @@
   "This phone rings for room checks.": "Dieses Telefon klingelt für Einheitenkontrollen.",
   "Turn on alerts": "Benachrichtigungen einschalten",
   "This device rings for new orders.": "Dieses Gerät klingelt bei neuen Bestellungen.",
-  "Get a ring on this device when a new order comes in.": "Auf diesem Gerät klingeln, wenn eine neue Bestellung eingeht."
+  "Get a ring on this device when a new order comes in.": "Auf diesem Gerät klingeln, wenn eine neue Bestellung eingeht.",
+  "{v0} received, {v1} still due": "{v0} erhalten, {v1} noch offen",
+  "In the order of their dates": "Nach Fälligkeitsdatum",
+  "deposit|held": "gehalten"
 }

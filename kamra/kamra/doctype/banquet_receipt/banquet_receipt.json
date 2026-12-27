@@ -11,7 +11,8 @@
   "mode",
   "amount",
   "reference",
-  "received_by"
+  "received_by",
+  "payment_term"
  ],
  "fields": [
   {
@@ -54,11 +55,20 @@
    "label": "Received By",
    "options": "User",
    "read_only": 1
+  },
+  {
+   "description": "The line of the payment schedule picked on this receipt: it takes the money first",
+   "fieldname": "payment_term",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Payment Term",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-06 12:00:00.000000",
+ "modified": "2026-12-27 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Kamra",
  "name": "Banquet Receipt",

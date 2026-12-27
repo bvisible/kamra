@@ -374,12 +374,17 @@ def function_sheet(function: str):
 		"Venue", doc.venue, ["venue_name", "venue_type", "capacity",
 		                     "base_price", "hourly_rate", "setup_styles",
 		                     "amenities"], as_dict=True) or {}
+	# //// Neoffice — the schedule as the money settles it, for a banquet paid before this too, and its usual names in the reader's language
+	from kamra.neoffice_banquet_terms import settle, still_due
+	settle(doc)
 	out = doc.as_dict()
+	for row, term in zip(out["payment_terms"], doc.payment_terms, strict=True):  # //// Neoffice — idem
+		row.update(milestone=_(term.milestone), received_amount=term.flags.received)
 	out["venue_detail"] = venue
 	out["billable_pax"] = doc.billable_pax
 	out["received_total"] = float(doc.advance_received or 0)
 	out["scheduled_total"] = sum(
-		float(t.amount or 0) for t in doc.payment_terms
+		still_due(doc, t) for t in doc.payment_terms  # //// Neoffice — what is left of it, not its whole amount
 		if t.status in ("Pending", "Overdue"))
 	out["open_item_impact"] = sum(
 		float(o.price_impact or 0) for o in doc.open_items
@@ -1022,12 +1027,18 @@ def set_payment_terms(function: str, terms, note: str | None = None):
 	follows the quote as it moves; one stated as an amount is a number both
 	sides agreed and stays put."""
 	doc = _fn(function)
+	# //// Neoffice — a line of this schedule keeps its name, which the receipts that picked it hold; never the name of another banquet's
+	# nor does a usual name, shown translated, get stored in the reader's language
+	mine = {t.name: t.milestone for t in doc.payment_terms}
 	doc.set("payment_terms", [])
 	for t in _rows(terms):
 		if not (t.get("milestone") or "").strip():
 			continue
+		name = t.get("name") if t.get("name") in mine else None  # //// Neoffice — see above
+		stored = mine.pop(name, None)
 		doc.append("payment_terms", {
-			"milestone": t["milestone"].strip()[:140],
+			"name": name,  # //// Neoffice — see above
+			"milestone": stored if stored and t["milestone"].strip() == _(stored) else t["milestone"].strip()[:140],  # //// Neoffice — idem
 			"due_date": t.get("due_date") or None,
 			"percent": float(t.get("percent") or 0),
 			"amount": float(t.get("amount") or 0),
@@ -1078,8 +1089,8 @@ def default_payment_terms(function: str, advance_percent: float | None = None,
 def record_receipt(function: str, amount: float, mode: str = "Bank Transfer",
                    kind: str = "Advance", reference: str | None = None,
                    receipt_date: str | None = None, settle_term: str | None = None):
-	"""Money in against the function. Pass `settle_term` to tick off the
-	payment-term row it pays, so the schedule and the ledger agree."""
+	"""Money in against the function. It settles the payment terms by due
+	date; pass `settle_term` to have it pay one of them first."""
 	if float(amount) <= 0:
 		frappe.throw(_("A receipt has to be a positive amount - use kind "
 		              "'Refund' to give money back."))
@@ -1099,8 +1110,9 @@ def record_receipt(function: str, amount: float, mode: str = "Bank Transfer",
 		term = next((t for t in doc.payment_terms if t.name == settle_term), None)
 		if not term:
 			frappe.throw(_("No such payment term on this function."))
-		term.status = "Received"
-		term.received_on = rd
+		# //// Neoffice — the receipt says which one it pays; the money settles it when saved (upstream ticked it here, for any amount)
+		from kamra.neoffice_banquet_terms import pick
+		pick(doc, term)
 		term.reference = reference or term.reference
 	doc.save(ignore_permissions=True)
 	copy_to_bill(doc)
@@ -1364,15 +1376,15 @@ def _function_alerts(doc):
 		out.append({"kind": "hold_expiring", "urgency": "high",
 		            "message": _("The tentative hold on {0} runs out {1}.")
 		            .format(doc.venue, doc.tentative_until)})
-	for term in doc.payment_terms:
+	# //// Neoffice — what the money received leaves due, said in the reader's language, and nothing for a banquet that is off
+	from kamra.neoffice_banquet_terms import due_line, settle
+	settle(doc)
+	for term in doc.payment_terms if doc.status not in DEAD else ():
 		if term.status in ("Pending", "Overdue") and term.due_date \
 				and getdate(term.due_date) <= add_days(today, 3):
 			out.append({"kind": "payment_due",
 			            "urgency": "high" if term.status == "Overdue" else "normal",
-			            "message": _("{0}: {1} due {2}.").format(
-				            term.milestone,
-				            frappe.format_value(float(term.amount or 0), "Currency"),
-				            term.due_date)})
+			            "message": due_line(doc, term)})  # //// Neoffice — idem
 	if doc.status == "Confirmed":
 		if 0 <= days_out <= 7 and not doc.beo_generated_on:
 			out.append({"kind": "beo_missing", "urgency": "high",
@@ -1512,6 +1524,9 @@ def banquet_document(function: str, kind: str = "quote"):
 	if kind not in _DOC_KINDS:
 		frappe.throw(_("Unknown document: {0}").format(kind))
 	doc = _fn(function)
+	# //// Neoffice — the schedule printed is the one the money settles
+	from kamra.neoffice_banquet_terms import settle
+	settle(doc)
 	prop = frappe.db.get_value(
 		"Property", doc.property,
 		["property_name", "legal_name", "address_line", "city", "state",
@@ -1623,7 +1638,7 @@ def banquet_document(function: str, kind: str = "quote"):
 		"event": event, "totals": totals,
 		"tax_breakup": _tax_breakup(doc, loc.tax_split(pack, prop_doc, doc.gstin)),
 		"lines": chargeable, "complimentary": complimentary,
-		"terms": [{"milestone": t.milestone,
+		"terms": [{"milestone": _(t.milestone), "received": t.flags.received,  # //// Neoffice — `settle` above, and the usual names translated
 		           "due_date": str(t.due_date) if t.due_date else None,
 		           "percent": t.percent, "amount": t.amount,
 		           "status": t.status, "reference": t.reference}

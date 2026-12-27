@@ -413,6 +413,9 @@ class VenueBooking(Document):
 				term.status = "Pending"
 			if term.status == "Received" and not term.received_on:
 				term.received_on = nowdate()
+		# //// Neoffice — then the schedule follows the money received (upstream: only the milestone picked on the receipt). See the file.
+		from kamra.neoffice_banquet_terms import settle
+		settle(self)
 
 	# ── the invoice ──────────────────────────────────────────────────────
 
