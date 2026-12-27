@@ -37,6 +37,18 @@ jobs:
       python-version: "3.14"
       node_version: "24"
       test_args: ${{ inputs.test_args || '' }}
+      # Their tests are functions outside any class: the runner of Frappe finds none of them, and no CI played them until 27.12.2026.
+      # A new test file of that kind is added here.
+      # Another commit of the app may not have them all.
+      pytest_paths: >-
+        ${{ !inputs.app_ref && 'kamra/tests/test_deposit_logic.py
+        kamra/tests/test_hosting_enquiry_retention.py
+        kamra/tests/test_llm_compat.py
+        kamra/tests/test_mcp_registry.py
+        kamra/tests/test_property_presets.py
+        kamra/tests/test_reservation_state.py
+        kamra/tests/test_sellable_unit_competition.py' || '' }}
+      pytest_blocking: true
       lane: ${{ (inputs.test_args || inputs.app_ref) && 'suite-16-part' || 'suite-16' }}
     # By name and not `inherit`: the shared workflow refuses the whole call when the first one is absent, and runs without its report
     # when it is empty. It reports to the tracker from the day the secret is set here, with nothing to change.

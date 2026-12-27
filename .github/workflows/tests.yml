@@ -30,6 +30,17 @@ jobs:
       build_frappe_assets: true  # the banquet tests render a quote e-mail: without frappe's asset manifest, two of them die
       tests_timeout_minutes: 90
       test_args: ${{ inputs.test_args || '' }}
+      # Their tests are functions outside any class: the runner of Frappe finds none of them, and no CI played them until 27.12.2026.
+      # A new test file of that kind is added here.
+      pytest_paths: >-
+        kamra/tests/test_deposit_logic.py
+        kamra/tests/test_hosting_enquiry_retention.py
+        kamra/tests/test_llm_compat.py
+        kamra/tests/test_mcp_registry.py
+        kamra/tests/test_property_presets.py
+        kamra/tests/test_reservation_state.py
+        kamra/tests/test_sellable_unit_competition.py
+      pytest_blocking: true
     # By name and not `inherit`: the shared workflow refuses the whole call when the first one is absent, and runs without its report
     # when it is empty. It reports to the tracker from the day the secret is set here, with nothing to change.
     secrets:
