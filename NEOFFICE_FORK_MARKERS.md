@@ -55,6 +55,7 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/kamra/doctype/venue_booking/venue_booking.py` | present | `from kamra\.neoffice_banquet_terms import settle` | the schedule of a banquet follows the money received, also when some is given back |
 | `kamra/ledger.py` | present | `quantize\(Decimal\("0\.00001"\)` | the total of a bill is rounded once: with four decimals first, a price without VAT at 8.1 % ends a centime too high |
 | `frontend/src/components/BookingDialog.tsx` | present | `data-kf="more-toggle"` | framed on a phone, the ways out upstream adds to the foot of a booking wait behind « More »: shown, they left the form 119 px |
+| `frontend/src/AppShell.tsx` | absent | `<(WhatsNewTour\|UpdateNag)` | a page opened alone, a bill for instance, would be covered by the news of upstream, which send the staff to a screen kept hidden here |
 
 ## The workflows of the fork
 

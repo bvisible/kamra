@@ -20,7 +20,6 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { PRODUCT_MARK, PRODUCT_NAME } from "./lib/neoffice" //// Neoffice
 import ErrorBoundary from "./components/ErrorBoundary"
 import SetupNag from "./components/SetupNag"
-import WhatsNewTour from "./components/WhatsNewTour"
 import { Avatar } from "./components/ui/avatar"
 import { Button } from "./components/ui/button"
 import {
@@ -718,7 +717,8 @@ export default function AppShell() {
       )}
       {/* //// Neoffice — no « a newer release is available » banner: Neoffice updates the app (see kamra/health.py) */}
       {!kiosk && !demoMode && properties.some((p) => p.name === property) && <SetupNag />}
-      {!kiosk && !demoMode && <WhatsNewTour />}{/* //// Neoffice: `kiosk` holds the frame too: no tour over the desk */}
+      {/* //// Neoffice: upstream's « What's new » tour is not mounted: the news of Neoffice are in its own manual, and the first tour sends the
+          //// staff to the experience bookings, a screen kept hidden here (lib/framed.ts) */}
       <div className="flex min-h-0 flex-1">
       {!kiosk && (
       <aside className="hidden w-56 shrink-0 flex-col border-r border-zinc-200 bg-white px-3 py-5 sm:sticky sm:top-0 sm:flex sm:h-screen sm:overflow-y-auto sm:overscroll-contain print:hidden">
