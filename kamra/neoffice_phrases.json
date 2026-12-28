@@ -790,7 +790,6 @@
   "{0} day-values",
   "{0} from {1}",
   "{0} from {1}: {2}",
-  "{0} into {1}",
   "{0} inv + {1} rate blocks; {2}",
   "{0} membership {1} ({2})",
   "{0} off",
@@ -1069,7 +1068,9 @@
   "check-in reversed, keys for {0} via {1}: {2}": [],
   "Check-in step {0} {1} for {2}{3}": [
    "Check-in step {0} done for {1}",
-   "Check-in step {0} skipped for {1}"
+   "Check-in step {0} done for {1}: {2}",
+   "Check-in step {0} skipped for {1}",
+   "Check-in step {0} skipped for {1}: {2}"
   ],
   "checked in with the night audit for {0} still open; approved by {1}": [],
   "Cleared {0}": [],
@@ -1194,6 +1195,10 @@
   "{0} for {1} closed from mobile": [],
   "{0} ingredient line(s) issued for {1} ({2} pax)": [],
   "{0} ingredient(s) received{1}": [],
+  "{0} into {1}": [
+   "{0} into {1}",
+   "{0} into the whole villa"
+  ],
   "{0} items ({1} new), {2} rooms, {3} counts set": [],
   "{0} key(s) via {1}: {2}": [
    "{0} key(s) via {1}: ok",

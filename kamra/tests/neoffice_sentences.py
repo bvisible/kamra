@@ -169,6 +169,7 @@ class _Reader(ast.NodeVisitor):
 
 	def _logged(self, node, first, name):
 		"""An action in the activity log: its name, and what it says of itself."""
+		first = next((k.value for k in node.keywords if k.arg == "action_type"), first)  # by its place, or by its name
 		for word in ast.walk(first) if first is not None else ():
 			if isinstance(word, ast.Constant) and isinstance(word.value, str) and re.fullmatch(r"[a-z][a-z_.]*[a-z]", word.value):
 				self.found["actions"].setdefault(action(word.value), f"{self.path}:{node.lineno}")

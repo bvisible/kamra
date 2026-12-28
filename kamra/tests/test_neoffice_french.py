@@ -35,6 +35,10 @@ class TestEverySentenceHasItsFrench(unittest.TestCase):
 		rows = sentences.missing()
 		self.assertFalse(rows, json.dumps({what: list(found.items())[:15] for what, found in rows.items()}, indent=1, ensure_ascii=False))
 
+	def test_the_name_of_an_action_is_read_however_it_is_given(self):
+		"""`log_action("check_in", …)` and `log_action(action_type="create_reservation", …)`: the second was in no list, and shown in English."""
+		self.assertLessEqual({"check in", "create reservation", "guest blacklisted", "guest blacklist removed"}, set(sentences.read()["actions"]))
+
 	def test_a_translation_keeps_the_values_the_tags_and_the_code_of_its_sentence(self):
 		"""A value lost or renamed stops the request in French only; a refusal's code (« PIN_REQUIRED: ») is read by the screens."""
 		wrong = []
@@ -138,6 +142,21 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 				self.assertEqual(self.book.journal.say(written), said)
 		row = {"rationale": "Marie departed", "guest_name": "Marie departed", "detail": {"note": "Marie departed"}}
 		self.assertEqual(_answer({"message": [row]}), {"message": [{**row, "rationale": "Départ de Marie"}]})
+
+	def test_an_arrival_and_the_note_of_its_steps_are_said_in_french_in_the_log(self):
+		french = sentences.catalogue()
+		logged = [s for template, said in sentences.lists()["journal"].items() for s in said or [template]]
+		journal = phrases.Journal([(s, french[s]) for s in logged], (), {"Walk-in": "Sans réservation"}, (), phrases.Phrasebook([("Walk-in ID", french["Walk-in ID"])]))
+		for written, said in {
+			"Marie Dupont into 101": "Marie Dupont dans 101",
+			"Marie Dupont into the whole villa": "Marie Dupont dans toute la villa",
+			"Check-in step guest_ids done for Marie Dupont": "Étape d'arrivée «\u00a0guest_ids\u00a0» faite pour Marie Dupont",
+			"Check-in step billing_check done for Marie Dupont: Walk-in": "Étape d'arrivée «\u00a0billing_check\u00a0» faite pour Marie Dupont\u00a0: Sans réservation",
+			"Check-in step guest_ids done for Marie Dupont: Walk-in ID": "Étape d'arrivée «\u00a0guest_ids\u00a0» faite pour Marie Dupont\u00a0: " + french["Walk-in ID"],
+			"Check-in step guest_ids skipped for Marie Dupont: passport at the embassy": "Étape d'arrivée «\u00a0guest_ids\u00a0» ignorée pour Marie Dupont\u00a0: passport at the embassy",
+		}.items():
+			with self.subTest(written=written):
+				self.assertEqual(journal.say(written), said)
 
 	def test_the_night_is_closed_in_the_language_of_the_hotel(self):
 		"""Frappe runs its tasks in English, and what a night is refused for stays in the log of the audits as it was said."""

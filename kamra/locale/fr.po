@@ -10756,8 +10756,18 @@ msgstr "Étape d'arrivée « {0} » faite pour {1}"
 
 #: kamra/neoffice_phrases.json
 #, python-brace-format
+msgid "Check-in step {0} done for {1}: {2}"
+msgstr "Étape d'arrivée « {0} » faite pour {1} : {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
 msgid "Check-in step {0} skipped for {1}"
 msgstr "Étape d'arrivée « {0} » ignorée pour {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Check-in step {0} skipped for {1}: {2}"
+msgstr "Étape d'arrivée « {0} » ignorée pour {1} : {2}"
 
 #: kamra/api.py
 #, python-brace-format
@@ -11358,6 +11368,16 @@ msgstr "{0} ligne(s) d'ingrédients sortie(s) pour {1} ({2} personnes)"
 #, python-brace-format
 msgid "{0} ingredient(s) received{1}"
 msgstr "{0} ingrédient(s) reçu(s){1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} into {1}"
+msgstr "{0} dans {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} into the whole villa"
+msgstr "{0} dans toute la villa"
 
 #: kamra/room_assets.py
 #, python-brace-format
