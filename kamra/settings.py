@@ -27,6 +27,7 @@ from frappe import _
 from frappe.utils import validate_email_address
 
 from kamra.authz import ADMIN, assert_property_access, require_perm
+from kamra.neoffice_guest_language import default_texts  # //// Neoffice — see PROPERTY_DEFAULTS
 
 CACHE_KEY = "kamra_settings"
 
@@ -899,6 +900,8 @@ def whatsapp_confirmation_default(property: str) -> int:
 
 PROPERTY_DEFAULTS = {"fx_currencies": fx_currencies_default,
                      "msg_confirmation_whatsapp": whatsapp_confirmation_default}
+# //// Neoffice — a text the hotel has not written goes in the language of its guests; upstream sent its English
+PROPERTY_DEFAULTS.update(default_texts(SETTINGS))
 
 
 def _default(property: str | None, spec: S):

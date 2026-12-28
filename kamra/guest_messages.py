@@ -33,6 +33,7 @@ import re
 import frappe
 from frappe.utils import add_to_date, escape_html, get_url, now_datetime, validate_email_address
 
+from kamra.neoffice_guest_language import for_guests, guest_day, guest_table  # //// Neoffice — a guest reads the language of the hotel
 from kamra.settings import get_setting
 
 CHANNELS = ("Email", "WhatsApp")
@@ -126,6 +127,7 @@ def send_all(reservation: str, event: str, chans: list[str]) -> int:
 	return n
 
 
+@for_guests  # //// Neoffice — the invoice attached too: the scheduler speaks English
 def send(res, event: str, channel: str) -> str | None:
 	"""Send one message and record it. 'Sent' or 'Failed'; None when it went
 	before or there is nobody to send it to."""
@@ -200,8 +202,8 @@ def context(res, event: str) -> dict:
 		"guest_name": res.guest_name or "",
 		"property_name": frappe.db.get_value("Property", res.property, "property_name") or res.property,
 		"booking_ref": res.name,
-		"check_in": str(res.check_in_date or ""),
-		"check_out": str(res.check_out_date or ""),
+		"check_in": guest_day(res.property, res.check_in_date),  # //// Neoffice — « 28 décembre 2026 »; upstream: 2026-12-28
+		"check_out": guest_day(res.property, res.check_out_date),  # //// Neoffice — the same
 		"room": room or res.room or "",
 		"checkin_link": f"{get_url()}/kamra/checkin/{token}",
 		"invoice_number": ", ".join(f.invoice_number for f in _invoices(res)) if event == "Check-out" else "",
@@ -288,6 +290,10 @@ def invoice_html(folio: str) -> str:
 	p = frappe.db.get_value("Property", f.property, ["property_name", "legal_name", "gstin"],
 	                        as_dict=True)
 	meta = " · ".join(x for x in (p.legal_name or p.property_name, p.gstin, f.guest_name,
-	                              str(f.closed_on or "")[:10]) if x)
+	                              # //// Neoffice — the day as a guest reads it; upstream: 2026-12-28
+	                              guest_day(f.property, str(f.closed_on or "")[:10])) if x)
 	return _page_html(frappe._("Invoice {0}").format(f.invoice_number), meta,
-	                  _table_html(lines) + f"<h2>{frappe._('Payments')}</h2>" + _table_html(paid))
+	                  # //// Neoffice — the titles of the columns too, the days, the kinds: upstream left them in English
+	                  _table_html(guest_table(f.property, lines), frappe.local.lang) + f"<h2>{frappe._('Payments')}</h2>"
+	                  + _table_html(guest_table(f.property, paid), frappe.local.lang),
+	                  frappe.local.lang)

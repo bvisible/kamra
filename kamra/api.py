@@ -17,6 +17,7 @@ from kamra.authz import act_as, assert_property_access, require_it_admin, requir
 from kamra.csrf import session_csrf_token
 from kamra.day_use import hhmm
 from kamra.install import AGENT_EMAIL
+from kamra.neoffice_guest_language import guest_day, guest_language  # //// Neoffice — see send_precheckin_link
 from kamra.pricing import price_cache
 
 # The apps a property actually runs. The launcher and the sidebar read
@@ -1617,10 +1618,12 @@ def deposit_payment_link(reservation: str, amount: float | None = None):
 	prop = frappe.get_cached_value("Property", res.property, "property_name")
 	link["message"] = _(
 		"Hello {guest}, please pay the deposit of {cur} {amount} to secure "
-		"your booking {ref} at {property} ({checkin} → {checkout}): {url}"
+		"your booking {ref} at {property} ({checkin} → {checkout}): {url}",
+		lang=guest_language(res.property)  # //// Neoffice — what the guest reads; upstream: the language of the sender
 	).format(guest=res.guest_name, cur=link["currency"],
 	         amount=f"{amount:,.{digits}f}", ref=res.name, property=prop,
-	         checkin=res.check_in_date, checkout=res.check_out_date,
+	         # //// Neoffice — upstream: 2026-12-28
+	         checkin=guest_day(res.property, res.check_in_date), checkout=guest_day(res.property, res.check_out_date),
 	         url=link["url"])
 	link["deposit"] = _deposit_state(res)
 	return link
@@ -8036,8 +8039,9 @@ def send_precheckin_link(reservation: str, channel: str = "WhatsApp"):
 			# send_outbound reports a dropped message ({"sent": False}) rather
 			# than raising, e.g. when no channel is connected
 			out = send_outbound(res.property, channel, phone,
-			                    f"Hi {res.guest_name}, check in early and skip the "
-			                    f"front-desk queue for your stay: {link}")
+			                    # //// Neoffice — in the language of the hotel's guests; upstream wrote it in English
+			                    _("Hi {0}, check in early and skip the front-desk queue for your stay: {1}",
+			                      lang=guest_language(res.property)).format(res.guest_name, link))
 			sent = bool(out and out.get("sent"))
 		except Exception:
 			sent = False  # no live channel; fall back to returning the link

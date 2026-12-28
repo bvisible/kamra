@@ -26,6 +26,7 @@ from frappe import _
 from frappe.utils import cint, flt
 
 from kamra.authz import assert_property_access, require_perm, require_roles
+from kamra.neoffice_guest_language import for_guests, guest_day, guest_language  # //// Neoffice — see send_property_reminders
 
 # (stage, days past the due date it starts), latest stage first
 STAGES = (("late", 15), ("due", 0), ("pre", -3))
@@ -445,6 +446,7 @@ def _line(r: dict, amount: float, stage: str, late: int, sym: str, property: str
 		inv, amt, r["due_date"], late)
 
 
+@for_guests  # //// Neoffice — the scheduler sends them, and speaks English: a company reads the language of the hotel
 def send_property_reminders(property: str) -> dict:
 	"""Email each company with a bill that reached a reminder stage today
 	and has not had that stage yet. Returns what was sent and the companies
@@ -471,7 +473,9 @@ def send_property_reminders(property: str) -> dict:
 			continue
 		_send(st, [st["contact_email"]],
 		      _("Payment reminder from {0}").format(st["property_name"]),
-		      [_line(r, a, s, late, st["currency_symbol"], property) for r, a, s, late in due])
+		      # //// Neoffice — the statement attached and the days: upstream wrote them in English, and 2026-12-28
+		      [_line({**r, "due_date": guest_day(property, r["due_date"])}, a, s, late, st["currency_symbol"], property)
+		       for r, a, s, late in due], guest_language(property))
 		for r, amount, stage, _late in due:
 			log_action(LOG_PREFIX + stage, "Folio", r["folio"], property,
 			           rationale=f"{st['company']}: {stage} reminder to "

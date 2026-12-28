@@ -14,6 +14,8 @@ from frappe import _
 from frappe.utils import add_days, getdate, now_datetime, nowdate
 
 from kamra.authz import require_perm, require_roles
+from kamra.neoffice_banquet_quote import quote_page  # //// Neoffice — see _quote_html
+from kamra.neoffice_guest_language import for_guests, guest_day, guest_language  # //// Neoffice — a guest reads the language of the hotel
 
 BANQUET_ROLES = ("Front Desk", "Revenue Manager", "Kamra Agent")
 READ_ROLES = BANQUET_ROLES + ("Finance", "Housekeeping")
@@ -235,6 +237,9 @@ def _quote_total_rows(payload: dict) -> str:
 
 def _quote_html(doc, payload: dict) -> str:
 	"""Simple HTML body for the quotation email."""
+	# //// Neoffice — upstream wrote this page in English, for every hotel
+	if guest_language(doc.property) != "en":
+		return quote_page(doc, payload)
 	prop = payload.get("property") or {}
 	lines = payload.get("lines") or payload.get("items") or []
 	rows = ""
@@ -320,12 +325,13 @@ def send_quotation(function: str, channels: str | list | None = None):
 	html = _quote_html(doc, payload)
 	pdf = _quote_pdf(doc, html)
 	sent = []
+	lang = guest_language(doc.property)  # //// Neoffice — what the guest reads, here and below; upstream: the language of the sender
 
 	if "email" in channels:
 		email = (doc.customer_email or "").strip()
 		if not email:
 			frappe.throw(_("Customer email is required to send by email."))
-		subject = _("Quotation {0} — {1}").format(
+		subject = _("Quotation {0} — {1}", lang=lang).format(  # //// Neoffice — see `lang` above
 			doc.quote_number or doc.name,
 			doc.event_name or doc.customer_name,
 		)
@@ -347,11 +353,11 @@ def send_quotation(function: str, channels: str | list | None = None):
 				from kamra.agents_channels import send_outbound
 				text = _(
 					"Quotation {num} for {event} on {date}: total {total}. "
-					"Please reply to confirm or request changes."
+					"Please reply to confirm or request changes.", lang=lang  # //// Neoffice — see `lang` above
 				).format(
 					num=doc.quote_number or doc.name,
-					event=doc.event_name or doc.event_type or "your event",
-					date=doc.event_date,
+					event=doc.event_name or doc.event_type or _("your event", lang=lang),
+					date=guest_day(doc.property, doc.event_date),
 					total=frappe.format_value(float(doc.grand_total or 0), "Currency"),
 				)
 				send_outbound(doc.property, "WhatsApp", phone, text)
@@ -511,6 +517,7 @@ def quote_no_response_alert(doc) -> dict | None:
 	}
 
 
+@for_guests  # //// Neoffice — the scheduler sends it, and speaks English
 def maybe_email_guest_quote_chase(doc, alert: dict) -> None:
 	"""Best-effort guest email when quote_no_response fires."""
 	email = (doc.customer_email or "").strip()
@@ -528,7 +535,7 @@ def maybe_email_guest_quote_chase(doc, alert: dict) -> None:
 				"on WhatsApp so we can hold the hall for you.</p>"
 				"<p>Thank you.</p>"
 			).format(name=frappe.utils.escape_html(doc.customer_name or "Guest"),
-			         date=doc.event_date),
+			         date=guest_day(doc.property, doc.event_date)),  # //// Neoffice — upstream: 2026-12-28
 			reference_doctype="Venue Booking",
 			reference_name=doc.name,
 			now=True,
@@ -565,7 +572,8 @@ def _ics(doc, start, minutes: int = 60) -> bytes:
 		f"UID:tasting-{doc.name}@kamra",
 		f"DTSTAMP:{now_datetime().strftime(fmt)}",
 		f"DTSTART:{begin.strftime(fmt)}", f"DTEND:{end.strftime(fmt)}",
-		f"SUMMARY:Food tasting - {doc.event_name or doc.event_type or doc.name}",
+		# //// Neoffice — upstream wrote it in English
+		"SUMMARY:" + _("Food tasting - {0}", lang=guest_language(doc.property)).format(doc.event_name or doc.event_type or doc.name),
 		f"LOCATION:{hotel}", "END:VEVENT", "END:VCALENDAR", "",
 	]
 	return "\r\n".join(lines).encode()
@@ -604,18 +612,19 @@ def schedule_tasting(function: str, tasting_on: str, pax: int | None = None,
 	email = (doc.customer_email or "").strip()
 	if int(email_guest or 0) and email:
 		menu = _menu_lines(doc)
+		lang = guest_language(doc.property)  # //// Neoffice — what the guest reads, here and below; upstream: the language of the sender
 		frappe.sendmail(
 			recipients=[email],
-			subject=_("Your food tasting for {0}").format(
+			subject=_("Your food tasting for {0}", lang=lang).format(
 				doc.event_name or doc.event_type or doc.name),
 			message=_(
 				"<p>Dear {name},</p><p>Your food tasting is booked for "
 				"<strong>{when}</strong> for {pax} people.</p>{menu}"
 				"<p>The calendar invite is attached. Reply to this email if "
-				"you need another time.</p>"
+				"you need another time.</p>", lang=lang  # //// Neoffice — see `lang` above
 			).format(name=frappe.utils.escape_html(doc.customer_name or "Guest"),
-			         when=doc.tasting_on, pax=doc.tasting_pax,
-			         menu=("<p>" + _("We will serve:") + "</p><ul>"
+			         when=guest_day(doc.property, doc.tasting_on, hour=True), pax=doc.tasting_pax,
+			         menu=("<p>" + _("We will serve:", lang=lang) + "</p><ul>"
 			               + "".join(f"<li>{frappe.utils.escape_html(m)}</li>" for m in menu)
 			               + "</ul>") if menu else ""),
 			attachments=[{"fname": "tasting.ics", "fcontent": _ics(doc, doc.tasting_on)}],
@@ -721,6 +730,7 @@ def create_term_link(doc, row) -> dict:
 	        "test_mode": bool(settings.test_mode)}
 
 
+@for_guests  # //// Neoffice — the reminders too: the scheduler sends them, and speaks English
 def _email_term(doc, row, url: str | None, reminder: bool) -> bool:
 	email = (doc.customer_email or "").strip()
 	if not email:
@@ -732,16 +742,18 @@ def _email_term(doc, row, url: str | None, reminder: bool) -> bool:
 	frappe.sendmail(
 		recipients=[email],
 		subject=(_("Reminder: {0} due for your event on {1}") if reminder
-		         else _("{0} for your event on {1}")).format(row.milestone, doc.event_date),
+		         # //// Neoffice — the days here and below: upstream wrote 2026-12-28
+		         else _("{0} for your event on {1}")).format(row.milestone, guest_day(doc.property, doc.event_date)),
 		message=_(
 			"<p>Dear {name},</p><p>{milestone}: <strong>{amount}</strong> is due "
 			"{due} for {event} on {date}.</p>{pay}<p>If you have already paid, "
 			"thank you - please ignore this note.</p>"
 		).format(name=frappe.utils.escape_html(doc.customer_name or "Guest"),
 		         milestone=frappe.utils.escape_html(row.milestone), amount=amount,
-		         due=row.due_date or "", event=frappe.utils.escape_html(
+		         # //// Neoffice — these two days as well
+		         due=guest_day(doc.property, row.due_date), event=frappe.utils.escape_html(
 			         doc.event_name or doc.event_type or ""),
-		         date=doc.event_date, pay=pay),
+		         date=guest_day(doc.property, doc.event_date), pay=pay),
 		reference_doctype="Venue Booking", reference_name=doc.name, now=True)
 	return True
 
@@ -770,8 +782,9 @@ def send_payment_link(function: str, term: str, channels: str | list | None = No
 		try:
 			from kamra.agents_channels import send_outbound
 			send_outbound(doc.property, "WhatsApp", doc.customer_phone.strip(), _(
-				"{0} for your event on {1}: {2}. Pay here: {3}").format(
-				row.milestone, doc.event_date,
+				# //// Neoffice — what the guest reads; upstream: the language of the sender, and 2026-12-28
+				"{0} for your event on {1}: {2}. Pay here: {3}", lang=guest_language(doc.property)).format(
+				row.milestone, guest_day(doc.property, doc.event_date),
 				frappe.format_value(link["amount"], "Currency"), link["url"]))  # //// Neoffice — what the link asks for
 			sent.append("whatsapp")
 		except Exception:

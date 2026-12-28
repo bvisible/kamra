@@ -17,6 +17,7 @@ from frappe import _
 from frappe.utils import cint, flt, now_datetime
 
 from kamra.authz import assert_property_access, require_perm
+from kamra.neoffice_guest_language import for_guests, guest_day, guest_table  # //// Neoffice — a guest reads the language of the hotel
 from kamra.settings import SETTINGS, get_setting
 
 FEATURES = {
@@ -283,11 +284,16 @@ def _invoice_html(folio) -> str:
 		"rows": [{"date": str(p.posting_date), "mode": p.mode, "amount": money(p.amount)}
 		         for p in folio.payments]}
 	prop_name = frappe.db.get_value("Property", folio.property, "property_name") or folio.property
-	meta = " · ".join(x for x in (prop_name, folio.guest_name, str(folio.closed_on or "")[:10]) if x)
+	# //// Neoffice — the day as a guest reads it; upstream: 2026-12-28
+	meta = " · ".join(x for x in (prop_name, folio.guest_name, guest_day(folio.property, str(folio.closed_on or "")[:10])) if x)
 	return _page_html(_("Invoice {0}").format(folio.invoice_number), meta,
-	                  _table_html(lines) + f"<h2>{_('Payments')}</h2>" + _table_html(paid))
+	                  # //// Neoffice — the titles of the columns too, the days, the kinds: upstream left them in English
+	                  _table_html(guest_table(folio.property, lines), frappe.local.lang) + f"<h2>{_('Payments')}</h2>"
+	                  + _table_html(guest_table(folio.property, paid), frappe.local.lang),
+	                  frappe.local.lang)
 
 
+@for_guests  # //// Neoffice — upstream: the language of whoever checks the guest out
 def _send_invoices(res, folios: list, send_via: str, email: str | None) -> dict:
 	if send_via == "email":
 		frappe.sendmail(

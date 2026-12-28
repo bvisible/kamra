@@ -31,6 +31,7 @@ from frappe import _
 from frappe.utils import add_days, add_months, cint, flt, get_datetime, getdate, now_datetime, nowdate, nowtime
 
 from kamra.authz import require_roles
+from kamra.neoffice_guest_language import guest_day  # //// Neoffice — a member reads the language of the hotel
 
 CATEGORIES = ("Gym", "Pool", "Spa", "Sauna", "Steam", "Yoga", "Court", "Other")
 ACCESS = ("Complimentary", "Paid", "Both")
@@ -1748,7 +1749,8 @@ def _expiry_notice(name: str, email: int, whatsapp: int) -> int:
 		return 0  # nothing to send with; tried again tomorrow
 	frappe.db.set_value("Recreation Membership", name, "expiry_notice_sent", nowdate(),
 	                    update_modified=False)
-	ctx = {"customer_name": c.full_name, "plan_name": m.plan_name, "ends_on": str(m.ends_on),
+	# //// Neoffice — the day as a guest reads it; upstream: 2026-12-28
+	ctx = {"customer_name": c.full_name, "plan_name": m.plan_name, "ends_on": guest_day(m.property, m.ends_on),
 	       "property_name": frappe.db.get_value("Property", m.property, "property_name") or m.property}
 
 	def fill(s):

@@ -72,7 +72,7 @@ msgstr "Aucun acompte n'est dû - saisissez le montant à demander."
 #: kamra/api.py
 #, python-brace-format
 msgid "Hello {guest}, please pay the deposit of {cur} {amount} to secure your booking {ref} at {property} ({checkin} → {checkout}): {url}"
-msgstr "Bonjour {guest}, veuillez payer l'acompte de {cur} {amount} pour garantir votre réservation {ref} à {property} ({checkin} → {checkout}) : {url}"
+msgstr "Bonjour {guest}, veuillez régler l'acompte de {cur} {amount} pour garantir votre réservation {ref} ({property}, {checkin} → {checkout}) : {url}"
 
 #: kamra/api.py
 msgid "Only available while the payment gateway is in test mode."
@@ -2037,7 +2037,7 @@ msgstr "Refusez-la aussi sur l'extranet de l'OTA ({0})."
 #: kamra/booking_requests.py
 #, python-brace-format
 msgid "Your stay at {0} is confirmed"
-msgstr "Votre séjour à {0} est confirmé"
+msgstr "{0} : votre séjour est confirmé"
 
 #: kamra/booking_requests.py
 #, python-brace-format
@@ -2047,7 +2047,7 @@ msgstr "Bonne nouvelle, {0} : {1} a accepté votre demande de réservation du {
 #: kamra/booking_requests.py
 #, python-brace-format
 msgid "Your booking request at {0}"
-msgstr "Votre demande de réservation à {0}"
+msgstr "{0} : votre demande de réservation"
 
 #: kamra/booking_requests.py
 #, python-brace-format
@@ -2943,7 +2943,7 @@ msgstr "Total"
 #: kamra/desk_extras.py
 #, python-brace-format
 msgid "Your invoice from {0}"
-msgstr "Votre facture de {0}"
+msgstr "{0} : votre facture"
 
 #: kamra/desk_extras.py
 #, python-brace-format
@@ -7486,7 +7486,7 @@ msgstr "{0} n'a pas d'adresse e-mail de contact pour la facturation. Ajoutez-en 
 #: kamra/statements.py
 #, python-brace-format
 msgid "Statement of account from {0}"
-msgstr "Relevé de compte de {0}"
+msgstr "{0} : relevé de compte"
 
 #: kamra/statements.py
 #, python-brace-format
@@ -7577,7 +7577,7 @@ msgstr "La facture {0} pour {1} devait être réglée le {2} et est en retard de
 #: kamra/statements.py
 #, python-brace-format
 msgid "Payment reminder from {0}"
-msgstr "Rappel de paiement de {0}"
+msgstr "{0} : rappel de paiement"
 
 #: kamra/statements.py
 msgid "due in 3 days"
@@ -10494,7 +10494,7 @@ msgstr "Facturé ce mois"
 #: kamra/settings.py
 #, python-brace-format
 msgid "Check in online before you arrive at {property_name}"
-msgstr "Enregistrez votre arrivée en ligne avant de vous présenter à {property_name}"
+msgstr "{property_name} : enregistrez votre arrivée en ligne avant de vous présenter"
 
 #: kamra/install.py
 msgid "Groups are sent as"
@@ -10574,12 +10574,12 @@ msgstr "Mode d'emploi"
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "It has been a while since your last visit to {0}. You are one of our returning guests, and we would love to welcome you back soon."
-msgstr "Cela fait un moment depuis votre dernière visite à {0}. Vous faites partie de nos clients fidèles, et nous serions ravis de vous accueillir de nouveau très bientôt."
+msgstr "Cela fait un moment depuis votre dernière visite. {0} vous compte parmi ses clients fidèles et vous accueillerait avec plaisir très bientôt."
 
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "It has been a while since your stay at {0}. We would love to welcome you back."
-msgstr "Cela fait un moment depuis votre séjour à {0}. Nous serions ravis de vous accueillir à nouveau."
+msgstr "Cela fait un moment depuis votre séjour. {0} vous accueillerait avec plaisir de nouveau."
 
 #: kamra/install.py
 msgid "Kamra roles and properties"
@@ -10600,27 +10600,27 @@ msgstr "Payé ce mois"
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "Thank you for coming back to {0}"
-msgstr "Merci d'être revenu à {0}"
+msgstr "{0} : merci de votre fidélité"
 
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "Thank you for coming back to {0}. It is always a pleasure to have you with us, and we look forward to your next visit."
-msgstr "Merci d'être revenu à {0}. Nous sommes toujours heureux de vous accueillir, et nous attendons votre prochaine visite avec plaisir."
+msgstr "Merci de votre fidélité. {0} vous accueille toujours avec plaisir, et nous attendons votre prochaine visite avec impatience."
 
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "Thank you for staying at {0}"
-msgstr "Merci pour votre séjour à {0}"
+msgstr "{0} : merci pour votre séjour"
 
 #: kamra/settings.py
 #, python-brace-format
 msgid "Thank you for staying at {property_name}"
-msgstr "Merci d'avoir séjourné à {property_name}"
+msgstr "{property_name} : merci pour votre séjour"
 
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "Thank you for staying with us at {0}. We hope you enjoyed your stay and would love to welcome you again."
-msgstr "Merci de votre séjour à {0}. Nous espérons qu'il vous a plu, et serions ravis de vous accueillir à nouveau."
+msgstr "Merci de votre séjour. {0} espère que vous en avez gardé un bon souvenir, et nous serions ravis de vous accueillir à nouveau."
 
 #: kamra/install.py
 msgid "The name of the claim that carries the groups. For Microsoft app roles: roles."
@@ -10629,27 +10629,27 @@ msgstr "Le nom de la revendication qui porte les groupes. Pour les rôles d'appl
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "We miss you at {0}"
-msgstr "Vous nous manquez à {0}"
+msgstr "{0} : vous nous manquez"
 
 #: kamra/guest_outreach.py
 #, python-brace-format
 msgid "We would love to see you again at {0}"
-msgstr "Nous serions ravis de vous revoir à {0}"
+msgstr "{0} : nous serions ravis de vous revoir"
 
 #: kamra/settings.py
 #, python-brace-format
 msgid "Welcome to {property_name}"
-msgstr "Bienvenue à {property_name}"
+msgstr "{property_name} : bienvenue"
 
 #: kamra/settings.py
 #, python-brace-format
 msgid "Your booking at {property_name} is confirmed"
-msgstr "Votre réservation à {property_name} est confirmée"
+msgstr "{property_name} : votre réservation est confirmée"
 
 #: kamra/settings.py
 #, python-brace-format
 msgid "Your membership at {property_name} ends on {ends_on}"
-msgstr "Votre abonnement à {property_name} prend fin le {ends_on}"
+msgstr "{property_name} : votre abonnement prend fin le {ends_on}"
 
 #: kamra/booking_requests.py
 #, python-brace-format
@@ -12242,3 +12242,36 @@ msgstr "Moyen"
 msgctxt "NeoHotel"
 msgid "Low"
 msgstr "Faible"
+
+#: kamra/neoffice_banquet_quote.py
+msgid "Please find our quotation for <strong>{0}</strong> on <strong>{1}</strong> at <strong>{2}</strong>."
+msgstr "Voici notre devis pour <strong>{0}</strong>, le <strong>{1}</strong> (<strong>{2}</strong>)."
+
+#: kamra/neoffice_banquet_quote.py
+msgid "valid till {0}"
+msgstr "valable jusqu'au {0}"
+
+#: kamra/neoffice_banquet_quote.py
+msgid "Please reply to this email, call us, or message on WhatsApp to confirm or request changes. Our sales desk will record your response."
+msgstr "Veuillez répondre à ce courriel, nous appeler ou nous écrire sur WhatsApp pour confirmer ou demander des modifications. Notre service commercial enregistrera votre réponse."
+
+#: kamra/neoffice_banquet_quote.py
+msgid "Thank you,"
+msgstr "Avec nos remerciements,"
+
+#: kamra/neoffice_banquet_quote.py
+msgid "your event"
+msgstr "votre événement"
+
+#: kamra/banquet_ops.py
+msgid "Food tasting - {0}"
+msgstr "Dégustation de menus : {0}"
+
+#: kamra/neoffice_banquet_quote.py
+msgid "Total: {0}"
+msgstr "Total : {0}"
+
+#: kamra/neoffice_guest_language.py
+msgctxt "NeoHotel"
+msgid "Room"
+msgstr "Chambre"

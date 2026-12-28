@@ -77,6 +77,8 @@ def make_property(name: str, **fields) -> str:
 		"protect_late_arrivals": 1, "waive_no_show_fee_for_ota": 1,
 		"non_guaranteed_release_time": None, "timezone": None,
 		"default_company_billing": "Room and F&B (liquor to guest)",
+		# //// Neoffice — the hotels of the tests write to their guests in English, whatever the language of the site
+		"booking_language": "en",
 	}
 	payload.update(fields)
 	if frappe.db.exists("Property", name):

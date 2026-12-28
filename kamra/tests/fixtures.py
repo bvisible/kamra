@@ -67,6 +67,8 @@ def build() -> dict:
 		"property_name": PROPERTY, "city": "Testville", "state": "Karnataka",
 		"gst_mode": "Slab", "gst_slab_threshold": 7500,
 		"gst_rate_low": 5, "gst_rate_high": 18, "gstin": "29AABCU9603R1ZM",
+		# //// Neoffice — it writes to its guests in English, whatever the language of the site
+		"booking_language": "en",
 	})
 
 	f["hall"] = _upsert("Venue", {"property": PROPERTY,

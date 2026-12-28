@@ -21,6 +21,7 @@ from frappe import _
 from frappe.utils import add_days, add_months, escape_html, getdate, nowdate
 
 from kamra.authz import require_perm
+from kamra.neoffice_guest_language import site_language  # //// Neoffice — a hotel that chose no language
 
 KINDS = ("Post-stay", "Win-back")
 TEMPLATE_FIELD = {"Post-stay": "tpl_post_stay", "Win-back": "tpl_winback"}
@@ -51,7 +52,7 @@ def _tr(text: str, lang: str) -> str:
 
 
 def _language(prop) -> str:
-	return (prop.get("booking_language") or "en").split("-")[0]
+	return (prop.get("booking_language") or site_language()).split("-")[0]  # //// Neoffice — upstream: English
 
 
 def wording(kind: str, repeat: bool, prop_name: str, lang: str) -> tuple[str, str]:

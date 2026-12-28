@@ -20,6 +20,7 @@ from frappe import _
 from frappe.utils import getdate, now_datetime, nowdate
 
 from kamra.authz import require_perm
+from kamra.neoffice_guest_language import for_guests, guest_day  # //// Neoffice — a guest reads the language of the hotel
 
 # an existing cancellation reason, so reports and the cancellation letter
 # need nothing new; the note carries "Request declined: <why>"
@@ -239,6 +240,7 @@ def _email_ready() -> bool:
 		"Email Account", {"enable_outgoing": 1, "default_outgoing": 1}))
 
 
+@for_guests  # //// Neoffice — upstream: the language of whoever answers
 def _notify_guest(res, *, accepted: bool, reason: str | None = None) -> list[str]:
 	"""Tell the guest by the paths the property has configured. Returns the
 	channels used. OTA guests are the OTA's to message - skipped."""
@@ -248,7 +250,7 @@ def _notify_guest(res, *, accepted: bool, reason: str | None = None) -> list[str
 	                        as_dict=True) or {}
 	prop_name = frappe.db.get_value(
 		"Property", res.property, "property_name") or res.property
-	ci, co = str(res.check_in_date), str(res.check_out_date)
+	ci, co = guest_day(res.property, res.check_in_date), guest_day(res.property, res.check_out_date)  # //// Neoffice — upstream: 2026-12-28
 	if accepted:
 		subject = _("Your stay at {0} is confirmed").format(prop_name)
 		body = _("Good news, {0}: {1} accepted your booking request for "
