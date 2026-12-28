@@ -90,6 +90,10 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   `kamra/tests/test_neoffice_french.py` red: `python -I kamra/tests/neoffice_sentences.py` lists what is missing. A French word may already
   belong to another application of the desk (`said_by_another_app`): it is left out of the PO file, or the hotel's word would show everywhere.
   Remove `neoffice_phrases` when upstream asks for the translation of what it says.
+- **A refusal is read by the person who pressed** (`withoutCode` in `lib/neoffice.ts`, marked lines in `lib/api.ts` and
+  `screens/FolioView.tsx`): upstream shows the code its refusals open with (« NO_OPEN_SESSION: »), and on a note draws them at the top
+  of the page whatever the button pressed. The code is cut for every screen, but the two a screen reads (`CODES_READ`), and the refusal of
+  a note follows the window. A merge that makes a screen read another code: `npm run refusal:check` names it.
 - **The public booking page of a hotel outside India** (`kamra/public_api.py`, `frontend/src/screens/PublicBooking.tsx`,
   `PublicListing.tsx`, `BookingEngine.tsx`, `components/BookingLinks.tsx`): no leftover security deposit of 5,000, the region
   ("Lausanne, null"), the "Powered by Kamra" line removed (the name is reserved), the booking link under `/kamra/book` (a bare

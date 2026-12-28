@@ -7,6 +7,7 @@
 // session; guests and the dev server (ignore_csrf) don't need it.
 import { htmlToText } from "./utils"
 import { t as translate } from "./i18n"
+import { CODES_READ, withoutCode } from "./neoffice" //// Neoffice — see serverError
 import type { NightPrice } from "./nightPrices"
 import * as offline from "./offline"
 
@@ -132,13 +133,14 @@ export function serverError(e: unknown): string {
     try {
       const msgs = JSON.parse(parsed._server_messages ?? "[]")
       const text = msgs.length ? htmlToText(String(JSON.parse(msgs[0]).message)).trim() : ""
-      if (text && !/Traceback|File ".*", line \d+/.test(text)) return translate(text)
+      //// Neoffice — upstream shows the code a refusal opens with (« NO_OPEN_SESSION: »): cut here, for every screen, but the ones a screen reads
+      if (text && !/Traceback|File ".*", line \d+/.test(text)) return withoutCode(translate(text), CODES_READ)
     } catch {
       /* fall through */
     }
     // "frappe.exceptions.ValidationError: Room is occupied" -> "Room is occupied"
     const exc = String(parsed.exception ?? "").replace(/^[\w.]+(Error|Exception):\s*/, "").trim()
-    if (exc && !/^[\w.]+$/.test(exc) && !exc.includes("Traceback")) return translate(exc)
+    if (exc && !/^[\w.]+$/.test(exc) && !exc.includes("Traceback")) return withoutCode(translate(exc), CODES_READ) //// Neoffice — as above
   }
   if (status === 403)
     return translate("You don't have permission for that, or your session ended - sign in again if this persists.")

@@ -58,3 +58,13 @@ export const REFUSAL = {
   till: /till|session|cashier|caisse/i,
   codeExpired: /expired|expiré/i,
 } as const
+
+/** The codes a screen reads to choose what it does next (it asks for the supervisor's PIN, it offers the override of the credit). */
+export const CODES_READ: readonly string[] = ["CREDIT_BLOCKED", "SUPERVISOR_PIN_REQUIRED"]
+
+/** A refusal of the engine opens with a code (« NO_OPEN_SESSION: open your till… »), and upstream shows it to the person as it is.
+ *  The sentence without it; the codes in `kept` stay, for the screen that still has to read them. */
+export function withoutCode(refusal: string, kept: readonly string[] = []): string {
+  const [, code, said] = /^([A-Z]+(?:_[A-Z]+)+):\s*(\S[\s\S]*)$/.exec(refusal) ?? []
+  return !said || kept.includes(code) ? refusal : said[0].toUpperCase() + said.slice(1)
+}

@@ -33,6 +33,7 @@ import { CardNetworkPicker } from "../components/CardNetworkPicker"
 import { CardSurcharge } from "../components/CardSurcharge"
 import { refundApproval } from "../lib/refunds"
 import { cardArgs, cardProblem, isCard } from "../lib/cardNetwork"
+import { withoutCode } from "../lib/neoffice" //// Neoffice — see the refusal of an action, below
 
 
 const inr = (n: unknown) =>
@@ -860,8 +861,16 @@ export default function FolioView() {
         </div>
       ) : null}
       {error && (
-        <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700 print:hidden">
-          {translate(error)}
+        /* //// Neoffice — the refusal of an action: upstream draws it at the top of the note and leaves it there. A payment is recorded far
+           //// below: refused for want of an open till, it said so 634 px above the window and the desk believed the money recorded
+           //// (neoffice-maintenance#3468). It now follows the window, under the top bar when there is one, and closes. */
+        <div role="alert"
+          className="sticky top-[4.5rem] z-20 mb-4 flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700 shadow-sm print:hidden [.kamra-framed_&]:top-2">
+          <span className="min-w-0 flex-1">{withoutCode(translate(error))}</span>
+          <button type="button" aria-label={t("Close")} onClick={() => setError(null)}
+            className="-me-2 rounded p-0.5 hover:bg-rose-200/60">
+            <X className="size-4" aria-hidden />
+          </button>
         </div>
       )}
       {panel === "company" && data.stay.reservation && (

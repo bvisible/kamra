@@ -8951,7 +8951,7 @@ msgstr "la non-présentation intervient un jour plus tard"
 
 #: kamra/cashier.py
 msgid "NO_OPEN_SESSION: open your till under Finance → Cashier first."
-msgstr "NO_OPEN_SESSION: ouvrez d'abord votre caisse sous Finance → Caissier."
+msgstr "NO_OPEN_SESSION: ouvrez d'abord votre tiroir-caisse, sous « Caisse »."
 
 #: kamra/kitchen_alerts.py
 #, python-brace-format
