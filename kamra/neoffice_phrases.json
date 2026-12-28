@@ -51,6 +51,7 @@
   "At most {0} payments at a time.",
   "Auto from cashier session {0}; variance {1}{2}",
   "Back from city ledger {0}",
+  "Backfill after check-in",
   "Background jobs are enabled (night audit, reminders, sync).",
   "Bad debt - the company will not pay",
   "Bad Debt Write-off",

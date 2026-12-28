@@ -146,13 +146,14 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 	def test_an_arrival_and_the_note_of_its_steps_are_said_in_french_in_the_log(self):
 		french = sentences.catalogue()
 		logged = [s for template, said in sentences.lists()["journal"].items() for s in said or [template]]
-		journal = phrases.Journal([(s, french[s]) for s in logged], (), {"Walk-in": "Sans réservation"}, (), phrases.Phrasebook([("Walk-in ID", french["Walk-in ID"])]))
+		journal = phrases.Journal([(s, french[s]) for s in logged], (), {"Walk-in": "Sans réservation"}, (), phrases.Phrasebook([(s, french[s]) for s in sentences.lists()["said"] if s in french]))
 		for written, said in {
 			"Marie Dupont into 101": "Marie Dupont dans 101",
 			"Marie Dupont into the whole villa": "Marie Dupont dans toute la villa",
 			"Check-in step guest_ids done for Marie Dupont": "Étape d'arrivée «\u00a0guest_ids\u00a0» faite pour Marie Dupont",
 			"Check-in step billing_check done for Marie Dupont: Walk-in": "Étape d'arrivée «\u00a0billing_check\u00a0» faite pour Marie Dupont\u00a0: Sans réservation",
 			"Check-in step guest_ids done for Marie Dupont: Walk-in ID": "Étape d'arrivée «\u00a0guest_ids\u00a0» faite pour Marie Dupont\u00a0: " + french["Walk-in ID"],
+			"Check-in step guest_ids skipped for Marie Dupont: Backfill after check-in": "Étape d'arrivée «\u00a0guest_ids\u00a0» ignorée pour Marie Dupont\u00a0: " + french["Backfill after check-in"],
 			"Check-in step guest_ids skipped for Marie Dupont: passport at the embassy": "Étape d'arrivée «\u00a0guest_ids\u00a0» ignorée pour Marie Dupont\u00a0: passport at the embassy",
 		}.items():
 			with self.subTest(written=written):
