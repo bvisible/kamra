@@ -52,6 +52,9 @@ class TestAGuestReadsTheLanguageOfTheHotel(credit.CreditControlTestCase):
 	def test_a_text_the_hotel_has_not_written_is_in_the_language_of_its_guests(self):
 		upstream = {key: settings.SETTINGS[key][1].default for key in TEXTS}
 		self.assertEqual({key: settings.get_setting(PROP_A, key) for key in TEXTS}, {key: FRENCH[text] for key, text in upstream.items()})
+		for key, text in upstream.items():
+			# « Bienvenue à Hôtel Bellevue »: the name of the hotel takes no word before it
+			self.assertNotRegex(FRENCH[text], r"\b(à|de|du|chez|par) \{property_name\}", key)
 		page = settings._values(PROP_A, settings.BY_ID["front-desk"])
 		self.assertEqual(page["msg_checkin_text"], FRENCH[upstream["msg_checkin_text"]], "and the settings show what leaves")
 		settings.write_kv(PROP_A, "msg_checkin_text", "Hello {guest_name}, enjoy!")

@@ -10510,10 +10510,7 @@ msgid ""
 "Hello {customer_name},\n"
 "\n"
 "Your {plan_name} membership at {property_name} ends on {ends_on}. Renew it at the desk to keep coming in."
-msgstr ""
-"Bonjour {customer_name},\n"
-"\n"
-"Votre abonnement {plan_name} à {property_name} prend fin le {ends_on}. Renouvelez-le à la réception pour continuer à venir."
+msgstr "Bonjour {customer_name},\n\n{property_name} vous informe que votre abonnement {plan_name} prend fin le {ends_on}. Renouvelez-le à la réception pour continuer à nous rendre visite."
 
 #: kamra/settings.py
 #, python-brace-format
@@ -10521,10 +10518,7 @@ msgid ""
 "Hello {guest_name},\n"
 "\n"
 "Thank you for staying with us at {property_name}. We hope to welcome you again soon."
-msgstr ""
-"Bonjour {guest_name},\n"
-"\n"
-"Merci d'avoir séjourné chez nous à {property_name}. Nous espérons vous accueillir de nouveau très bientôt."
+msgstr "Bonjour {guest_name},\n\n{property_name} vous remercie de votre séjour. Nous espérons vous accueillir de nouveau très bientôt."
 
 #: kamra/settings.py
 #, python-brace-format
@@ -10543,10 +10537,7 @@ msgid ""
 "Hello {guest_name},\n"
 "\n"
 "Welcome to {property_name}. You are in room {room}. If you need anything during your stay, call the front desk or reply to this message."
-msgstr ""
-"Bonjour {guest_name},\n"
-"\n"
-"Bienvenue à {property_name}. Vous êtes dans la chambre {room}. Si vous avez besoin de quoi que ce soit pendant votre séjour, appelez la réception ou répondez à ce message."
+msgstr "Bonjour {guest_name},\n\n{property_name} vous souhaite la bienvenue. Vous êtes dans la chambre {room}. Si vous avez besoin de quoi que ce soit pendant votre séjour, appelez la réception ou répondez à ce message."
 
 #: kamra/settings.py
 #, python-brace-format
@@ -10558,14 +10549,7 @@ msgid ""
 "Save time at the desk: check in online before you arrive: {checkin_link}\n"
 "\n"
 "We look forward to welcoming you."
-msgstr ""
-"Bonjour {guest_name},\n"
-"\n"
-"Votre réservation {booking_ref} à {property_name} est confirmée. Arrivée le {check_in}, départ le {check_out}.\n"
-"\n"
-"Gagnez du temps à la réception : enregistrez votre arrivée en ligne avant de vous présenter : {checkin_link}\n"
-"\n"
-"Nous nous réjouissons de vous accueillir."
+msgstr "Bonjour {guest_name},\n\n{property_name} a le plaisir de confirmer votre réservation {booking_ref}. Arrivée le {check_in}, départ le {check_out}.\n\nGagnez du temps à la réception : enregistrez votre arrivée en ligne avant de vous présenter : {checkin_link}\n\nNous nous réjouissons de vous accueillir."
 
 #: kamra/api.py
 msgid "How to use"
