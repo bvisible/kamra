@@ -288,7 +288,7 @@ def _invoice_html(folio) -> str:
 	meta = " · ".join(x for x in (prop_name, folio.guest_name, guest_day(folio.property, str(folio.closed_on or "")[:10])) if x)
 	return _page_html(_("Invoice {0}").format(folio.invoice_number), meta,
 	                  # //// Neoffice — the titles of the columns too, the days, the kinds: upstream left them in English
-	                  _table_html(guest_table(folio.property, lines), frappe.local.lang) + f"<h2>{_('Payments')}</h2>"
+	                  _table_html(guest_table(folio.property, lines, folio.charges), frappe.local.lang) + f"<h2>{_('Payments')}</h2>"
 	                  + _table_html(guest_table(folio.property, paid), frappe.local.lang),
 	                  frappe.local.lang)
 

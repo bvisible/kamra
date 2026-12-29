@@ -1,0 +1,66 @@
+# //// Neoffice — added file (no upstream equivalent)
+# The Italian of the line of a bill the hotel posts itself (`lines` of kamra/neoffice_phrases.json), and of nothing else: the invoice of a
+# customer who reads Italian. The screens have their own catalogue, frontend/src/i18n/locales.
+msgid ""
+msgstr ""
+"Project-Id-Version: kamra\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "Room {0}"
+msgstr "Camera {0}"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "extra bed"
+msgstr "letto supplementare"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Extra bed"
+msgstr "Letto supplementare"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "{0} extra beds"
+msgstr "{0} letti supplementari"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "day use"
+msgstr "uso giornaliero"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "full day"
+msgstr "giornata intera"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "split"
+msgstr "ripartito"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "{0} × {1} adult(s)"
+msgstr "{0} × {1} adulto/i"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "VOID: {0}"
+msgstr "Annullamento: {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "Reversal: {0}"
+msgstr "Storno: {0}"

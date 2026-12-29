@@ -17,6 +17,9 @@ listed in `neoffice_phrases.json` instead, their French is in `locale/fr.po` wit
   in `pieces`: only looked for under the names an answer gives it (JOURNAL), and what fills them is said in the words of the screens;
 * what it says of a record saved or deleted (`kamra.activity`: « Rösti: Price CHF 12.00 → CHF 14.00, Description changed ») is read part by part:
   the French of a field's label is the one of the screens, else the one of the catalogue under the context « NeoHotel »;
+* the line of a bill the hotel posts itself (« Room 101 · STD · 2 extra beds », « VOID: … ») is said piece by piece: the pieces are in `lines`,
+  under the context « NeoHotel », and looked for in such a line only (`line`). What a person typed on a bill stays as it was typed. A paper
+  that is not an answer (the invoice of the accounts, a bill sent by e-mail) asks for it by `line_in`;
 * whatever goes wrong, the answer goes out as it was.
 
 `kamra/tests/test_neoffice_french.py` refuses a new sentence that has no French or is in no list. To be removed when upstream asks for the
@@ -28,6 +31,7 @@ from operator import itemgetter
 from pathlib import Path
 
 import frappe
+from frappe.utils import cint
 from frappe.utils.caching import site_cache
 
 LISTS = Path(__file__).with_suffix(".json")
@@ -41,6 +45,8 @@ DEEPEST = 2  # a sentence in a sentence: « Night audit for {0} was held - {1}. 
 RECORDS = re.compile(r"guest_list_changed|(?!document_)\w+_(?:added|deleted)")  # a record made or deleted, the people of a room: facts, no sentence
 TYPED = re.compile(r"\. (?:Note|Reason): ")  # kamra.activity.noted: behind it, what somebody typed
 COUNT = re.compile(r"(?:\A|(?<=[:,] ))(\d+) of (\d+)(?= )")  # « Bag 3: 2 of 4 Shirt, 1 of 1 Tie »: 2/4, in any language
+NIGHTLY = {"Room", "Meal Plan"}  # the lines of a night, where an answer does not say who posted them
+UNDONE = ("VOID: ", "Reversal: ")  # written before the text of the line that is taken back
 OWN_LETTERS = 8  # a template with fewer (« {0} missing ») is a sentence of the log, never what somebody typed inside one
 
 
@@ -67,7 +73,7 @@ def _length(pair) -> int:
 class Phrasebook:
 	"""Sentences and what stands for each: {English: French}, or the other way round. `inside`: what is only said inside another one."""
 
-	journal = None
+	journal = lines = None
 
 	def __init__(self, pairs, inside=()):
 		self.exact, self.templates = {}, {}
@@ -82,7 +88,7 @@ class Phrasebook:
 			rows.sort(key=itemgetter(0), reverse=True)
 
 	def __bool__(self):
-		return bool(self.exact or self.templates)
+		return bool(self.exact or self.templates or self.lines)
 
 	def find(self, text: str):
 		"""(what stands for `text`, the values of its gaps), or None."""
@@ -108,6 +114,34 @@ class Phrasebook:
 		target, values = found
 		values = {k: self.say(v, deep - 1) if deep else v for k, v in values.items()}
 		return _GAP.sub(lambda gap: values.get(re.match(r"\{(\w*)", gap[0])[1], gap[0]), target)
+
+
+	def line(self, row) -> str:
+		"""The text of a line of a bill: `row` is the line itself, or what an answer says of it."""
+		text = row.get("description")
+		if not self.lines or not isinstance(text, str) or len(text) > LONGEST:
+			return self.say(text)
+		undone = next((words for words in UNDONE if text.startswith(words)), "")
+		text, dash, reason = text[len(undone) :].partition(" - ") if undone else (text, "", "")  # the reason stays as it was typed
+		posted = row.get("auto_posted")
+		if row.get("charge_type") in NIGHTLY if posted is None else cint(posted):
+			text = self.pieces_of(text)
+		said = self.say(text) + dash + reason
+		return self.lines.filled(undone + "{0}", said) if undone else said
+
+	def pieces_of(self, text: str) -> str:
+		"""« Room 101 · STD · extra bed », « Breakfast × 2 adult(s) ». « Room Revenue », alone, is the name of something."""
+		pieces = text.split(" · ")
+		if not self.lines or (len(pieces) == 1 and not text.endswith(" adult(s)")):
+			return text
+		return " · ".join(self.lines.filled(piece) for piece in pieces)
+
+	def filled(self, text: str, *values: str) -> str:
+		"""What stands for `text` with the values it holds, or with these; the text itself when it is not known."""
+		if not (found := self.find(text) if text.strip() else None):
+			return text
+		at = iter(values or found[1].values())
+		return _GAP.sub(lambda gap: next(at), found[0])
 
 
 class Journal(Phrasebook):
@@ -193,6 +227,8 @@ class Journal(Phrasebook):
 		found = self.find(text)
 		if found and len(re.findall(r"[A-Za-z]", _GAP.sub("", found[0]))) >= OWN_LETTERS:
 			return self.say(text)
+		if self.ordinary and (said := self.ordinary.pieces_of(text)) != text:  # the line of a night that was voided, moved or corrected
+			return said
 		if self.ordinary and (said := self.ordinary.say(text, DEEPEST - 1)) != text:
 			return said
 		if ", " in text and all(part in self.screens for part in text.split(", ")):  # the settings somebody changed
@@ -246,6 +282,9 @@ def phrasebook(lang: str) -> Phrasebook:
 	said = [*held["said"], *(sentence for sentences in held["spelled"].values() for sentence in sentences)]
 	inside = {s: words[f"{s}:{CONTEXT}"] for s in held["inside"] if words.get(f"{s}:{CONTEXT}")}
 	book = Phrasebook(((s, words[s]) for s in said if words.get(s) and words[s] != s), inside.items())
+	# the only sentences a German or an Italian customer has here: an invoice is written in the language of whoever it is for
+	pieces = {piece: words[f"{piece}:{CONTEXT}"] for of in held["lines"].values() for piece in of if words.get(f"{piece}:{CONTEXT}")}
+	book.lines = Phrasebook(pieces.items()) if pieces else None
 	if book:
 		from kamra.ledger import CHARGE_TYPE_TO_CODE
 
@@ -255,6 +294,12 @@ def phrasebook(lang: str) -> Phrasebook:
 		screens = _screens(lang)
 		book.journal = Journal(of(logged), of(held["pieces"]), screens, CHARGE_TYPE_TO_CODE, book, _labels(words, screens))
 	return book
+
+
+def line_in(lang: str | None, row) -> str:
+	"""What a line of a bill says on a paper written in this language, which is no answer: an invoice, an e-mail."""
+	book = phrasebook(lang) if (lang or "en").split("-")[0] != "en" else None
+	return (book.line(row) if book else row.get("description")) or ""
 
 
 @site_cache(ttl=3600)
@@ -281,6 +326,8 @@ def _said(value, book: Phrasebook):
 	if isinstance(value, list):
 		return [_said(v, book) for v in value]
 	if isinstance(value, dict):
+		if "charge_type" in value and isinstance(value.get("description"), str):
+			value = {**value, "description": book.line(value)}
 		if not book.journal:
 			return {k: _said(v, book) for k, v in value.items()}
 		action = value.get("action_type") or value.get("what")  # the log, and the history of a bill

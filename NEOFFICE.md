@@ -92,6 +92,9 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   The activity log of v2.8.16 (`kamra/activity.py`) writes what changed on a record, field by field, in English for good: the row is read part by
   part as it leaves (`Journal._record`), the label of a field from `fr.json` or from `fr.po` under « NeoHotel ». Its search looks in the text
   as it was written: a French word finds nothing there, a name or a number does.
+  The line of a bill the hotel posts itself (« Room 101 · STD · extra bed ») stays in English in the database, where the code reads it again,
+  and is said piece by piece (`lines` of the list): on the screens, on the bill sent by e-mail (`guest_table`), and on the invoice of the accounts,
+  for which NeoHotel asks `neoffice_phrases.line_in` in the language of the customer (hence `locale/de.po` and `it.po`). What a person typed on a bill stays as typed.
   Remove `neoffice_phrases` when upstream asks for the translation of what it says.
 - **A refusal is read by the person who pressed** (`withoutCode` in `lib/neoffice.ts`, marked lines in `lib/api.ts` and
   `screens/FolioView.tsx`): upstream shows the code its refusals open with (« NO_OPEN_SESSION: »), and on a note draws them at the top

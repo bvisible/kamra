@@ -173,6 +173,54 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 			with self.subTest(written=written):
 				self.assertEqual(journal.say(written), said)
 
+	def the_lines_of_a_bill(self):
+		french = sentences.catalogue(context=phrases.CONTEXT)
+		self.book.lines = phrases.Phrasebook((piece, french[piece]) for pieces in sentences.lists()["lines"].values() for piece in pieces)
+
+	def test_a_line_the_hotel_posts_itself_is_said_in_french_and_a_typed_one_stays(self):
+		"""« Room 101 · STD » reached the guest's bill and the invoice in English: written so for good, and read again by the code."""
+		self.the_lines_of_a_bill()
+		night = {"charge_type": "Room", "auto_posted": 1}
+		for row, said in (
+			({**night, "description": "Room 101 · STD"}, "Chambre 101 · STD"),
+			({**night, "description": "Room 101 · STD · extra bed"}, "Chambre 101 · STD · lit supplémentaire"),
+			({**night, "description": "Room 101 · STD · 2 extra beds"}, "Chambre 101 · STD · 2 lits supplémentaires"),
+			({**night, "description": "Extra bed · Room 101"}, "Lit supplémentaire · Chambre 101"),
+			({**night, "description": "Room 101 · STD · day use · full day"}, "Chambre 101 · STD · à la journée · journée entière"),
+			({**night, "description": "Room 101 · STD · day use · 3 h · split"}, "Chambre 101 · STD · à la journée · 3 h · réparti"),
+			({**night, "description": "VOID: Room 101 · STD - Room 101 · wrong"}, "Annulation\u00a0: Chambre 101 · STD - Room 101 · wrong"),
+			({"charge_type": "Meal Plan", "auto_posted": 1, "description": "Petit-déjeuner × 2 adult(s)"}, "Petit-déjeuner × 2 adulte(s)"),
+			({"charge_type": "Room", "description": "Room 101 · STD"}, "Chambre 101 · STD"),  # the statement, the sheet of a departure
+			({"charge_type": "Laundry", "auto_posted": 0, "description": "Reversal: Room 12 · shirts"}, "Correction\u00a0: Room 12 · shirts"),
+			({"charge_type": "Room", "auto_posted": 0, "description": "Room service · wine"}, "Room service · wine"),
+			({"charge_type": "Room", "description": "Room Revenue"}, "Room Revenue"),  # a transaction code
+			({**night, "description": ""}, ""),
+			({**night, "description": None}, None),
+		):
+			self.assertEqual(_answer({"message": {"lines": [row]}}), {"message": {"lines": [{**row, "description": said}]}}, row)
+		row = {**night, "description": "Room 101 · STD"}
+		self.assertEqual((phrases.line_in("fr", row), phrases.line_in("en", row), phrases.line_in(None, row)), ("Chambre 101 · STD", *["Room 101 · STD"] * 2))
+
+	def test_an_invoice_in_german_or_in_italian_has_its_own_words_too(self):
+		"""A customer of the accounts has a language of their own: these lines are the only sentences of the hotel said in it."""
+		pieces = {piece for of in sentences.lists()["lines"].values() for piece in of}
+		row = {"charge_type": "Room", "auto_posted": 1, "description": "Room 101 · STD · 2 extra beds"}
+		for lang, said in (("de", "Zimmer 101 · STD · 2 Zusatzbetten"), ("it", "Camera 101 · STD · 2 letti supplementari")):
+			words = sentences.catalogue(sentences.CATALOGUE.with_name(f"{lang}.po"), context=phrases.CONTEXT)
+			self.assertEqual(set(words), pieces, lang)
+			for piece, translated in words.items():
+				self.assertEqual(sorted(GAP.findall(piece)), sorted(GAP.findall(translated)), piece)
+			book = phrases.Phrasebook(())
+			book.lines = phrases.Phrasebook(words.items())
+			with patch.object(phrases, "phrasebook", lambda _lang, book=book: book):
+				self.assertEqual(phrases.line_in(lang, row), said)
+
+	def test_the_log_says_in_french_the_night_that_was_voided(self):
+		self.the_lines_of_a_bill()
+		self.book.journal = phrases.Journal({"Voided {0} {1} by {2}": "Annulé\u00a0: {0} {1} par {2}"}.items(), (), {"Room": "Chambre"}, ("Room",), self.book)
+		said = _answer({"message": [{"rationale": "Voided Room Room 101 · STD · extra bed by Marie"}]})
+		self.assertEqual(said, {"message": [{"rationale": "Annulé\u00a0: Chambre Chambre 101 · STD · lit supplémentaire par Marie"}]})
+
 	def test_the_log_says_in_french_what_changed_on_a_record(self):
 		"""What `kamra.activity` writes of a save, field by field, and the row of a record made or deleted; a text somebody typed stays as it is."""
 		journal = phrases.Journal(
