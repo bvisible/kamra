@@ -75,7 +75,7 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   nothing. Each line opens the page of the month in the desk, without loading it again, and the lines are read again when the desk
   shows the frame again (`onFrameShownAgain`: the frame is only kept aside, nothing mounts again).
 - **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. Every sentence of
-  the screens (10,073 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
+  the screens (10,078 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
   « clôture du jour »). Inside the desk's frame, the application follows the desk's language (`deskLanguage` in
   `frontend/src/lib/dir.ts`, marked `//// Neoffice`). A new sentence needs its French entry in `fr.json`: `npm run french:check` reads the code
   and lists the missing ones. Upstream's `npm run i18n:coverage` does not see them all: it reads `catalog.csv`, which upstream rebuilds now

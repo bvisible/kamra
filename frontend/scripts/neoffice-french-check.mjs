@@ -44,6 +44,11 @@ const SHOWN_LATER = [
   new RegExp(`\\?\\s*${text}\\s*[:,]`, "g"),
   /(?<!doctype|parent|reason|note|item_name|fontFamily)\s*:\s*"([A-Z][^"\\\n]* [^"\\\n]*)"/g,
 ]
+// the words of a state given as a list: `statusLabels: ["Shown to staff", "Hidden"]` (v2.8.16: the list of booking sources said them in English)
+const listed = /\b\w+(?:Labels|Words|Titles)\??\s*[:=]\s*\[((?:\s*"[^"\n]+"\s*,?)+)\s*\]/g
+// the choices of a menu: `const REASONS = ["Sold out", …]`, shown by `REASONS.map((r) => <option>{t(r)}</option>)`
+const choices = /\bconst (\w+)(?::[^=\n]+)?\s*=\s*\[((?:\s*"[^"\n]+"\s*,?)+)\s*\]/g
+const chosen = (code, name) => new RegExp(`\\b${name}\\.map\\(\\(?(\\w+)[\\s\\S]{0,200}?\\b(?:t|translate|translateUI)\\(\\1\\)`).test(code)
 const record = /\bconst \w+: (?:Partial<)?Record<[^>=]*,\s*string>>?\s*=\s*\{([\s\S]*?)\n?\}/g
 const states = /(?:\btype \w+\s*=|\b\w+\??:)\s*((?:\|?\s*"[^"\n]+"\s*){2,}|(?:\|\s*"[^"\n]+"\s*)+)/g
 const given = /\b(?:label|title)(?:\s*:\s*|=\{)(?:t|translate|translateUI)\("((?:[^"\\]|\\.)*)"\)/g
@@ -90,7 +95,9 @@ for (const file of walk(src)) {
   if (EXAMPLES.some((f) => file === path.join(src, f))) continue
   const code = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/(^|\s)\/\/.*$/gm, "$1")
   const words = [...SHOWN_LATER.flatMap((rx) => [...code.matchAll(rx)].map((m) => m[1])),
-    ...[...code.matchAll(record)].flatMap((m) => [...m[1].matchAll(/:\s*"((?:[^"\\]|\\.)*)"/g)].map((w) => w[1]))]
+    ...[...code.matchAll(record)].flatMap((m) => [...m[1].matchAll(/:\s*"((?:[^"\\]|\\.)*)"/g)].map((w) => w[1])),
+    ...[...code.matchAll(listed)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1])),
+    ...[...code.matchAll(choices)].filter((m) => chosen(code, m[1])).flatMap((m) => [...m[2].matchAll(/"([^"]+)"/g)].map((w) => w[1]))]
   // words for a person start with a capital and hold small letters; a font, a header of a file and a time zone are none
   for (const w of words)
     if (/^[A-Z(]/.test(w) && /[a-z]{2}/.test(w) && !/\w,\w|, (?:sans-)?serif|^[A-Z][a-z]+\/[A-Z]/.test(w)) need(plain(w), file)

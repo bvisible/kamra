@@ -101,7 +101,9 @@ def setup_checklist(property: str) -> dict:
 	add("room_types", _("Room types and rates"), n("Room Type") > 0,
 	    _("What you sell and the base rate (BAR) for each."), "/room-types", "revenue")
 	if not is_str:
-		add("rooms", _("Rooms"), n("Room") > 0, _("The numbered rooms the front desk assigns."),
+		# //// Neoffice — sent in English, the screen translates it (`t(i.label)`): on a site with other applications `_("Rooms")` answers in
+		# //// the words of the last one, and a hotel read « Salles » (meeting rooms). To remove if upstream gives this word a context.
+		add("rooms", "Rooms", n("Room") > 0, _("The numbered rooms the front desk assigns."),
 		    "/rooms", "front-desk")
 	if "booking-engine" in mods:
 		add("booking_engine", _("Online booking page"), bool(prop.booking_engine_enabled),
