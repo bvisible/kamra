@@ -7,7 +7,7 @@ these files cannot.
 | Artifact | Why |
 |---|---|
 | `kamra/public/frontend/**` | The built single-page app, committed as upstream commits it. Rebuilt with `npm run build` in `frontend/` after a change to `frontend/` or a merge. |
-| `frontend/src/i18n/locales/fr.json` | Added file, data only: the French dictionary (7,514 keys, one per entry of `catalog.csv` and a few of our own), translated with the vocabulary of the hotel space, then reviewed. JSON cannot carry a `////` comment; the rule is in `NEOFFICE.md`. `npm run i18n:coverage` lists any string of `catalog.csv` still missing here. The names of the End of Day checks are those of the staff alert e-mails (`neohotel/locale/fr.po`), so the screen and the e-mail say the same words, with one entry beyond the catalogue (`Unusual against this property's history`); an entry where « Open » names a state is never written as an order, and a button that opens something is never written as a state. Two words are never mixed up: « acompte » is the money paid in advance on the price, « caution » the money held against damage and given back; upstream says « deposit » for both, so each sentence is read on its screen. |
+| `frontend/src/i18n/locales/fr.json` | Added file, data only: the French dictionary (10,073 keys: the entries of `catalog.csv`, what the screens translate without it, and our own), translated with the vocabulary of the hotel space, then reviewed. JSON cannot carry a `////` comment; the rule is in `NEOFFICE.md`. `npm run i18n:coverage` lists any string of `catalog.csv` still missing here. The names of the End of Day checks are those of the staff alert e-mails (`neohotel/locale/fr.po`), so the screen and the e-mail say the same words, with one entry beyond the catalogue (`Unusual against this property's history`); an entry where « Open » names a state is never written as an order, and a button that opens something is never written as a state. Two words are never mixed up: « acompte » is the money paid in advance on the price, « caution » the money held against damage and given back; upstream says « deposit » for both, so each sentence is read on its screen. |
 | `frontend/src/i18n/locales/de.json` | Upstream's German dictionary with a few Neoffice entries (the reception's card of the meals the restaurant's till put on the rooms, `components/MealsOnTheRooms.tsx`; the two sentences of System Health under the product's name; the setting of the night audit alerts) the 122 entries v2.8.13 left without German, translated with the hotel space's vocabulary, and a few corrections: five labels of the banquets translated for another sense (`Cleared by` is the time the hall is emptied, upstream said « released by »; `Billing on`, `Stamp the quotation`, `The working number`, `What was it`); under the lines of a payment, `Entered {entered} · Left {left}` is an amount typed and what remains, upstream's German said « left » as of a guest. JSON cannot carry a `////` comment; the reason is here and in `NEOFFICE.md`. |
 | `frontend/src/i18n/catalog.csv` | Upstream catalogue of the UI strings with one Neoffice row: `Individual`, the booking type the server keeps in English, shown translated in the « Type » column of the reservations list (`screens/configs.ts`, marked; translated in the catalogue's languages and in French). CSV cannot carry a `////` comment; the reason is here. |
 | `frontend/src/i18n/languages.json` | Upstream registry of UI languages with one Neoffice row: `fr` (Français), so the desk's French users get French in the framed Hotel space. JSON cannot carry a `////` comment; the reason is here. |
@@ -32,6 +32,7 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/hooks.py` | absent | `^website_context` | Kamra's icon and splash screen would replace those of every site it is installed on |
 | `kamra/hooks.py` | absent | `^\s*"frappe\..*"kamra\.sso\.` | the sign-in and the password reset of an instance are the ERP's, not the hotel's |
 | `kamra/hooks.py` | absent | `^_key\["validate"\]` | a shop or a portal may let its customers make an account with a sign-in key |
+| `kamra/hooks.py` | absent | `^page_renderer = .*AgentPageRenderer` | the root of the site is the client's: /robots.txt, /llms.txt and /hotel-sitemap.xml are not the hotel's to answer |
 | `kamra/hooks.py` | absent | `^website_redirects = \[\s*[{*]` | upstream's redirects would send a site's own /book page and every password link into /kamra |
 | `kamra/hooks.py` | present | `"kamra\.compat_v15\.prepare_process"` | Frappe 15 keeps the hooks in its cache: what compat_v15 changes in Frappe is set before each request and job |
 | `kamra/hooks.py` | absent | `^on_social_login` | the groups of a sign-in provider would rewrite the roles of an account of the ERP and empty its role profiles |
@@ -40,6 +41,7 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/install.py` | absent | `^\tensure_login_key_fields\(\)` | a table of groups that decides nothing must not stand on the ERP's Social Login Key |
 | `kamra/marketplace.py` | present | `get_default\(SEND_OFF_KEY\) == "0"` | the name and e-mail of a hotel's staff would go to the vendor by default |
 | `kamra/mcp_oauth.py` | present | `not held & set\(role_names\(\)\)` | a password changed anywhere in the ERP would end the key of an integration and the sign-in of the mobile application |
+| `kamra/guest_documents.py` | absent | `frappe\.has_permission\("Guest", "delete_id_picture"` | Frappe 15 refuses a permission of its own name: `compat_v15.has_permission` answers it, or nobody could delete an ID picture |
 | `kamra/guest_contact.py` | present | `not is_hotel_request\(path, form\)` | the phones, prints and exports of the ERP are not the hotel's to mask |
 | `kamra/guest_contact.py` | present | `doc\.meta\.module != "Kamra"` | the hook runs on every document of the site |
 | `kamra/session_guard.py` | present | `startswith\(\("kamra\.", "neohotel\."\)\)` | a queued job of the ERP runs even when its account was switched off since |
@@ -76,7 +78,8 @@ above would excuse the file from the check.
 - `.github/workflows/linters.yml`: also runs on `version-15`.
 - **Switched off in the settings of the repository, and to stay so**: `release`, `release-please`, `nightly`, `assets`,
   `docs`, `ghcr-retention`, `deploy-smoke`, `vps-doctor` (they publish or deploy) and `agent` (it starts an agent that
-  may write to the repository). A new workflow of upstream's that publishes, deploys or starts an agent is switched off
+  may write to the repository), `demo-login` (it signs in to upstream's public demonstration four times a day) and
+  `image-secrets` (it reads the container image upstream publishes, every week). A new workflow of upstream's that publishes, deploys or starts an agent is switched off
   at the merge that brings it, and added to this line.
 
 ## Merge record
@@ -85,3 +88,4 @@ above would excuse the file from the check.
 | --- | --- | --- | --- | --- |
 | 2026-12-25 | `main` | v2.8.3 (`63fd19b9a`) | v2.8.13 (`4cbbfd77d`) | Whole merge. Ours removed because upstream carries it: the idempotency key of the booking page, the rate the charge form starts at, the first hotel of a new browser, the tax taken out of a meal at billing. |
 | 2026-12-27 | `main` | v2.8.13 (`4cbbfd77d`) | v2.8.15 (`537112bea`) | Whole merge. Ours removed because upstream carries it: the language picker that made the top bar wider than a phone, the date filter that ran out of its card. |
+| 2026-12-29 | `develop` | v2.8.15 (`537112bea`) | `18580bd8e` (after v2.8.16) | Whole merge. Ours removed because upstream carries it: the country of the hotel, and the address of its page, in what the booking page tells search engines. |

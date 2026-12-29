@@ -72,12 +72,24 @@ class PublicBookingOutsideIndiaTestCase(IntegrationTestCase):
 	# ── the country ──────────────────────────────────────────────────────
 
 	def test_the_page_names_the_hotels_country_by_its_iso_code(self):
-		self.assertEqual(showcase(self.property)["property"]["country_code"], "CH")
+		from kamra.agent_ready import facts, json_ld
 
-	def test_an_unknown_country_claims_no_code(self):
-		frappe.db.set_value("Property", self.property, "country", "Nowhere Land")
+		hotel = json_ld(facts(self.property))["@graph"][0]
+		self.assertEqual(hotel["address"]["addressCountry"], "CH")
+
+	# ── the no-tax switch ────────────────────────────────────────────────
+
+	def test_a_hotel_that_charges_no_tax_has_no_default_rate_on_what_our_packs_price_apart(self):
+		from kamra.localization import alcohol_default_tax_rate, meal_plan_tax_rate, pack_for
+		from kamra.neoffice_default_tax import default_rate
+
+		frappe.db.set_value("Property", self.property, "no_tax", 1)
 		frappe.clear_cache()
-		self.assertIsNone(showcase(self.property)["property"]["country_code"])
+		pack = pack_for(self.property)
+		self.assertEqual(alcohol_default_tax_rate(pack, self.property), 0)
+		self.assertEqual(meal_plan_tax_rate(pack, self.property, "CP"), 0)
+		for sold in ("Menu", "Food & Beverage", "Alcohol", None):
+			self.assertEqual(default_rate(self.property, sold), 0, sold)
 
 	# ── online payment ───────────────────────────────────────────────────
 

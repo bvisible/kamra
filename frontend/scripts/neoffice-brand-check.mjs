@@ -35,6 +35,10 @@ for (const route of HIDDEN_SCREENS) {
   assert.ok(menus.includes(`"${route}"`), `${route} is no longer a route of the menus: has upstream renamed it?`)
 }
 
+// The vendor's videos of its own product, on the page that finishes the set-up: drawn only where Neoffice says so, and it says no.
+assert.equal(brand.VENDOR_VIDEOS, false)
+assert.ok(/VENDOR_VIDEOS && <QuickTour \/>/.test(read("src/screens/FinishSetup.tsx")), "FinishSetup draws the vendor's videos")
+
 // Every sentence of the catalogs our hotels read.
 const allowed = /X-Kamra-[A-Za-z-]+|Kamra (?:Verify|Connect)/g
 for (const language of ["fr", "de", "it"]) {

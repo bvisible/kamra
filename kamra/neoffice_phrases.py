@@ -15,6 +15,8 @@ listed in `neoffice_phrases.json` instead, their French is in `locale/fr.po` wit
   whose French has the context « NeoHotel » in the catalogue, so that it speaks for no other application of the desk;
 * what the activity log says of an action (`rationale`: « Voided {0} {1} by {2} ») is in `journal`, and the ends it may have (« ; moved {0} »)
   in `pieces`: only looked for under the names an answer gives it (JOURNAL), and what fills them is said in the words of the screens;
+* what it says of a record saved or deleted (`kamra.activity`: « Rösti: Price CHF 12.00 → CHF 14.00, Description changed ») is read part by part:
+  the French of a field's label is the one of the screens, else the one of the catalogue under the context « NeoHotel »;
 * whatever goes wrong, the answer goes out as it was.
 
 `kamra/tests/test_neoffice_french.py` refuses a new sentence that has no French or is in no list. To be removed when upstream asks for the
@@ -36,6 +38,9 @@ _GAP = re.compile(r"\{\w*(?:[:!][^{}]*(?:\{\w*\}[^{}]*)*)?\}")  # {0}, {name}, {
 _EXCEPTION = re.compile(r"^([\w.]+(?:Error|Exception|Expired|Missing)): (.+)$", re.S)
 LONGEST = 2000  # a value longer than any sentence is a page, a letter or a file
 DEEPEST = 2  # a sentence in a sentence: « Night audit for {0} was held - {1}. »
+RECORDS = re.compile(r"guest_list_changed|(?!document_)\w+_(?:added|deleted)")  # a record made or deleted, the people of a room: facts, no sentence
+TYPED = re.compile(r"\. (?:Note|Reason): ")  # kamra.activity.noted: behind it, what somebody typed
+COUNT = re.compile(r"(?:\A|(?<=[:,] ))(\d+) of (\d+)(?= )")  # « Bag 3: 2 of 4 Shirt, 1 of 1 Tie »: 2/4, in any language
 OWN_LETTERS = 8  # a template with fewer (« {0} missing ») is a sentence of the log, never what somebody typed inside one
 
 
@@ -109,8 +114,12 @@ class Journal(Phrasebook):
 	"""What the activity log says. Its sentences carry a name of the hotel (« Checked In », « Food & Beverage »), the label of a setting, and what
 	somebody typed, which stays as it was typed."""
 
-	def __init__(self, pairs, pieces=(), screens=None, charges=(), ordinary=None):
+	def __init__(self, pairs, pieces=(), screens=None, charges=(), ordinary=None, labels=None):
 		super().__init__(pairs)
+		self.labels = labels or {}
+		one = "|".join(map(re.escape, sorted(self.labels, key=len, reverse=True)))
+		self.label = re.compile(rf"(?:\A|(?<=: ))({one})(?=[ :])") if one else None
+		self.next_label = re.compile(rf", (?=(?:{one})[ :])") if one else None
 		self.screens, self.ordinary = screens or {}, ordinary
 		self.pieces = [(piece, *_pattern(piece), said) for piece, said in sorted(pieces, key=_length, reverse=True)]
 		self.names = {name for name in charges if self.screens.get(name)}
@@ -120,18 +129,61 @@ class Journal(Phrasebook):
 	def say(self, text, deep: int = DEEPEST):
 		if not isinstance(text, str) or len(text) > LONGEST or not text.strip():
 			return text
+		typed = TYPED.search(text)
+		head = text[: typed.start()] if typed else text
+		if (said := self._record(head)) != head:
+			return said + self._ends(text[len(head) :])
 		found = self.find(text)
 		if not found:
 			said = self.ordinary.say(text, deep) if self.ordinary else text
-			name, colon, rest = text.partition(": ")  # a charge, its name and what it is for: « Minibar: two waters CHF 9 »
-			if said == text and colon and name in self.names:
-				return f"{self.screens[name]}\u00a0: {rest}"
-			return said if said != text else self._ends(text)
+			if said != text:
+				return said
+			if typed:
+				return self.say(head, deep) + self._ends(text[len(head) :])
+			name, colon, rest = text.partition(": ")
+			if colon and name in self.names:  # a charge, its name and what it is for: « Minibar: two waters CHF 9 »
+				return f"{self.screens[name]}\u00a0: {self._ends(rest)}"
+			if colon and (said := self.say(rest)) != rest:  # an order, and what was done with it: « Table 4: order confirmed »
+				return f"{self._value(name)}\u00a0: {said}"
+			return self._ends(text)
 		if self.charges:  # first: « Food & Beverage 12.00 » fills two gaps, and neither has the name whole
 			found = self.find(self.charges.sub(lambda name: self.screens[name[0]], text)) or found
 		target, values = found
 		values = {k: self._value(v) for k, v in values.items()}
 		return _GAP.sub(lambda gap: values.get(re.match(r"\{(\w*)", gap[0])[1], gap[0]), target)
+
+	def record(self, text: str) -> str:
+		"""The row of a record made or deleted, or of the people put on a room."""
+		said = self._record(text, new=True) if len(text) <= LONGEST else text
+		return said if said != text else self.say(text)
+
+	def _record(self, text: str, new: bool = False) -> str:
+		"""What `kamra.activity` writes of a record: its title, then the fields that changed, or those of a `new` one (« Price CHF 12.00, Outlet Bar »),
+		which are only looked for under the name of its action: what somebody typed may start with the name of a field (« Guest changed their mind »)."""
+		start = self.label.search(text) if self.label else None
+		if not start or not (new or re.search(r" changed(?:, |\Z)| → |: [+-] ", text[start.start() :])):
+			return text
+		said = []
+		for part in self.next_label.split(text[start.start() :]):
+			name = self.label.match(part)
+			if not name:
+				return text
+			label, rest = self.labels[name[1]], part[name.end() :]
+			if rest == " changed":
+				said.append(self._piece("{0} changed", label))
+			elif rest.startswith(":"):
+				said.append(f"{label}\u00a0{rest}")
+			else:
+				said.append(f"{label} " + " → ".join(self._answer(value) for value in rest[1:].split(" → ")))
+		title = text[: start.start()].removesuffix(": ")
+		return (f"{title}\u00a0: " if title else "") + ", ".join(said)
+
+	def _answer(self, value: str) -> str:
+		"""The value of a field: « yes », « no », « none », a choice of its list, or what somebody typed."""
+		return self.screens.get(value.capitalize(), value).lower() if value in ("yes", "no", "none") else self.screens.get(value, value)
+
+	def _piece(self, piece: str, value: str) -> str:
+		return next((said.replace("{0}", value) for text, _rx, _names, said in self.pieces if text == piece), piece.replace("{0}", value))
 
 	def _value(self, text: str) -> str:
 		if not text.strip():
@@ -153,6 +205,7 @@ class Journal(Phrasebook):
 
 	def _ends(self, text: str) -> str:
 		"""« 12 → 14 · re-priced CHF 90 → CHF 120 (confirmed) »: the pieces nobody types. « from {0} » is anybody's: only said when it is alone."""
+		text = COUNT.sub(r"\1/\2", text)
 		for piece, rx, names, said in self.pieces:
 			if not re.match(r" ?[A-Za-z+{]", piece):  # « ; moved {0} », « (asked by {0}) »: nobody types these; « from {0} » is anybody's
 				text = rx.sub(lambda hit, names=names, said=said: _GAP.sub(lambda gap: hit[names.index(gap[0][1:-1]) + 1], said), text)
@@ -163,6 +216,17 @@ def _screens(lang: str) -> dict:
 	"""The short texts of the screens in this language: the names of a charge, of a status, of a setting."""
 	path = SCREENS / f"{lang.split('-')[0]}.json"
 	return {k: v for k, v in json.loads(path.read_text()).items() if len(k) <= 80 and "{" not in k} if path.exists() else {}
+
+
+def _labels(words: dict, screens: dict) -> dict:
+	"""The labels of the fields the activity log may name, and what each is called: {English: French}."""
+	from kamra.activity import SKIPPED
+
+	heard = frappe.get_all("DocType", filters={"module": "Kamra", "istable": 0, "name": ["not in", list(SKIPPED)]}, pluck="name")
+	# told apart here and not by the database: its DISTINCT takes « Room type » and « Room Type » for one word
+	held = set(frappe.get_all("DocField", filters={"parent": ["in", heard], "label": ["is", "set"]}, pluck="label")) if heard else set()
+	held |= {"added", "removed"}  # the names put on, or taken off, a room's list: « added Jean, removed Paul »
+	return {label: said for label in held if (said := screens.get(label) or words.get(f"{label}:{CONTEXT}"))}
 
 
 def _lists() -> dict:
@@ -183,9 +247,10 @@ def phrasebook(lang: str) -> Phrasebook:
 		from kamra.ledger import CHARGE_TYPE_TO_CODE
 
 		logged = [sentence for template, sentences in held["journal"].items() for sentence in sentences or [template]]
-		logged += held["journal_by_hand"]  # made of values alone in the code, or written there by the till of the hotel
+		logged += held["journal_by_hand"]  # of values alone in the code, written by the till of the hotel, or by an older version: its rows stay in the log
 		of = lambda sentences: [(s, words[s]) for s in sentences if words.get(s)]  # noqa: E731
-		book.journal = Journal(of(logged), of(held["pieces"]), _screens(lang), CHARGE_TYPE_TO_CODE, book)
+		screens = _screens(lang)
+		book.journal = Journal(of(logged), of(held["pieces"]), screens, CHARGE_TYPE_TO_CODE, book, _labels(words, screens))
 	return book
 
 
@@ -213,7 +278,11 @@ def _said(value, book: Phrasebook):
 	if isinstance(value, list):
 		return [_said(v, book) for v in value]
 	if isinstance(value, dict):
-		return {k: _said(v, book.journal if book.journal and k in JOURNAL and isinstance(v, str) else book) for k, v in value.items()}
+		if not book.journal:
+			return {k: _said(v, book) for k, v in value.items()}
+		action = value.get("action_type") or value.get("what")  # the log, and the history of a bill
+		logged = book.journal.record if isinstance(action, str) and RECORDS.fullmatch(action) else book.journal.say
+		return {k: logged(v) if k in JOURNAL and isinstance(v, str) else _said(v, book) for k, v in value.items()}
 	return value
 
 

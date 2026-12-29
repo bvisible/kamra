@@ -245,6 +245,7 @@ def can_view_contact(user: str | None = None) -> bool:
 	held = set(frappe.get_roles(user)) - _NO_ROLE
 	if not held or (not held & _hotel_roles() and frappe.get_cached_value("User", user, "user_type") == "Website User"):
 		return True
+	# //// Neoffice — Frappe 15 has no custom permission types; compat_v15 reads the granted rows and defers to Frappe on 16
 	return bool(compat_has_permission(*PERM, user=user, ignore_share_permissions=True))
 
 

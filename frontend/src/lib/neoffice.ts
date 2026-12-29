@@ -48,6 +48,9 @@ export const HIDDEN_SCREENS: readonly string[] = [
 ]
 /** Settings pages left out with them, and the vendor's usage reporting (switched off, see kamra/telemetry.py). */
 export const HIDDEN_SETTINGS: readonly string[] = ["ai", "usage"]
+/** The five videos upstream puts on « Finish setting up »: its own product, by its name and in English, on YouTube. Neoffice has its
+ *  manual and its films; `npm run brand:check` holds the condition where the card is drawn. */
+export const VENDOR_VIDEOS: boolean = false
 
 /** What a refusal of the server is about, read in its words. Upstream looks for the English ones; the server speaks the reader's language
  *  (`kamra/locale/fr.po`), and a refusal nobody recognised lost its way out: the « Open the till » link, the free dish to confirm, the reason

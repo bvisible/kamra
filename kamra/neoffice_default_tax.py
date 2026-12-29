@@ -12,8 +12,9 @@ FOOD_TYPES = ("Menu", "Food & Beverage")
 
 def default_rate(property, item_type=None, is_alcohol=0, on=None) -> float:
 	"""The tax rate of something the hotel sells when nobody said it: food at the rate of the restaurant, a drink with alcohol at its own
-	where the pack has one, everything else at the rate of a service. `on` is the day it is served."""
-	from kamra.localization import alcohol_default_tax_rate, pack_for, services_tax_rate
+	where the pack has one, everything else at the rate of a service. `on` is the day it is served. A hotel that charges no tax at all
+	(its "No tax" switch, v2.8.16) gets 0 from each of the accessors."""
+	from kamra.localization import alcohol_default_tax_rate, fnb_tax_rate, pack_for, services_tax_rate
 	from kamra.neoffice_tax_day import tax_day
 
 	pack = pack_for(property)
@@ -23,7 +24,7 @@ def default_rate(property, item_type=None, is_alcohol=0, on=None) -> float:
 			if rate is not None:
 				return rate
 		elif item_type in FOOD_TYPES:
-			return float(pack.fnb_tax_rate(property))
+			return fnb_tax_rate(pack, property)
 		return services_tax_rate(pack, property)
 
 

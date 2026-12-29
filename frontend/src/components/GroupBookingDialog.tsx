@@ -404,7 +404,7 @@ export default function GroupBookingDialog(props: {
     >
       {/* //// Neoffice — the veil asks first once something was typed; data-kf: the parts of the desk's drawer (framed) */}
       <div className="absolute inset-0 bg-black/40 animate-fade-in" onClick={kf.attemptClose} aria-hidden data-kf="veil" />
-      <div className="absolute inset-y-0 right-0 flex h-full w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3 lg:w-1/2"
+      <div className="absolute inset-y-0 right-0 flex h-full w-full flex-col bg-white shadow-2xl animate-sheet-in min-[1080px]:w-2/3"
         data-kf="panel" tabIndex={-1}>
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4" data-kf="head">
           <div className="min-w-0">

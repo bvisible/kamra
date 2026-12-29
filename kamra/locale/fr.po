@@ -9460,10 +9460,6 @@ msgstr "servi, non encaissé"
 msgid "Set the Meta App Secret: inbound WhatsApp messages are rejected until it is configured."
 msgstr "Renseignez le secret de l'app Meta : les messages WhatsApp reçus sont refusés tant qu'il n'est pas configuré."
 
-#: kamra/kamra/doctype/payment_gateway_settings/payment_gateway_settings.py
-msgid "Set the webhook secret (the same one entered on the gateway's webhook): payment confirmations are rejected until it is."
-msgstr "Renseignez le secret du webhook (le même que celui saisi chez le prestataire de paiement) : les confirmations de paiement sont refusées tant qu'il ne l'est pas."
-
 #: kamra/kamra/doctype/channel_manager_connection/channel_manager_connection.py
 #, python-brace-format
 msgid "Set the {0}: inbound bookings from {1} are rejected until it is configured."
@@ -11010,11 +11006,6 @@ msgstr "Envoi sortant échoué via {0} : {1}"
 msgid "owner released {0}"
 msgstr "{0} libérée par le propriétaire"
 
-#: kamra/owners.py
-#, python-brace-format
-msgid "Owner: {0} {1}→{2}"
-msgstr "Propriétaire : {0} {1}→{2}"
-
 #: kamra/payments.py
 #, python-brace-format
 msgid "Payment link {0} ({1}) is on the folio but not in the ledger: post it by hand"
@@ -11053,11 +11044,6 @@ msgstr "{0} nuitées passées, {1} non-présentations signalées, {2} arrivées 
 #, python-brace-format
 msgid "Promoted from waitlist{0}"
 msgstr "Retenu depuis la liste d'attente{0}"
-
-#: kamra/banquet.py
-#, python-brace-format
-msgid "Quote v{0} for {1}: {2} ({3} lines)"
-msgstr "Devis v{0} pour {1} : {2} ({3} lignes)"
 
 #: kamra/banquet_ops.py
 #, python-brace-format
@@ -11143,11 +11129,6 @@ msgstr "Type de chambre {0} → {1}, {2}"
 #, python-brace-format
 msgid "Room {0} to {1}: {2}"
 msgstr "Chambre {0} vers {1} : {2}"
-
-#: kamra/housekeeping.py
-#, python-brace-format
-msgid "Room {0}: {1} (owner {2})"
-msgstr "Chambre {0} : {1} (propriétaire {2})"
 
 #: kamra/golive.py
 #, python-brace-format
@@ -11296,11 +11277,6 @@ msgstr "{0} réservation {1} via {2}"
 
 #: kamra/banquet.py
 #, python-brace-format
-msgid "{0} closed out - {1} actual pax, {2} damages, {3} returned"
-msgstr "{0} clôturé - {1} personnes réelles, {2} dommages, {3} rendu(s)"
-
-#: kamra/banquet.py
-#, python-brace-format
 msgid "{0} closed out again after a reopen - {1} actual pax"
 msgstr "{0} clôturé de nouveau après une réouverture - {1} personnes réelles"
 
@@ -11328,11 +11304,6 @@ msgstr "{0} a refusé {1} {2} : {3}"
 #, python-brace-format
 msgid "{0} departed"
 msgstr "Départ de {0}"
-
-#: kamra/deposit.py
-#, python-brace-format
-msgid "{0} deposit refund {1}"
-msgstr "Caution remboursée : {1} ({0})"
 
 #: kamra/api.py
 #, python-brace-format
@@ -11464,11 +11435,6 @@ msgstr "{0} lu par Kamra Verify ; {1} rempli(s)"
 msgid "{0} received by payment link for {1}"
 msgstr "{0} reçu par lien de paiement pour {1}"
 
-#: kamra/pos_refunds.py
-#, python-brace-format
-msgid "{0} refunded ({1}) - {2}; approved by {3}"
-msgstr "{0} remboursé ({1}) - {2} ; approuvé par {3}"
-
 #: kamra/deposit.py
 #, python-brace-format
 msgid "{0} security deposit {1} held for {2}"
@@ -11588,11 +11554,6 @@ msgstr "Caution {0} par {1}"
 #, python-brace-format
 msgid "Refund {0} by {1}"
 msgstr "Remboursement {0} par {1}"
-
-#: kamra/inventory.py
-#, python-brace-format
-msgid "{0} {1} of {2} made at {3}"
-msgstr "{0} {1} de {2} effectué à {3}"
 
 #: kamra/neoffice_phrases.json
 #, python-brace-format
@@ -12279,3 +12240,3732 @@ msgstr "Total : {0}"
 msgctxt "NeoHotel"
 msgid "Room"
 msgstr "Chambre"
+
+#: kamra/api.py
+msgid "The picture could not be deleted. Try again."
+msgstr "La photo n'a pas pu être supprimée. Réessayez."
+
+#: kamra/bot_check.py
+msgid "Please complete the booking check and try again."
+msgstr "Veuillez passer la vérification de réservation, puis réessayer."
+
+#: kamra/extra_bed.py
+msgid "The number of children must be zero or more."
+msgstr "Le nombre d'enfants ne peut pas être négatif."
+
+#: kamra/extra_bed.py
+#, python-brace-format
+msgid "There can't be more extra beds than guests above the {0} the room price includes."
+msgstr "Il ne peut pas y avoir plus de lits supplémentaires que de personnes au-delà des {0} comprises dans le prix de la chambre."
+
+#: kamra/guest_documents.py
+msgid "Your role can't delete an ID picture. Ask a Hotel Admin."
+msgstr "Votre rôle ne permet pas de supprimer une photo de pièce d'identité. Demandez à un administrateur de l'hôtel."
+
+#: kamra/kamra/doctype/ai_assistant_settings/ai_assistant_settings.py
+msgid "Paste the API key for the new provider. The saved key is only sent to the provider it was saved for."
+msgstr "Collez la clé API du nouveau fournisseur. La clé enregistrée n'est envoyée qu'au fournisseur pour lequel elle a été enregistrée."
+
+#: kamra/kamra/doctype/banquet_menu/banquet_menu.py
+msgid "That dish belongs to another property."
+msgstr "Ce plat appartient à un autre hôtel."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+msgid "Give the booking source a name."
+msgstr "Donnez un nom à l'origine de réservation."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "{0} is a name Kamra already uses. Pick another one."
+msgstr "{0} est déjà utilisé dans NeoHôtel. Choisissez un autre nom."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "{0} is already in the list."
+msgstr "{0} est déjà dans la liste."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+msgid "Commission must be between 0 and 100%."
+msgstr "La commission doit être comprise entre 0 et 100 %."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "{0} is built in, so its name and type can't be changed. You can hide it instead."
+msgstr "{0} est intégré : son nom et son type ne peuvent pas être modifiés. Vous pouvez le masquer à la place."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "{0} already has bookings, so its type can't be changed."
+msgstr "{0} a déjà des réservations : son type ne peut plus être modifié."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "The account {0} is switched off. Pick another one."
+msgstr "Le compte {0} est désactivé. Choisissez-en un autre."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "The account {0} is not on credit. Tick \"Credit allowed\" on it first."
+msgstr "Le compte {0} n'est pas à crédit. Cochez d'abord « Crédit autorisé » sur ce compte."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "{0} is built in. Hide it instead."
+msgstr "{0} est intégré. Masquez-le à la place."
+
+#: kamra/kamra/doctype/booking_source/booking_source.py
+#, python-brace-format
+msgid "{0} already has bookings. Hide it instead, so they keep their source."
+msgstr "{0} a déjà des réservations. Masquez-le plutôt, pour qu'elles gardent leur origine."
+
+#: kamra/localization/fiscal.py
+#, python-brace-format
+msgid "Unknown fiscal event: {0}"
+msgstr "Événement fiscal inconnu : {0}"
+
+#: kamra/localization/mercado_pago.py
+msgid "The Mercado Pago access token is required for live payment links."
+msgstr "Le jeton d'accès Mercado Pago est requis pour les liens de paiement en direct."
+
+#: kamra/localization/mercado_pago.py
+msgid "Add the Mercado Pago webhook secret in Settings, Payments first: without it a paid link cannot be posted to the bill."
+msgstr "Ajoutez d'abord le secret du webhook Mercado Pago dans Paramètres, Paiements : sans lui, un lien payé ne peut pas être passé sur la note."
+
+#: kamra/localization/mercado_pago.py
+#, python-brace-format
+msgid "Mercado Pago can only report payments to a public https address. This site is at {0}."
+msgstr "Mercado Pago ne peut signaler les paiements qu'à une adresse https publique. Ce site est à {0}."
+
+#: kamra/localization/mercado_pago.py
+msgid "Mercado Pago needs the guest's email to make a payment link. Add it to the guest profile."
+msgstr "Mercado Pago a besoin de l'e-mail du client pour créer un lien de paiement. Ajoutez-le à la fiche du client."
+
+#: kamra/localization/mercado_pago.py
+msgid "Mercado Pago could not be reached, please try again."
+msgstr "Mercado Pago est injoignable, veuillez réessayer."
+
+#: kamra/localization/mercado_pago.py
+#, python-brace-format
+msgid "Mercado Pago refused the payment link: {0}"
+msgstr "Mercado Pago a refusé le lien de paiement : {0}"
+
+#: kamra/localization/mercado_pago.py
+#, python-brace-format
+msgid "This Mercado Pago account charges in {0}, but the bill is in {1}."
+msgstr "Ce compte Mercado Pago encaisse en {0}, mais la note est en {1}."
+
+#: kamra/public_api.py
+#, python-brace-format
+msgid "Unknown gender {0}."
+msgstr "Sexe inconnu : {0}."
+
+#: kamra/public_api.py
+msgid "Please check the date of birth."
+msgstr "Veuillez vérifier la date de naissance."
+
+#: kamra/public_api.py
+msgid "The signature didn't come through. Please sign again."
+msgstr "La signature n'a pas été reçue. Veuillez signer à nouveau."
+
+#: kamra/public_api.py
+msgid "Please fill in gender, date of birth, nationality and address for each guest."
+msgstr "Veuillez indiquer le sexe, la date de naissance, la nationalité et l'adresse de chaque client."
+
+#: kamra/public_api.py
+msgid "Invalid list of people."
+msgstr "Liste de personnes invalide."
+
+#: kamra/public_api.py
+#, python-brace-format
+msgid "This booking is for {0} people. Please ask the hotel to change the booking before adding more."
+msgstr "Cette réservation concerne {0} personnes. Demandez à l'hôtel de modifier la réservation avant d'en ajouter."
+
+#: kamra/settings.py
+#, python-brace-format
+msgid "{0} is too long."
+msgstr "{0} est trop long."
+
+#: kamra/neoffice_phrases.json
+msgid "TrustedRouter: routes to the model you selected; that upstream provider processes messages and tool results under its terms and region."
+msgstr "TrustedRouter : achemine vers le modèle choisi ; ce fournisseur en amont traite les messages et les résultats d'outils selon ses conditions et sa région."
+
+#: kamra/neoffice_phrases.json
+msgid "Set the webhook secret (the same one the gateway's webhook uses): payment confirmations are rejected until it is."
+msgstr "Définissez le secret du webhook (le même que celui qu'utilise le webhook de la passerelle) : les confirmations de paiement sont refusées tant qu'il n'est pas défini."
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Cancel {0} · {1} · {2} · unpaid hold released"
+msgstr "Annulation {0} · {1} · {2} · option non payée libérée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Cancel {0} · {1} · {2} · fee waived"
+msgstr "Annulation {0} · {1} · {2} · frais offerts"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Cancel {0} · {1} · {2} · one night charged"
+msgstr "Annulation {0} · {1} · {2} · une nuit débitée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} extra beds - Room {1}"
+msgstr "{0} lits supplémentaires - chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} extra beds"
+msgstr "{0} lits supplémentaires"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Extra bed - Room {0}"
+msgstr "Lit supplémentaire - chambre {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Extra bed no longer needed - Room {0}"
+msgstr "Lit supplémentaire non nécessaire - chambre {0}"
+
+#: kamra/neoffice_phrases.json
+msgid "Extra bed no longer needed"
+msgstr "Lit supplémentaire non nécessaire"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Extra bed for an arrival today, room not chosen yet - {0}"
+msgstr "Lit supplémentaire pour une arrivée aujourd'hui, chambre pas encore choisie - {0}"
+
+#: kamra/neoffice_phrases.json
+msgid "A new API key; the old one stopped working"
+msgstr "Nouvelle clé API ; l'ancienne ne fonctionne plus"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: {1} → Confirmed, total {2}"
+msgstr "{0} : {1} → confirmé, total {2}"
+
+#: kamra/neoffice_phrases.json
+msgid "Photo or video removed"
+msgstr "Photo ou vidéo supprimée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} took {1}, room {2}"
+msgstr "{0} a pris {1}, chambre {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} accepted {1}, room {2}"
+msgstr "{0} a accepté {1}, chambre {2}"
+
+#: kamra/neoffice_phrases.json
+msgid "Details of the guests in the room updated"
+msgstr "Informations des clients de la chambre mises à jour"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} bill opened for {1}"
+msgstr "Note {0} ouverte pour {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Empty {0} bill {1} deleted"
+msgstr "Note {0} vide {1} supprimée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Group bill opened for {0}"
+msgstr "Note de groupe ouverte pour {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: new charges go to the room's own bill"
+msgstr "{0} : les nouveaux débits vont sur la note propre de la chambre"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: new charges go to the main room's bill"
+msgstr "{0} : les nouveaux débits vont sur la note de la chambre principale"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Interim invoice {0}; the stay goes on with {1}"
+msgstr "Facture intermédiaire {0} ; le séjour continue avec {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "ID picture of {0} deleted"
+msgstr "Photo de pièce d'identité de {0} supprimée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "ID picture of occupant {0} deleted"
+msgstr "Photo de pièce d'identité de l'occupant {0} supprimée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Photo of occupant {0} deleted"
+msgstr "Photo de l'occupant {0} supprimée"
+
+#: kamra/neoffice_phrases.json
+msgid "Proof of address"
+msgstr "Justificatif de domicile"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: arrival {1}, departure {2}"
+msgstr "{0} : arrivée {1}, départ {2}"
+
+#: kamra/neoffice_phrases.json
+msgid "Set a new cashier PIN of their own"
+msgstr "Nouveau code PIN de caisse personnel défini"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: room {1}"
+msgstr "{0} : chambre {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Quote v{0} for {1}: {2} ({3} lines){4}"
+msgstr "Devis v{0} pour {1} : {2} ({3} lignes){4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} closed out - {1} actual pax, {2} damages, {3} returned{4}"
+msgstr "{0} clôturé - {1} personnes réelles, {2} dommages, {3} rendu(s){4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} dish(es): {1}"
+msgstr "{0} plat(s) : {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: opening float {1}"
+msgstr "{0} : fonds de caisse d'ouverture {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: counted {1}, expected {2}, difference {3}{4}"
+msgstr "{0} : compté {1}, attendu {2}, écart {3}{4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} paid out{1}"
+msgstr "{0} sorti de la caisse{1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} dropped to {1}"
+msgstr "{0} versé dans {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} to {1} ({2})"
+msgstr "{0} à {1} ({2})"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Petty cash float {0} → {1}"
+msgstr "Fonds de petite caisse {0} → {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} from {1} received in {2}"
+msgstr "{0} de {1} reçus en {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} taken to the bank{1}"
+msgstr "{0} porté à la banque{1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: difference {1} approved{2}"
+msgstr "{0} : écart {1} approuvé{2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} new, {1} updated, {2} not matched"
+msgstr "{0} nouveaux, {1} mis à jour, {2} non rapprochés"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} deposit refund {1}{2}"
+msgstr "Caution remboursée : {1} ({0}){2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: became {1}"
+msgstr "{0} : devenue la réservation {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: {1}, {2} guest(s), {3}{4}"
+msgstr "{0} : {1}, {2} client(s), {3}{4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} {1} on floor {2}: {3}{4}"
+msgstr "{0} {1} à l'étage {2} : {3}{4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Voided {0} {1} {2} - {3}"
+msgstr "Annulé : {0} {1} {2} - {3}"
+
+#: kamra/neoffice_phrases.json
+msgid "Photo deleted from the guest's profile"
+msgstr "Photo supprimée de la fiche du client"
+
+#: kamra/neoffice_phrases.json
+msgid "ID picture deleted from the guest's profile"
+msgstr "Photo de pièce d'identité supprimée de la fiche du client"
+
+#: kamra/neoffice_phrases.json
+msgid "Address proof deleted from the guest's profile"
+msgstr "Justificatif de domicile supprimé de la fiche du client"
+
+#: kamra/neoffice_phrases.json
+msgid "Visa picture deleted from the guest's profile"
+msgstr "Photo du visa supprimée de la fiche du client"
+
+#: kamra/neoffice_phrases.json
+msgid "Draft reply to a guest review saved"
+msgstr "Brouillon de réponse à un avis client enregistré"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Message sent to the guest of booking {0}"
+msgstr "Message envoyé au client de la réservation {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: ordering by QR code on"
+msgstr "{0} : commande par QR code activée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: ordering by QR code off"
+msgstr "{0} : commande par QR code désactivée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}; total {1}"
+msgstr "{0} ; total {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}; total {1}{2}"
+msgstr "{0} ; total {1}{2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Message to a guest approved: {0}"
+msgstr "Message à un client approuvé : {0}"
+
+#: kamra/neoffice_phrases.json
+msgid "Message to a guest not sent"
+msgstr "Message à un client non envoyé"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Room {0}: {1} (owner {2}){3}"
+msgstr "Chambre {0} : {1} (responsable {2}){3}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Room {0}: {1} ticked"
+msgstr "Chambre {0} : {1} coché"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Room {0}: {1} unticked"
+msgstr "Chambre {0} : {1} décoché"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} {1} of {2} made at {3}{4}"
+msgstr "{0} {1} de {2} effectué à {3}{4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: low-stock level {1} → {2}"
+msgstr "{0} : seuil de stock bas {1} → {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} new, {1} updated"
+msgstr "{0} nouveaux, {1} mis à jour"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: {1} night(s) charged in advance, {2} to {3}, {4}"
+msgstr "{0} : {1} nuit(s) débitée(s) d'avance, du {2} au {3}, {4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Proforma {0}: total {1}{2}"
+msgstr "Proforma {0} : total {1}{2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Credit note {0} on invoice {1}: {2}"
+msgstr "Avoir {0} sur la facture {1} : {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}{1}, print {2}"
+msgstr "{0}{1}, tirage {2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Buy {0} {1} at {2}: {3}"
+msgstr "Achat de {0} {1} au taux de {2} : {3}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Sell {0} {1} at {2}: {3}"
+msgstr "Vente de {0} {1} au taux de {2} : {3}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} reports {1} paid for {2}, but it was not posted: the notice does not match this hotel's payment gateway settings. Check Settings, Payments and post it by hand"
+msgstr "{0} signale {1} payé pour {2}, mais il n'a pas été passé : l'avis ne correspond pas aux réglages de la passerelle de paiement de cet hôtel. Vérifiez dans Paramètres, Paiements et passez-le à la main"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} reports {1} partly refunded. Record the refund on the bill if it is not there yet"
+msgstr "{0} signale {1} partiellement remboursé. Enregistrez le remboursement sur la note s'il n'y figure pas encore"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Owner: {0} {1}→{2}{3}"
+msgstr "Propriétaire : {0} {1}→{2}{3}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "bill to go on room {0}"
+msgstr "note à reporter sur la chambre {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} moved to a new bill {1}{2}"
+msgstr "{0} déplacé sur une nouvelle note {1}{2}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: added {1}; total {2}"
+msgstr "{0} : ajouté {1} ; total {2}"
+
+#: kamra/neoffice_phrases.json
+msgid "order confirmed"
+msgstr "commande confirmée"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "waiter {0} → {1}"
+msgstr "serveur {0} → {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: waiter {1} on the list"
+msgstr "{0} : serveur {1} dans la liste"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: waiter {1} taken off the list"
+msgstr "{0} : serveur {1} retiré de la liste"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} paid by {1}"
+msgstr "{0} payé par {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "complimentary, authorised by {0}"
+msgstr "offert, autorisé par {0}"
+
+#: kamra/neoffice_phrases.json
+msgid "no longer complimentary"
+msgstr "n'est plus offert"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} refused to cancel the bill, asked for because: {1}"
+msgstr "{0} a refusé l'annulation de la note, demandée parce que : {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} refused to void a line, asked for because: {1}"
+msgstr "{0} a refusé l'annulation d'une ligne, demandée parce que : {1}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} taken off before the kitchen had it"
+msgstr "{0} retiré avant que la cuisine ne le reçoive"
+
+#: kamra/neoffice_phrases.json
+msgid "guest taken off the bill"
+msgstr "client retiré de la note"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "bill for {0}"
+msgstr "note pour {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} refunded ({1}) - {2}{3}; approved by {4}"
+msgstr "{0} remboursé ({1}) - {2}{3} ; approuvé par {4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: {1} to {2}, {3} {4}{5}"
+msgstr "{0} : {1} jusqu'au {2}, {3} {4}{5}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0}: {1}{2}, runs to {3}{4}"
+msgstr "{0} : {1}{2}, jusqu'au {3}{4}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} × {1} in {2} room(s): {3}"
+msgstr "{0} × {1} dans {2} chambre(s) : {3}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Room {0} taken off the room items sheet"
+msgstr "Chambre {0} retirée de la feuille des articles de chambre"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "Room {0} to be checked before check-out"
+msgstr "Chambre {0} à contrôler avant le départ"
+
+#: kamra/neoffice_phrases.json
+msgid "WhatsApp message sent to a guest"
+msgstr "Message WhatsApp envoyé à un client"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid ". Note: {0}"
+msgstr ". Remarque : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid ". Reason: {0}"
+msgstr ". Motif : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid ". Damage: {0}"
+msgstr ". Dommage : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid ". Short: {0}"
+msgstr ". Manque : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid " to {0}"
+msgstr " à {0}"
+
+#: kamra/neoffice_phrases.json
+msgid " and paid"
+msgstr " et payé"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid " and {0} more"
+msgstr " et {0} de plus"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid " (one of {0} bills)"
+msgstr " (une des {0} notes)"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid ", {0} day(s)"
+msgstr ", {0} jour(s)"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid ", discount {0}"
+msgstr ", remise {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "; on {0} dish(es)"
+msgstr " ; sur {0} plat(s)"
+
+#: kamra/neoffice_phrases.json
+msgid "not set"
+msgstr "non fixée"
+
+#: kamra/neoffice_phrases.json
+msgid "the safe"
+msgstr "le coffre"
+
+#: kamra/neoffice_phrases.json
+msgid "the room's own bill"
+msgstr "la note propre de la chambre"
+
+#: kamra/neoffice_phrases.json
+msgid "the main room's bill"
+msgstr "la note de la chambre principale"
+
+#: kamra/neoffice_phrases.json
+msgid "on the list"
+msgstr "dans la liste"
+
+#: kamra/neoffice_phrases.json
+msgid "taken off the list"
+msgstr "retiré de la liste"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgid "{0} changed"
+msgstr "{0} : modifié"
+
+#: kamra/custom_reports.py
+#, python-brace-format
+msgid "{0}, {1} to {2}, to {3} address(es)"
+msgstr "{0}, {1} à {2}, à {3} adresse(s)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Engine"
+msgstr "Moteur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Risk"
+msgstr "Risque"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Confidence"
+msgstr "Confiance"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Source rows"
+msgstr "Lignes sources"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Inputs (JSON)"
+msgstr "Entrées (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Recommendation (JSON)"
+msgstr "Recommandation (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Outcome (JSON)"
+msgstr "Résultat (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Reverse payload (JSON)"
+msgstr "Données d'annulation (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Action log"
+msgstr "Journal des actions"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Decided by"
+msgstr "Décidé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Decided at"
+msgstr "Décidé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "API Key"
+msgstr "Clé API"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Instructions"
+msgstr "Instructions supplémentaires"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "City Ledger Account"
+msgstr "Compte débiteur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Tax Rate"
+msgstr "Taux de TVA"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Requested By"
+msgstr "Demandé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Requested On"
+msgstr "Demandé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Decided By"
+msgstr "Décidé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Decided On"
+msgstr "Décidé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Decision Note"
+msgstr "Note de décision"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Event Type"
+msgstr "Type d'événement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Dish Name"
+msgstr "Nom du plat"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Course Type"
+msgstr "Type de service"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Food Type"
+msgstr "Type d'aliment"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Portion Per Pax"
+msgstr "Portion par personne"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Recipe"
+msgstr "Recette"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Template Name"
+msgstr "Nom du modèle"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Usual Hall"
+msgstr "Salle habituelle"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Lines"
+msgstr "Lignes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Due Date"
+msgstr "Date d'échéance"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Menu Name"
+msgstr "Nom du menu"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Menu Code"
+msgstr "Code du menu"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Meal Period"
+msgstr "Période de repas"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Service Style"
+msgstr "Style de service"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Rate / Pax"
+msgstr "Tarif / personne"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Minimum Pax"
+msgstr "Nombre minimum de personnes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Rates Include Tax"
+msgstr "Tarifs TTC"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Dishes Offered"
+msgstr "Plats proposés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Exclusions"
+msgstr "Exclusions"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Package Name"
+msgstr "Nom du forfait"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Units Owned"
+msgstr "Logements possédés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cost Rate"
+msgstr "Tarif de coût"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "On Pack List"
+msgstr "Sur la liste de préparation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booking source"
+msgstr "Origine de la réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "AR account"
+msgstr "Compte débiteur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Days Before Arrival"
+msgstr "Jours avant l'arrivée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Discount Type"
+msgstr "Type de remise"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Grand Total"
+msgstr "Total général"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cancelled On"
+msgstr "Annulée le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "From Session"
+msgstr "Depuis la session"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "From Terminal"
+msgstr "Depuis le poste"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "To Terminal"
+msgstr "Vers le poste"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Requested At"
+msgstr "Demandé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Received By"
+msgstr "Reçu par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Received At"
+msgstr "Reçu le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cashier ID"
+msgstr "Identifiant du caissier"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Floating Cashier"
+msgstr "Caissier volant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Max Cash Refund"
+msgstr "Remboursement espèces maximum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Allowed Payment Modes"
+msgstr "Modes de paiement autorisés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "PIN"
+msgstr "Code PIN"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Failed Attempts"
+msgstr "Tentatives échouées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Locked Until"
+msgstr "Bloqué jusqu'au"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Must Reset"
+msgstr "Réinitialisation obligatoire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Terminal"
+msgstr "Poste de caisse"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Opening Float"
+msgstr "Fonds de caisse d'ouverture"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Counted Cash"
+msgstr "Espèces comptées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Close Notes"
+msgstr "Notes de clôture"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cashier Terminal"
+msgstr "Poste de caisse"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Terminal Name"
+msgstr "Nom du poste"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Default Opening Float"
+msgstr "Fonds de caisse d'ouverture par défaut"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Bill Printer"
+msgstr "Imprimante des notes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Posted By"
+msgstr "Comptabilisé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Posted At"
+msgstr "Comptabilisé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "API Username"
+msgstr "Nom d'utilisateur API"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "API Key / Password"
+msgstr "Clé API / mot de passe"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Provider's Property ID"
+msgstr "ID de l'hôtel chez le prestataire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "PMS Slug"
+msgstr "Identifiant du PMS"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "API Endpoint Override"
+msgstr "Adresse API personnalisée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Webhook Secret"
+msgstr "Secret du webhook"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Phone Number"
+msgstr "Numéro de téléphone"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "External Account ID"
+msgstr "ID du compte externe"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Inbound Webhook Secret"
+msgstr "Secret du webhook entrant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Outbound URL"
+msgstr "URL sortante"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Provider Credentials"
+msgstr "Identifiants du prestataire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "App Secret"
+msgstr "Secret de l'application"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Template Language Code"
+msgstr "Code de langue du modèle"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Provider Room ID"
+msgstr "ID de la chambre chez le prestataire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Provider Rate Plan ID"
+msgstr "ID du plan tarifaire chez le prestataire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Account Number"
+msgstr "Numéro de compte"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Billing Address"
+msgstr "Adresse de facturation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Credit Limit"
+msgstr "Plafond de crédit"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Use Property Default Credit Days"
+msgstr "Utiliser le délai de paiement de l'hôtel"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Credit Days"
+msgstr "Délai de paiement (jours)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Restricted Reason"
+msgstr "Motif de restriction"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Posting Date"
+msgstr "Date de comptabilisation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Received On"
+msgstr "Reçu le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Company Name"
+msgstr "Nom de la société"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Contact Name"
+msgstr "Nom du contact"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Contact Phone"
+msgstr "Téléphone du contact"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Contact Email"
+msgstr "E-mail du contact"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Negotiated Rate Plan"
+msgstr "Plan tarifaire négocié"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Credit Allowed"
+msgstr "Crédit autorisé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Billing Rules"
+msgstr "Règles de facturation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Original Invoice"
+msgstr "Facture d'origine"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Issue Date"
+msgstr "Date d'émission"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Tax Amount"
+msgstr "Montant de TVA"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Issued By"
+msgstr "Émis par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Total Revenue"
+msgstr "Chiffre d'affaires total"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "AR Balance"
+msgstr "Solde des créances"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Voucher Code"
+msgstr "Code du bon"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Valid From"
+msgstr "Valable à partir du"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Valid To"
+msgstr "Valable jusqu'au"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Min Nights"
+msgstr "Nuits minimum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Max Uses"
+msgstr "Utilisations maximum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Rate Date"
+msgstr "Date du cours"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Buy Rate"
+msgstr "Cours d'achat"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Sell Rate"
+msgstr "Cours de vente"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "FX Service Tax %"
+msgstr "Taxe sur le service de change %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Per-Txn Limit"
+msgstr "Plafond par opération"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "FX Amount"
+msgstr "Montant en devises"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Local Amount"
+msgstr "Montant en monnaie locale"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Service Tax"
+msgstr "Taxe sur le service"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Experience Name"
+msgstr "Nom de l'expérience"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Posts As"
+msgstr "Passe sur la note comme"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Image Url"
+msgstr "URL de l'image"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Show On Booking Page"
+msgstr "Afficher sur la page de réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Places per Session"
+msgstr "Places par session"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Child Price"
+msgstr "Prix enfant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Children Go Free"
+msgstr "Enfants gratuits"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Free Cancellation (hours before)"
+msgstr "Annulation gratuite (heures avant)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Late Cancellation and No-show Fee"
+msgstr "Frais d'annulation tardive et de non-présentation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Operator Commission"
+msgstr "Commission de l'opérateur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Guest Name"
+msgstr "Nom du client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Payment Mode"
+msgstr "Mode de paiement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cancellation Fee"
+msgstr "Frais d'annulation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booked From"
+msgstr "Réservé depuis"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Operator"
+msgstr "Opérateur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Meeting Point"
+msgstr "Point de rendez-vous"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Folio Type"
+msgstr "Type de note"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Payment Link ID"
+msgstr "ID du lien de paiement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Reversal Of"
+msgstr "Annulation de"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Source DocType"
+msgstr "Type de document source"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Source Name"
+msgstr "Nom de la source"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Document"
+msgstr "Document"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Printed On"
+msgstr "Imprimé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Printed By"
+msgstr "Imprimé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Group Name"
+msgstr "Nom du groupe"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Group Type"
+msgstr "Type de groupe"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Main Room"
+msgstr "Chambre principale"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Main Room Pays"
+msgstr "La chambre principale paie"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Check In Date"
+msgstr "Date d'arrivée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Check Out Date"
+msgstr "Date de départ"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Block Cutoff Date"
+msgstr "Date limite du bloc"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Allowed Shortfall %"
+msgstr "Réduction tolérée du bloc %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Deposit Due"
+msgstr "Acompte dû"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Event (Venue Booking)"
+msgstr "Événement (réservation de salle)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Blocked Rooms"
+msgstr "Chambres bloquées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "First Name"
+msgstr "Prénom"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Last Name"
+msgstr "Nom"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Id Type"
+msgstr "Type de pièce d'identité"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Id Number"
+msgstr "Numéro de pièce d'identité"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "ID Place of Issue"
+msgstr "Lieu de délivrance de la pièce"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "ID Date of Issue"
+msgstr "Date de délivrance de la pièce"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "ID Date of Expiry"
+msgstr "Date d'expiration de la pièce"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Guest Notes"
+msgstr "Notes sur le client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Blacklist Reason"
+msgstr "Motif de la liste noire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Postcode"
+msgstr "Code postal"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "ID Document"
+msgstr "Document d'identité"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Address Proof"
+msgstr "Justificatif de domicile"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Visa Type"
+msgstr "Type de visa"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Visa Number"
+msgstr "Numéro de visa"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Visa Valid Until"
+msgstr "Visa valable jusqu'au"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Visa Document"
+msgstr "Document de visa"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Guest Category"
+msgstr "Catégorie de client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Date of Birth"
+msgstr "Date de naissance"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Allowance Serial"
+msgstr "Numéro de série du geste commercial"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Recipient"
+msgstr "Destinataire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Reply status"
+msgstr "Statut de la réponse"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Start Date"
+msgstr "Date de début"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "End Date"
+msgstr "Date de fin"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Night Rate %"
+msgstr "Tarif de la nuit supplémentaire %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Night Fixed Override"
+msgstr "Prix fixe de la nuit supplémentaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Package Rate 1 Pax"
+msgstr "Tarif du forfait pour 1 personne"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Package Rate 2 Pax (Base)"
+msgstr "Tarif du forfait pour 2 personnes (de base)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Package Rate 3 Pax"
+msgstr "Tarif du forfait pour 3 personnes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Package Rate 4 Pax"
+msgstr "Tarif du forfait pour 4 personnes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Package Rate 5 Pax"
+msgstr "Tarif du forfait pour 5 personnes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Adult Package Rate"
+msgstr "Tarif du forfait par adulte supplémentaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Child Package Rate"
+msgstr "Tarif du forfait par enfant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Flyer / Promo Image"
+msgstr "Image du flyer / de la promotion"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Advance Deposit %"
+msgstr "Acompte à la réservation %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Non-Refundable"
+msgstr "Non remboursable"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Interested in"
+msgstr "Intéressé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Internal Notes"
+msgstr "Notes internes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Integration key"
+msgstr "Clé d'intégration"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Request status"
+msgstr "Statut de la demande"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Integration"
+msgstr "Intégration"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Asked by"
+msgstr "Demandé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Urgency"
+msgstr "Urgence"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Would pay"
+msgstr "Prêt à payer"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Task Type"
+msgstr "Type de tâche"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Assigned To"
+msgstr "Attribué à"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Assignment"
+msgstr "Attribution"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Due By"
+msgstr "À faire avant le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Checklist ticked"
+msgstr "Étapes cochées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "When Occupancy ≥ %"
+msgstr "Quand le taux d'occupation ≥ %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Premium %"
+msgstr "Majoration %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hurdle (Min Sell Rate)"
+msgstr "Tarif plancher (tarif de vente minimum)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cost / Unit"
+msgstr "Coût unitaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "On Hand"
+msgstr "En stock"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Par Level"
+msgstr "Niveau de réassort"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booked By"
+msgstr "Réservé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booker Phone"
+msgstr "Téléphone du réservant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hub URL"
+msgstr "URL du hub"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Shared with property"
+msgstr "Partagé avec l'hôtel"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Columns JSON"
+msgstr "Colonnes (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Filters JSON"
+msgstr "Filtres (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Group By JSON"
+msgstr "Regrouper par (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Sort JSON"
+msgstr "Tri (JSON)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Send at"
+msgstr "Envoyer à"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Recipients"
+msgstr "Destinataires"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Routes"
+msgstr "Postes desservis"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Prints KOTs"
+msgstr "Imprime les KOT"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Prints Bills"
+msgstr "Imprime les notes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Order Type"
+msgstr "Type de commande"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "House Item"
+msgstr "Article de la maison"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Complimentary (no charge)"
+msgstr "Offert (sans frais)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Express Rate"
+msgstr "Tarif express"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Item Description"
+msgstr "Description de l'article"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Found In Room"
+msgstr "Trouvé dans la chambre"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Found On"
+msgstr "Trouvé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Found By"
+msgstr "Trouvé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Returned On"
+msgstr "Rendu le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Client ID"
+msgstr "ID client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Client Name"
+msgstr "Nom du client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Token Auth Method"
+msgstr "Méthode d'authentification du jeton"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Redirect URIs"
+msgstr "URI de redirection"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Grant Types"
+msgstr "Types d'autorisation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Issued At"
+msgstr "Émis le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Redirect URI"
+msgstr "URI de redirection"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Scope"
+msgstr "Portée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Code Hash"
+msgstr "Empreinte du code"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Code Challenge"
+msgstr "Code Challenge"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Code Expires"
+msgstr "Code expire le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Access Token Hash"
+msgstr "Empreinte du jeton d'accès"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Refresh Token Hash"
+msgstr "Empreinte du jeton de rafraîchissement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Access Expires"
+msgstr "Accès expire le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Refresh Expires"
+msgstr "Rafraîchissement expire le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Revoked"
+msgstr "Révoqué"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Price Per Adult"
+msgstr "Prix par adulte"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Price Per Child"
+msgstr "Prix par enfant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Is Default"
+msgstr "Par défaut"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Is Alcohol"
+msgstr "Alcool"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Prep Station"
+msgstr "Poste de préparation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Choice groups"
+msgstr "Groupes de choix"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Uses"
+msgstr "Utilisations"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Started At"
+msgstr "Commencée le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Finished At"
+msgstr "Terminée le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Night Audit Run"
+msgstr "Clôture du jour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Notes for the Manager"
+msgstr "Notes pour le responsable"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Single Occupancy Price"
+msgstr "Prix en occupation simple"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Adult Price"
+msgstr "Prix par adulte supplémentaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Endpoint URL"
+msgstr "URL du point de terminaison"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Test Mode"
+msgstr "Mode test"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Key ID"
+msgstr "ID de la clé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Key Secret"
+msgstr "Secret de la clé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Name shown"
+msgstr "Nom affiché"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "SIP password"
+msgstr "Mot de passe SIP"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Ring"
+msgstr "Sonnerie"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Rings"
+msgstr "Fait sonner"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "First period (seconds)"
+msgstr "Première période (secondes)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Then charge every (seconds)"
+msgstr "Puis facturer toutes les (secondes)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Endpoint options"
+msgstr "Options du point de terminaison"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Guest Allergy"
+msgstr "Allergie du client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Discount Reason"
+msgstr "Motif de la remise"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Customer Phone"
+msgstr "Téléphone du client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Delivery Address"
+msgstr "Adresse de livraison"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "No Charge (NC)"
+msgstr "Sans frais (NC)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "NC Authorized By"
+msgstr "NC autorisé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "NC Reference"
+msgstr "Référence NC"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Outlet Name"
+msgstr "Nom du point de vente"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Outlet Type"
+msgstr "Type de point de vente"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Levy Name"
+msgstr "Nom de la taxe de séjour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Levy Amount %"
+msgstr "Montant de la taxe de séjour %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Receipt Logo"
+msgstr "Logo du ticket"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Receipt Design"
+msgstr "Mise en page du ticket"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Print Barcode"
+msgstr "Imprimer le code-barres"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Reserved At"
+msgstr "Réservée pour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Party Size"
+msgstr "Nombre de personnes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Generated On"
+msgstr "Généré le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Generated By"
+msgstr "Généré par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Short Code"
+msgstr "Code court"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Property Kind"
+msgstr "Type d'établissement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pincode"
+msgstr "Code postal"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Timezone"
+msgstr "Fuseau horaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Check in Arrivals Automatically"
+msgstr "Enregistrer les arrivées automatiquement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Check out Departures Automatically"
+msgstr "Enregistrer les départs automatiquement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Minimum Stay Nights"
+msgstr "Nuits de séjour minimum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booking Mode"
+msgstr "Mode de réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hold Window (minutes)"
+msgstr "Durée de l'option (minutes)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cleaning Fee Taxable"
+msgstr "Frais de ménage soumis à la TVA"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Levy %"
+msgstr "Taxe de séjour %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Levy at most (nights)"
+msgstr "Taxe de séjour au maximum (nuits)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "VAT / tax applies to the levy"
+msgstr "La TVA s'applique à la taxe de séjour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Default company billing"
+msgstr "Facturation par défaut à la société"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Access Instructions"
+msgstr "Instructions d'accès"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Require Pre-check-in for Access"
+msgstr "Exiger le pré-enregistrement pour l'accès"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hourly View Start"
+msgstr "Début de la vue horaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hourly View End"
+msgstr "Fin de la vue horaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Auto-send self check-in links to arrivals"
+msgstr "Envoyer automatiquement les liens d'enregistrement en ligne aux arrivées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Permit / Registration ID"
+msgstr "Numéro d'autorisation ou d'enregistrement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Invoice Footer"
+msgstr "Pied de page de la facture"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Locale"
+msgstr "Langue et région"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Room GST Mode"
+msgstr "Calcul de la TVA des chambres"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Slab Threshold (₹/night)"
+msgstr "Seuil du palier par nuit"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "GST at/below threshold"
+msgstr "TVA jusqu'au seuil"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "GST above threshold"
+msgstr "TVA au-dessus du seuil"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "No Tax"
+msgstr "Sans TVA"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Modules In Use"
+msgstr "Modules utilisés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booking Engine Enabled"
+msgstr "Moteur de réservation activé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booking Payment"
+msgstr "Paiement de la réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Advance %"
+msgstr "Acompte %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Registration Fee"
+msgstr "Frais de dossier"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Petty cash float"
+msgstr "Fonds de caisse (petite caisse)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Description (public)"
+msgstr "Description (publique)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hero Image"
+msgstr "Image principale"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Property Amenities (public)"
+msgstr "Équipements de l'hôtel (public)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booking Page Accent"
+msgstr "Couleur d'accent de la page de réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "ID Retention"
+msgstr "Conservation des pièces d'identité"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Erase guest data after (months)"
+msgstr "Effacer les données du client après (mois)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Clear message text after (days)"
+msgstr "Effacer le texte des messages après (jours)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Privacy contact (Grievance Officer)"
+msgstr "Contact pour la vie privée (délégué à la protection des données)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Sell Message"
+msgstr "Message de vente"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Free Cancellation (days before arrival)"
+msgstr "Annulation gratuite (jours avant l'arrivée)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Late Cancellation Fee"
+msgstr "Frais d'annulation tardive"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cancellation Tiers"
+msgstr "Paliers d'annulation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "No-show Charge"
+msgstr "Frais de non-présentation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "No-show Timing"
+msgstr "Moment de la non-présentation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Protect Late Arrivals"
+msgstr "Protéger les arrivées tardives"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Waive No-show Fee for OTA Bookings"
+msgstr "Renoncer aux frais de non-présentation pour les réservations OTA"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "No-show Credit Default"
+msgstr "Crédit par défaut en cas de non-présentation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Release Non-guaranteed Arrivals At"
+msgstr "Libérer les arrivées non garanties à"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Deposit %"
+msgstr "Acompte %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pets Allowed"
+msgstr "Animaux acceptés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pet Charge Basis"
+msgstr "Base de facturation des animaux"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "FAQs"
+msgstr "FAQ"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booking Engine Language"
+msgstr "Langue du moteur de réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "OG Image"
+msgstr "Image OG"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Page Slug"
+msgstr "Identifiant de la page"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "GA4 Measurement ID"
+msgstr "ID de mesure GA4"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Overbooking Allowance %"
+msgstr "Surréservation tolérée %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Setup Wishlist"
+msgstr "Liste de souhaits de configuration"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Blocked MCP tools"
+msgstr "Outils MCP bloqués"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Floor Price"
+msgstr "Prix plancher"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Ceiling Price"
+msgstr "Prix plafond"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Days of Week"
+msgstr "Jours de la semaine"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Rate Plan Name"
+msgstr "Nom du plan tarifaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Modifier Type"
+msgstr "Type de modificateur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Modifier Value"
+msgstr "Valeur du modificateur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Own nightly prices"
+msgstr "Ses propres prix par nuit"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cancellation Policy"
+msgstr "Politique d'annulation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hourly Rate"
+msgstr "Tarif horaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Minimum Hours"
+msgstr "Heures minimum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Block Hours"
+msgstr "Heures du bloc"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Block Rate"
+msgstr "Tarif du bloc"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Maximum Nights"
+msgstr "Nuits maximum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Closed to Arrival"
+msgstr "Fermé aux arrivées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Closed to Departure"
+msgstr "Fermé aux départs"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Max Advance (days)"
+msgstr "Anticipation maximum (jours)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Requires Supervisor"
+msgstr "Exige un superviseur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Session Minutes"
+msgstr "Minutes par session"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Visits used"
+msgstr "Visites utilisées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Paid By"
+msgstr "Payé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Family Members"
+msgstr "Membres de la famille"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Facilities"
+msgstr "Installations"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Visit limit"
+msgstr "Limite de visites"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "People Covered"
+msgstr "Personnes couvertes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Visit Limit Per"
+msgstr "Limite de visites par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Working Hours"
+msgstr "Horaires de travail"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Usual Room"
+msgstr "Chambre habituelle"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Includes"
+msgstr "Comprend"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Ended"
+msgstr "Terminée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hold Expires On"
+msgstr "Option valable jusqu'au"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Sellable Unit"
+msgstr "Unité vendable"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Room Charges Allowed"
+msgstr "Débits sur la chambre autorisés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Amount Before Tax"
+msgstr "Montant HT"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Amount After Tax"
+msgstr "Montant TTC"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Advance Paid"
+msgstr "Acompte versé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pay at Hotel"
+msgstr "Payer à l'hôtel"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Special Requests"
+msgstr "Demandes particulières"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booking Type"
+msgstr "Type de réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Market Segment"
+msgstr "Segment de marché"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pays Own Charges"
+msgstr "Paie ses propres frais"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Auto Price"
+msgstr "Prix automatique"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Day Use"
+msgstr "Journée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Planned Check-in Time"
+msgstr "Heure d'arrivée prévue"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Planned Check-out Time"
+msgstr "Heure de départ prévue"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pre-checkin Token"
+msgstr "Jeton de pré-enregistrement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pre-checkin"
+msgstr "Pré-enregistrement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Guest ETA"
+msgstr "Heure d'arrivée estimée du client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Late Arrival"
+msgstr "Arrivée tardive"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booker Name"
+msgstr "Nom du réservant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Booker Email"
+msgstr "E-mail du réservant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Contact For This Stay"
+msgstr "Contact pour ce séjour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Arrival Mode"
+msgstr "Mode d'arrivée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Flight / Train No."
+msgstr "N° de vol / de train"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Arrival Time"
+msgstr "Heure d'arrivée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Airport / Station Pickup"
+msgstr "Prise en charge à l'aéroport / à la gare"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Pickup Note"
+msgstr "Note de prise en charge"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Departure Mode"
+msgstr "Mode de départ"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Departure Flight / Train No."
+msgstr "N° de vol / de train de départ"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Departure Time"
+msgstr "Heure de départ"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Airport / Station Drop"
+msgstr "Dépose à l'aéroport / à la gare"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Drop Note"
+msgstr "Note de dépose"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Purpose of Visit"
+msgstr "Motif du séjour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Beds"
+msgstr "Lits supplémentaires"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Guests By Arrangement"
+msgstr "Personnes en plus sur arrangement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Guest Charge / Night"
+msgstr "Supplément par personne et par nuit"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Over-capacity Reason"
+msgstr "Motif du dépassement de capacité"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Exempt from the room levy"
+msgstr "Exonéré de la taxe de séjour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Infants"
+msgstr "Bébés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Valet Parking"
+msgstr "Voiturier"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Early Check-in Requested"
+msgstr "Arrivée anticipée demandée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Late Check-out Requested"
+msgstr "Départ tardif demandé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Needs an Accessible Room"
+msgstr "Chambre accessible requise"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Wants Connecting Rooms"
+msgstr "Souhaite des chambres communicantes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Special Instructions"
+msgstr "Instructions particulières"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Month (YYYY-MM)"
+msgstr "Mois (AAAA-MM)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Room Revenue Target"
+msgstr "Objectif de chiffre d'affaires des chambres"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Occupancy % Target"
+msgstr "Objectif de taux d'occupation %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "ADR / ARR Target"
+msgstr "Objectif de prix moyen (ADR / ARR)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "RevPAR Target"
+msgstr "Objectif RevPAR"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Room Number"
+msgstr "Numéro de chambre"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Housekeeping Status"
+msgstr "Statut d'étage"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Accessible Room"
+msgstr "Chambre accessible"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Accessibility Features"
+msgstr "Équipements d'accessibilité"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Connecting Room"
+msgstr "Chambre communicante"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Counted By"
+msgstr "Compté par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Counted On"
+msgstr "Compté le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Removed"
+msgstr "Retiré"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "To (exclusive)"
+msgstr "Jusqu'au (exclu)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Check-in Date"
+msgstr "Date d'arrivée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Check-out Date"
+msgstr "Date de départ"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Room Type Name"
+msgstr "Nom du type de chambre"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Listing Slug"
+msgstr "Identifiant de l'annonce"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Room Category"
+msgstr "Catégorie de chambre"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Location Name"
+msgstr "Nom de l'emplacement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Site Slug"
+msgstr "Identifiant du site"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Location Address"
+msgstr "Adresse de l'emplacement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Google Maps Link"
+msgstr "Lien Google Maps"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Base Price (BAR)"
+msgstr "Prix de base (BAR)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Base Occupancy"
+msgstr "Occupation de base"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Bed Price"
+msgstr "Prix du lit supplémentaire"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Max Extra Beds"
+msgstr "Lits supplémentaires maximum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Small-group Threshold (adults)"
+msgstr "Seuil du petit groupe (adultes)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Small-group Price Per Adult"
+msgstr "Prix par adulte du petit groupe"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Small-group Days"
+msgstr "Jours du petit groupe"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Small-group Rate Needs The Whole Stay"
+msgstr "Le tarif petit groupe exige tout le séjour"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Free Child Age"
+msgstr "Âge de gratuité enfant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Child Age Limit"
+msgstr "Limite d'âge enfant"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Children Count Towards Base Occupancy"
+msgstr "Les enfants comptent dans l'occupation de base"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Adults Capacity"
+msgstr "Capacité adultes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Children Capacity"
+msgstr "Capacité enfants"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Max Total Occupants"
+msgstr "Nombre maximum d'occupants"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Bed Type"
+msgstr "Type de lit"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Smoking Allowed"
+msgstr "Fumeurs acceptés"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Media Gallery"
+msgstr "Galerie de médias"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Season Name"
+msgstr "Nom de la saison"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Adjustment Type"
+msgstr "Type d'ajustement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Adjustment Value"
+msgstr "Valeur d'ajustement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Adult / Night"
+msgstr "Adulte supplémentaire / nuit"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Child / Night"
+msgstr "Enfant supplémentaire / nuit"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Full Payment On Booking"
+msgstr "Paiement intégral à la réservation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "No Small-group Rate"
+msgstr "Pas de tarif petit groupe"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Holiday / Long Weekend"
+msgstr "Fêtes / week-end prolongé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Method"
+msgstr "Mode"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Required Amount"
+msgstr "Montant exigé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Collected Amount"
+msgstr "Montant encaissé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Withheld Amount"
+msgstr "Montant retenu"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Refunded Amount"
+msgstr "Montant remboursé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Evidence URL / Ref"
+msgstr "URL / référence du justificatif"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Refund Reference"
+msgstr "Référence du remboursement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Unit Name"
+msgstr "Nom du logement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Unit Kind"
+msgstr "Type de logement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Room Type / Listing"
+msgstr "Type de chambre / annonce"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Competition Group"
+msgstr "Groupe de concurrence"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Auto Assignable"
+msgstr "Attribution automatique possible"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Max Occupants"
+msgstr "Occupants maximum"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Turnover Buffer (hours)"
+msgstr "Marge de rotation (heures)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Physical Rooms"
+msgstr "Chambres physiques"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "External IDs"
+msgstr "ID externes"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Linked to"
+msgstr "Lié à"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Resolution Note"
+msgstr "Note de résolution"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Shift Date"
+msgstr "Date du service"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Handed Over To"
+msgstr "Relève remise à"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Opening Cash"
+msgstr "Espèces d'ouverture"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Cash Collected"
+msgstr "Espèces encaissées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Closing Cash"
+msgstr "Espèces de clôture"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Handover Notes"
+msgstr "Notes de relève"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Procedure"
+msgstr "Procédure"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Certificate Number"
+msgstr "Numéro de certificat"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Certificate Period"
+msgstr "Période du certificat"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Certificate Received On"
+msgstr "Certificat reçu le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Revenue Group"
+msgstr "Groupe de chiffre d'affaires"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Default Tax %"
+msgstr "TVA par défaut %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Legacy Charge Type"
+msgstr "Ancien type de frais"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Agent Name"
+msgstr "Nom de l'agent"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Agent Type"
+msgstr "Type d'agent"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Arrival Date"
+msgstr "Date d'arrivée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Profile Name"
+msgstr "Nom du profil"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Default for Property"
+msgstr "Par défaut pour l'hôtel"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Clean Duration (minutes)"
+msgstr "Durée du nettoyage (minutes)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Inspect Duration (minutes)"
+msgstr "Durée de l'inspection (minutes)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Buffer After Ready (minutes)"
+msgstr "Marge après prêt (minutes)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Same-day Turn Allowed"
+msgstr "Rotation le jour même autorisée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Requires Inspection"
+msgstr "Exige une inspection"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Ready Marked By"
+msgstr "Marquée prête par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Show guest contact"
+msgstr "Afficher le contact du client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Units"
+msgstr "Logements"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Unit Types"
+msgstr "Types de logement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Logins"
+msgstr "Connexions"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Venue Name"
+msgstr "Nom de la salle ou du lieu"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Venue Code"
+msgstr "Code de la salle ou du lieu"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Venue Type"
+msgstr "Type de salle ou de lieu"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Base Price"
+msgstr "Prix de base"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Setup Styles"
+msgstr "Styles de mise en place"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Sections"
+msgstr "Sections"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Floor Plan"
+msgstr "Plan de salle"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Layout Note"
+msgstr "Note sur l'agencement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Amenities List"
+msgstr "Liste des équipements"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Running Cost"
+msgstr "Coût d'exploitation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Event Name"
+msgstr "Nom de l'événement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Enquiry Date"
+msgstr "Date de la demande"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Sales Owner"
+msgstr "Responsable commercial"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Follow Up Date"
+msgstr "Date de relance"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Tentative Until"
+msgstr "Option jusqu'au"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Lost Reason"
+msgstr "Motif de perte"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Event Date"
+msgstr "Date de l'événement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Start Time"
+msgstr "Heure de début"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "End Time"
+msgstr "Heure de fin"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Setup Style"
+msgstr "Style de mise en place"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Setup Notes"
+msgstr "Notes de mise en place"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Setup Access From"
+msgstr "Accès pour la mise en place à partir de"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Teardown By"
+msgstr "Démontage par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Customer Email"
+msgstr "E-mail du client"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Billing Name"
+msgstr "Nom de facturation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Place Of Supply"
+msgstr "Lieu de prestation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Expected Pax"
+msgstr "Personnes attendues"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Guaranteed Pax"
+msgstr "Personnes garanties"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Actual Pax"
+msgstr "Personnes réelles"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Rate Basis"
+msgstr "Base du tarif"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Hall deal"
+msgstr "Arrangement pour la salle"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Minimum F&B spend"
+msgstr "Consommation minimum restauration"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Green Room"
+msgstr "Loge"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Green Room From"
+msgstr "Loge à partir du"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Green Room To"
+msgstr "Loge jusqu'au"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Green Room Complimentary"
+msgstr "Loge offerte"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Selections"
+msgstr "Choix"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Discount Amount"
+msgstr "Montant de la remise"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Service Charge %"
+msgstr "Frais de service %"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Quote Valid Till"
+msgstr "Offre valable jusqu'au"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Contract Signed On"
+msgstr "Contrat signé le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Contract Signed By"
+msgstr "Contrat signé par"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Signed Contract"
+msgstr "Contrat signé"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Payment Terms"
+msgstr "Conditions de paiement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Payment Terms Note"
+msgstr "Note sur les conditions de paiement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Open Items"
+msgstr "Points ouverts"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Refundable Deposit"
+msgstr "Caution remboursable"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Tasting"
+msgstr "Dégustation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Tasting On"
+msgstr "Dégustation le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Tasting Pax"
+msgstr "Personnes à la dégustation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Tasting Notes"
+msgstr "Notes de dégustation"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "WiFi Network"
+msgstr "Réseau WiFi"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "WiFi Password / Coupons"
+msgstr "Mot de passe WiFi / tickets"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Speed Test (Mbps)"
+msgstr "Test de débit (Mbit/s)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "AV & Engineering Notes"
+msgstr "Notes audiovisuel et technique"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Staff (Male)"
+msgstr "Personnel supplémentaire (homme)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Extra Staff (Female)"
+msgstr "Personnel supplémentaire (femme)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Bar Setup"
+msgstr "Installation du bar"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Requirements"
+msgstr "Exigences"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Event Order Notes"
+msgstr "Notes de la commande d'événement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Attempts allowed"
+msgstr "Tentatives autorisées"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Minutes between attempts"
+msgstr "Minutes entre deux tentatives"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Next attempt"
+msgstr "Prochaine tentative"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Content"
+msgstr "Contenu"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Invoice number"
+msgstr "Numéro de facture"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Credits invoice"
+msgstr "Facture créditée"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Source type"
+msgstr "Type de source"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Issued on"
+msgstr "Émise le"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Total excl. VAT"
+msgstr "Total HT"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "VAT"
+msgstr "TVA"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Total incl. VAT"
+msgstr "Total TTC"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "UUID"
+msgstr "UUID"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Invoice counter (ICV)"
+msgstr "Compteur de factures (ICV)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Invoice hash"
+msgstr "Empreinte de la facture"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Previous invoice hash (PIH)"
+msgstr "Empreinte de la facture précédente (PIH)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "QR (TLV, base64)"
+msgstr "Code QR (TLV, base64)"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "UBL XML"
+msgstr "XML UBL"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "ZATCA response"
+msgstr "Réponse ZATCA"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Environment"
+msgstr "Environnement"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "Seller name"
+msgstr "Nom du vendeur"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "EGS serial"
+msgstr "Numéro de série EGS"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "CSID secret"
+msgstr "Secret CSID"
+
+#: kamra/activity.py
+msgctxt "NeoHotel"
+msgid "EGS private key"
+msgstr "Clé privée EGS"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "added"
+msgstr "ajouté :"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "removed"
+msgstr "retiré :"

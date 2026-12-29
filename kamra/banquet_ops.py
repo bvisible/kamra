@@ -13,6 +13,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate, now_datetime, nowdate
 
+from kamra.activity import log_row, noted
 from kamra.authz import require_perm, require_roles
 from kamra.neoffice_banquet_quote import quote_page  # //// Neoffice — see _quote_html
 from kamra.neoffice_guest_language import for_guests, guest_day, guest_language  # //// Neoffice — a guest reads the language of the hotel
@@ -484,6 +485,7 @@ def complete_function_task(task: str, done: int = 1):
 		doc.completed_on = None
 		doc.completed_by = None
 	doc.save(ignore_permissions=True)
+	log_row("banquet_task", "Venue Booking", doc.venue_booking, doc.get("property"), f"{doc.title}: {doc.status}")
 	return {"ok": True, "name": doc.name, "status": doc.status}
 
 
@@ -640,7 +642,7 @@ def schedule_tasting(function: str, tasting_on: str, pax: int | None = None,
 		from kamra.housekeeping import _notify_role
 		_notify_role(doc.property, "F&B Manager", body)
 	log_action("banquet_tasting", "Venue Booking", doc.name, doc.property,
-	           minutes_saved=10, rationale=body)
+	           minutes_saved=10, rationale=body + noted(notes))
 	return {"ok": True, "tasting_status": doc.tasting_status,
 	        "tasting_on": str(doc.tasting_on), "emailed": emailed}
 

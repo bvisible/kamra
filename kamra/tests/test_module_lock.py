@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import frappe
 
-from kamra import api
+from kamra import api, today_layout
 from kamra.tests.audit_fixtures import AuditTestCase, make_property
 
 PROP = "UT Module Lock"
@@ -26,6 +26,15 @@ class TestModuleLock(AuditTestCase):
 	def conf(self, mods):
 		return patch.dict(frappe.local.conf, {"kamra_allowed_modules": mods})
 
+	def test_the_simple_menu_setting_reaches_the_side_menu(self):
+		from kamra.settings import clear_cache, write_kv
+		mine = lambda: next(p for p in api.my_properties() if p["name"] == PROP)
+		self.assertIs(mine()["simple_menu"], False)
+		write_kv(PROP, "simple_menu", 1)
+		clear_cache(PROP)
+		self.assertIs(mine()["simple_menu"], True)
+		self.assertEqual(today_layout._built_in(PROP)["hidden"], ["kpis", "open_tasks"])
+
 	def test_no_cap_runs_everything(self):
 		with self.conf(None):
 			self.assertEqual(api.running_modules(PROP), list(api.ALL_MODULES))
@@ -38,6 +47,25 @@ class TestModuleLock(AuditTestCase):
 			with self.assertRaises(frappe.ValidationError):
 				api.set_enabled_modules(PROP, ["front-desk", "admin", "fnb"])
 			api.set_enabled_modules(PROP, ["front-desk", "admin", "housekeeping"])   # inside: fine
+
+	def test_a_plan_list_or_comma_string_covers_the_same_modules(self):
+		for allowed in (STARTER, STARTER.split(",")):
+			with self.conf(allowed):
+				self.assertEqual(api.plan_modules(), set(STARTER.split(",")))
+				self.assertIn("fnb", api.plan_lock()["locked"])
+
+	def test_opt_in_phones_follows_the_cloud_plan(self):
+		with self.conf(None):
+			self.assertEqual(api.plan_lock()["locked"], [])
+			self.assertNotIn("phones", api.plan_lock()["locked"])
+		with self.conf(STARTER):
+			self.assertIn("phones", api.plan_lock()["locked"])
+			with self.assertRaises(frappe.ValidationError):
+				api.set_enabled_modules(PROP, ["front-desk", "admin", "phones"])
+		with self.conf(STARTER + ",phones"):
+			self.assertNotIn("phones", api.plan_lock()["locked"])
+			self.assertIn("fnb", api.plan_lock()["locked"])
+			api.set_enabled_modules(PROP, ["front-desk", "admin", "phones"])
 
 	def test_an_upgrade_switches_new_modules_on_and_keeps_a_choice_off(self):
 		frappe.db.set_value("Property", PROP, "enabled_modules", "admin,booking-engine,front-desk")  # housekeeping off
@@ -68,10 +96,12 @@ class TestModuleLock(AuditTestCase):
 				self.assertIn("events", api.running_modules(PROP))
 
 
-# //// Neoffice — added: no plan locks a module in this fork (kamra.api.plan_modules). These three ask for the lock; the rule of the
+# //// Neoffice — added: no plan locks a module in this fork (kamra.api.plan_modules). These five ask for the lock; the rule of the
 # //// fork is held by test_neoffice_shared_site.TestNothingIsLockedNorSent.
 for _left_out in (
 	"test_the_plan_caps_what_runs_and_the_switch",
+	"test_a_plan_list_or_comma_string_covers_the_same_modules",
+	"test_opt_in_phones_follows_the_cloud_plan",
 	"test_an_upgrade_switches_new_modules_on_and_keeps_a_choice_off",
 	"test_trial_then_plan_then_an_add_on_bought_later",
 ):

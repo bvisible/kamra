@@ -57,7 +57,9 @@ scheduler_events = {
 		              # recreation members whose membership ends soon (#877)
 		              "kamra.recreation.send_expiry_notices",
 		              # room enquiries whose arrival date has passed
-		              "kamra.enquiries.expire_past_enquiries"],
+		              "kamra.enquiries.expire_past_enquiries",
+		              # reads by assistants on the booking page, kept 180 days
+		              "kamra.agent_ready.clear_old_reads"],
 		# every 15 min - escalate overdue housekeeping tasks up the ladder;
 		# also release expired Held / Pending Payment reservations (ADR-006)
 		# and, past the property's release time, today's non-guaranteed
@@ -67,6 +69,8 @@ scheduler_events = {
 		"*/15 * * * *": [
 			"kamra.folio.nightly_audit_all_properties",
 			"kamra.housekeeping.escalate_overdue_tasks",
+			# arrivals of today whose booking asks for an extra bed
+			"kamra.extra_bed.request_todays_beds",
 			"kamra.reservation_state.expire_holds",
 			# group blocks past their cutoff give unpicked rooms back to sale
 			"kamra.group_blocks.release_expired_blocks",
@@ -153,6 +157,7 @@ required_apps = ["payments"]
 # kamra_uae APP declares its own to claim "United Arab Emirates".
 kamra_localization = {
 	"India": "kamra.localization.india",
+	"Argentina": "kamra.localization.argentina",
 	"United States": "kamra.localization.united_states",
 	"Indonesia": "kamra.localization.indonesia",
 	"Thailand": "kamra.localization.thailand",
@@ -323,7 +328,7 @@ _PROPERTY_SCOPED = (
 	"Cashier Transaction", "Channel ARI Outbox", "Channel Manager Connection", "Cleaning Checklist",
 	"Channel Provider Connection", "City Ledger Account", "City Ledger Entry",
 	"Copilot Conversation", "Credit Note", "Discount Voucher", "ERPNext Sync Log", "Exchange Rate",
-	"Exchange Transaction", "Experience", "Experience Booking", "Experience Session", "External POS Charge", "Floor", "Folio", "Folio Ledger Entry",
+	"Exchange Transaction", "Experience", "Experience Booking", "Experience Session", "External POS Charge", "Fiscal Event", "Floor", "Folio", "Folio Ledger Entry",
 	"Folio Reprint", "Group Booking", "Holiday Package", "Housekeeping Task", "Hurdle Rate",
 	"Ingredient", "Ingredient Ledger Entry", "Ingredient Stock", "Kamra Custom Report", "Kamra Notification", "Kitchen Printer",
 	"Laundry Order", "Laundry Rate", "Lost And Found Item",
@@ -407,6 +412,8 @@ for _dt, _events in {
 		_have = doc_events.setdefault(_dt, {}).get(_event)
 		doc_events[_dt][_event] = ([_have] if _have else []) + [f"kamra.notifications.{_fn}"]
 doc_events["Kamra Notification"] = {"after_insert": "kamra.realtime.notify"}
+# companion IDs and personal details must not stay in the change history
+doc_events["Version"] = {"before_insert": "kamra.version_privacy.scrub_new_version"}
 # switching an account off ends all its sessions, from any path (bench, jobs, import)
 _user = doc_events.setdefault("User", {})
 for _event, _fn in (("on_update", "end_sessions_if_disabled"), ("on_trash", "end_sessions_of_deleted_user")):
@@ -414,12 +421,15 @@ for _event, _fn in (("on_update", "end_sessions_if_disabled"), ("on_trash", "end
 	_user[_event] = ([_current] if isinstance(_current, str) else list(_current)) + [f"kamra.session_guard.{_fn}"]
 del _user, _event, _fn, _current
 # a masked guest phone or email saved back keeps the stored one
-doc_events["*"] = {"before_validate": "kamra.guest_contact.keep_hidden_contact"}
+doc_events["*"] = {"before_validate": "kamra.guest_contact.keep_hidden_contact",
+                   # setup, price and profile edits reach the activity log
+                   "on_update": "kamra.activity.on_update", "on_trash": "kamra.activity.on_trash"}
 # a password change or reset ends the user's API secret and MCP sign-ins
 _user = doc_events.setdefault("User", {})
 for _event in ("before_validate", "validate_reset_password"):
 	_current = _user.get(_event) or []
-	_user[_event] = ([_current] if isinstance(_current, str) else list(_current)) + ["kamra.mcp_oauth.revoke_on_password_change"]
+	_user[_event] = ([_current] if isinstance(_current, str) else list(_current)) + [
+		"kamra.demo_guard.keep_demo_login", "kamra.mcp_oauth.revoke_on_password_change"]
 del _user, _event, _current
 # a phone signed up for alerts must not stop its user being deleted
 # (added to the User hooks, never assigned: the session guard lives there too)
@@ -575,6 +585,11 @@ kamra_door_lock_adapters = {"manual": "kamra.door_lock.ManualAdapter"}
 # kamra_messaging_providers = {"acme": "acme_kamra.messaging.AcmeWhatsApp"}
 
 # Remote MCP + OAuth live at /mcp and /mcp/oauth/* (not the SPA).
+# //// Neoffice: without upstream's kamra.agent_ready.AgentPageRenderer, which answers /robots.txt, /llms.txt and
+# //// /hotel-sitemap.xml at the root of the site while a booking page is live. The root is the customer's own site, as for
+# //// website_redirects above: with a shop on it, its robots.txt (private pages closed, its sitemap) would be replaced by one
+# //// that knows the hotel only, and a site where hotel use is switched off would still answer. The hotel's data for search
+# //// engines stays in the booking page itself (www/kamra.py), and its read-only MCP endpoint at /mcp/guest.
 page_renderer = ["kamra.mcp_http.MCPPageRenderer"]
 
 # Request Events

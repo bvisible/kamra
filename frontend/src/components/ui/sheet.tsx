@@ -5,6 +5,10 @@ import { t as translate, useUILanguage } from "../../lib/i18n"
 import { FramedLeaveQuestion, FramedSummary, useFramedDrawer } from "./framedDrawer" //// Neoffice
 import { framedUI } from "../../lib/framed" //// Neoffice
 
+/** Wide drawers stay 2/3 only once that slice is at least 45rem (1080px). */
+export const wideSheetCls =
+  "absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl animate-sheet-in min-[1080px]:w-2/3"
+
 //// Neoffice — the props are named once for the two drawers below; `eyebrow` and `aside` are read by the framed one only.
 type SheetProps = {
   title: string
@@ -12,7 +16,8 @@ type SheetProps = {
   onClose: () => void
   footer?: React.ReactNode
   children: React.ReactNode
-  /** Wide surface (~2/3 screen) for rich detail panels. */
+  /** Wide surface (~2/3 screen) for rich detail panels. Opens full width
+   *  when 2/3 of the viewport would be narrower than 45rem. */
   wide?: boolean
   /** Framed in the desk: the line above the title (the Hotel space by default). */
   eyebrow?: string
@@ -56,7 +61,7 @@ function PlainSheet(props: SheetProps) {
       <div
         className={
           props.wide
-            ? "absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3"
+            ? wideSheetCls
             : "absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl animate-sheet-in"
         }
       >

@@ -83,6 +83,31 @@ class TestMarketplace(IntegrationTestCase):
 		enterprise = _card(cats, "Kamra Enterprise")
 		self.assertNotIn("HeyKoala", enterprise["blurb"])
 
+	def test_kamra_apps_follow_settings_and_the_cloud_plan(self):
+		with act_as(ADMIN):
+			cats = marketplace.registry(self.prop)
+		self.assertEqual(_card(cats, "Banquets & Groups")["status"], "included")
+		self.assertEqual(_card(cats, "Booking Engine")["status"], "included")
+		self.assertEqual(_card(cats, "Phones")["status"], "included")  # self-hosted: every app
+		names = [c["name"] for cat in cats for c in cat["cards"]]
+		self.assertNotIn("Kamra Agent", names)  # it is under Bring your own AI
+		# the hub writes a comma-separated string; a JSON list in site_config must work too
+		# //// Neoffice — upstream locks, with a link to its shop, every module outside the plan sold by Kamra Cloud. No plan locks a module
+		# //// here (api.py, plan_modules): whatever the site config says, the cards stay as they were, and no address of the vendor is given.
+		for allowed in ("front-desk,finance", ["front-desk", "finance"]):
+			with patch.dict(frappe.local.conf, {"kamra_allowed_modules": allowed}), \
+			     act_as(ADMIN):
+				cats = marketplace.registry(self.prop)
+			for name in ("Finance", "Banquets & Groups", "Phones"):
+				self.assertEqual(_card(cats, name)["status"], "included")
+			# //// Neoffice — nor any other card, see above
+			self.assertFalse([c["name"] for cat in cats for c in cat["cards"] if c["status"] == "locked"])
+		with patch.dict(frappe.local.conf, {"kamra_allowed_modules": "front-desk,finance,phones"}), \
+		     act_as(ADMIN):
+			cats = marketplace.registry(self.prop)
+		self.assertEqual(_card(cats, "Phones")["status"], "included")
+		self.assertEqual(_card(cats, "Finance")["status"], "included")
+
 	def test_connect_claude_needs_a_real_mcp_session(self):
 		frappe.db.set_value("User", ADMIN, "api_key", "test-mkt-key")
 		with act_as(ADMIN):

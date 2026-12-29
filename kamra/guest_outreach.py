@@ -20,6 +20,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, add_months, escape_html, getdate, nowdate
 
+from kamra.activity import log_row
 from kamra.authz import require_perm
 from kamra.neoffice_guest_language import site_language  # //// Neoffice — a hotel that chose no language
 
@@ -244,6 +245,7 @@ def approve_outreach(outreach: str) -> dict:
 	doc = _draft(outreach)
 	doc.approved_by = frappe.session.user
 	ok = deliver(doc)
+	log_row("outreach_approved", doc.doctype, doc.name, doc.get("property"), f"Message to a guest approved: {doc.status}")
 	return {"ok": ok, "status": doc.status, "error": doc.error}
 
 
@@ -256,4 +258,5 @@ def discard_outreach(outreach: str) -> dict:
 	doc.status = "Discarded"
 	doc.approved_by = frappe.session.user
 	doc.save(ignore_permissions=True)
+	log_row("outreach_discarded", doc.doctype, doc.name, doc.get("property"), "Message to a guest not sent")
 	return {"ok": True, "status": doc.status}

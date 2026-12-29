@@ -46,6 +46,8 @@ def after_install():
 	ensure_role_profiles()
 	from kamra.compat_v15 import seed_grants  # //// Neoffice: Frappe 15 (compat_v15.py)
 	seed_grants()
+	from kamra.booking_sources import seed
+	seed()
 
 
 def after_migrate():

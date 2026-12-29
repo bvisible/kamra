@@ -159,6 +159,52 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 			with self.subTest(written=written):
 				self.assertEqual(journal.say(written), said)
 
+	def test_the_log_says_in_french_what_changed_on_a_record(self):
+		"""What `kamra.activity` writes of a save, field by field, and the row of a record made or deleted; a text somebody typed stays as it is."""
+		journal = phrases.Journal(
+			{"order confirmed": "commande confirmée", "{0} taken to the bank{1}": "{0} porté à la banque{1}"}.items(),
+			{". Note: {0}": ". Remarque\u00a0: {0}", "{0} changed": "{0}\u00a0: modifié"}.items(),
+			{"Yes": "Oui", "No": "Non", "None": "Aucun", "Per Person": "Par personne"}, (), self.book,
+			{"Price": "Prix", "Description": "Description", "Meal Price": "Prix du repas", "Price Basis": "Base du prix", "Phone": "Téléphone",
+			 "Guest": "Client", "Active": "Actif", "Rows": "Lignes", "added": "ajouté\u00a0:"})
+		for written, said in {
+			"Rösti: Price CHF 12.00 → CHF 14.00, Description changed": "Rösti\u00a0: Prix CHF 12.00 → CHF 14.00, Description\u00a0: modifié",
+			"Marie Dupont: Phone changed": "Marie Dupont\u00a0: Téléphone\u00a0: modifié",
+			"Brunch (B-1): Active yes → no, Price Basis none → Per Person": "Brunch (B-1)\u00a0: Actif oui → non, Base du prix aucun → Par personne",
+			"Brunch: Rows: + Coffee 3; - Tea 2": "Brunch\u00a0: Lignes\u00a0: + Coffee 3; - Tea 2",
+			"Rösti: Price CHF 12.00 → CHF 14.00. Note: Guest changed it": "Rösti\u00a0: Prix CHF 12.00 → CHF 14.00. Remarque\u00a0: Guest changed it",
+			"Table 4: order confirmed": "Table 4\u00a0: commande confirmée",
+			"CHF 250.00 taken to the bank. Note: slip 12": "CHF 250.00 porté à la banque. Remarque\u00a0: slip 12",
+			"Bag 3: 2 of 4 Shirt, 1 of 1 Tie": "Bag 3\u00a0: 2/4 Shirt, 1/1 Tie",
+			"Marie Dupont: Room 12 is too hot": "Marie Dupont: Room 12 is too hot",
+			"Guest changed their mind": "Guest changed their mind",
+			"Price CHF 12.00, Active yes": "Price CHF 12.00, Active yes",
+		}.items():
+			with self.subTest(written=written):
+				self.assertEqual(journal.say(written), said)
+		self.book.journal = journal
+		row = {"action_type": "menu_item_added", "rationale": "Rösti: Meal Price CHF 12.00, Active yes"}
+		self.assertEqual(_answer({"message": [row]})["message"][0]["rationale"], "Rösti\u00a0: Prix du repas CHF 12.00, Actif oui")
+		row = {"what": "guest_list_changed", "detail": "added Jean Dupont, added Guest"}
+		self.assertEqual(_answer({"message": [row]})["message"][0]["detail"], "ajouté\u00a0: Jean Dupont, ajouté\u00a0: Guest")
+		for kept in ({"action_type": "document_added", "rationale": "Guest list.pdf"}, {"action_type": "guest_request", "rationale": "Guest list"}):
+			self.assertEqual(_answer({"message": [kept]}), {"message": [kept]}, "the name of a file, or what somebody typed")
+
+	def test_every_field_the_log_may_name_has_its_french(self):
+		"""The labels come from the site: one that has no French in the dictionary of the screens has it in the catalogue. What the log
+		never names (a section, a figure nobody types) may stay in English."""
+		from kamra import activity
+
+		french = {f"{label}:{phrases.CONTEXT}": said for label, said in sentences.catalogue(context=phrases.CONTEXT).items()}
+		labels = phrases._labels(french, phrases._screens("fr"))
+		named = {
+			(name, field.label)
+			for name in frappe.get_all("DocType", filters={"module": "Kamra", "istable": 0}, pluck="name") if name not in activity.SKIPPED
+			for field in activity._fields(frappe.new_doc(name)) if field.label
+		}
+		self.assertGreater(len(named), 600)
+		self.assertEqual(sorted((name, label) for name, label in named if label not in labels), [])
+
 	def test_the_night_is_closed_in_the_language_of_the_hotel(self):
 		"""Frappe runs its tasks in English, and what a night is refused for stays in the log of the audits as it was said."""
 		from kamra import night_audit

@@ -7126,7 +7126,6 @@
   "Most choices": "Meiste Wahlmöglichkeiten",
   "Must choose": "Wahl erforderlich",
   "New group": "Neue Gruppe",
-  "New total {to}, was {from}, {diff}": "Neue Summe {to}, vorher {from}, {diff}",
   "Nights already on the bill keep their price.": "Bereits auf der Rechnung stehende Nächte behalten ihren Preis.",
   "Nights you leave alone keep the price they were booked at.": "Nächte, die nicht angefasst werden, behalten den gebuchten Preis.",
   "No choices": "Keine Wahlmöglichkeiten",
@@ -8177,5 +8176,18 @@
   "Codes go to each person's email, so check that every staff email is a real mailbox first. API keys and connected apps are not affected.": "Die Codes gehen an die E-Mail-Adresse jeder Person. Prüfen Sie daher zuerst, dass jede Adresse der Mitarbeitenden ein echtes Postfach ist. API-Schlüssel und verbundene Apps sind nicht betroffen.",
   "This module is not in your Kamra Cloud plan. Unlock it from your Kamra Cloud account: it switches on by itself a few minutes after.": "Dieses Modul ist nicht in Ihrem Kamra-Cloud-Tarif enthalten. Schalten Sie es in Ihrem Kamra-Cloud-Konto frei: Es wird einige Minuten danach automatisch aktiviert.",
   "OTP App": "Authenticator-App",
-  "Occupancy and room revenue for the next 14 to 90 nights, forecast from your own history and what is already booked.": "Auslastung und Zimmerumsatz für die nächsten 14 bis 90 Nächte, prognostiziert aus Ihrem eigenen Verlauf und den bereits erfassten Buchungen."
+  "Occupancy and room revenue for the next 14 to 90 nights, forecast from your own history and what is already booked.": "Auslastung und Zimmerumsatz für die nächsten 14 bis 90 Nächte, prognostiziert aus Ihrem eigenen Verlauf und den bereits erfassten Buchungen.",
+  "Simple menu": "Einfaches Menü",
+  "Online check-in asks every guest for full details": "Online-Check-in fragt jeden Gast nach allen Angaben",
+  "Gender, date of birth, nationality, address, ID and signature for each person staying. Off keeps the short form.": "Geschlecht, Geburtsdatum, Staatsangehörigkeit, Adresse, Ausweis und Unterschrift für jede Person. Aus: das kurze Formular bleibt.",
+  "Date of birth": "Geburtsdatum",
+  "First name": "Vorname",
+  "Same address as the main guest": "Gleiche Adresse wie der Hauptgast",
+  "ID photo (optional)": "Ausweisfoto (optional)",
+  "Signature of {name}": "Unterschrift von {name}",
+  "Born {date}": "Geboren {date}",
+  "{entered} of {total} guests entered": "{entered} von {total} Gästen eingetragen",
+  "Add everyone else in your room. Each person needs their name, gender, date of birth, nationality and address.": "Tragen Sie alle anderen in Ihrem Zimmer ein. Jede Person braucht Name, Geschlecht, Geburtsdatum, Staatsangehörigkeit und Adresse.",
+  "Still needed: {fields}": "Noch erforderlich: {fields}",
+  "New total {to}, was {from}": "Neue Summe {to}, vorher {from}"
 }

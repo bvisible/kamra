@@ -411,7 +411,6 @@
   "Selling rate is what the night sells for now, for two adults. It is not read back.",
   "served, not settled",
   "Set the Meta App Secret: inbound WhatsApp messages are rejected until it is configured.",
-  "Set the webhook secret (the same one entered on the gateway's webhook): payment confirmations are rejected until it is.",
   "Set the {0}: inbound bookings from {1} are rejected until it is configured.",
   "Set up outgoing email first. The set-up link or the sign-in code arrives by email, so without it nobody could sign in.",
   "Settle the balance first - an interim invoice needs the folio fully paid.",
@@ -597,7 +596,9 @@
   "{0}: the connector returned nothing",
   "{0}: {1} in Kamra, not in the file",
   "{0}: {1} in the file, not in Kamra",
-  "{0}{1} registration fee now, rest at the hotel"
+  "{0}{1} registration fee now, rest at the hotel",
+  "TrustedRouter: routes to the model you selected; that upstream provider processes messages and tool results under its terms and region.",
+  "Set the webhook secret (the same one the gateway's webhook uses): payment confirmations are rejected until it is."
  ],
  "asked_by_name": [
   "At each sign-in with this provider, a person's Kamra roles and properties are replaced by what their groups give below. A person in none of them can't sign in.",
@@ -838,7 +839,19 @@
   "{0}_otpsecret",
   "{0}Cancelled: {1}",
   "{0}pending:{1}",
-  "{0}{1} · Book direct"
+  "{0}{1} · Book direct",
+  "Payload must be a JSON object",
+  "action must be one of book, modify, cancel",
+  "{0} is required",
+  "Invalid AioSell reservation payload: {0}",
+  "AND ref_doctype = 'Reservation' AND docname IN %s",
+  "IF(r.source='Manual' AND r.direct_source!='', r.direct_source, r.source)",
+  " · {0} extra beds",
+  "{0} · Room {1}",
+  "{0}_added",
+  "{0}_changed",
+  "{0}_deleted",
+  "{0} of {1} {2}"
  ],
  "said_by_another_app": [
   "(empty)",
@@ -901,10 +914,6 @@
   "Checked out - {0}{1}": [
    "Checked out - {0} - Room {1}",
    "Checked out - {0}"
-  ],
-  "New task: {0}{1}": [
-   "New task: {0} - Room {1}",
-   "New task: {0}"
   ],
   "{0} {1}{2}": [
    "{0} done - Room {1}",
@@ -971,11 +980,30 @@
    "Day-use past checkout ({0}) - {1} · Room {2}",
    "Day-use past checkout ({0}) - {1}"
   ],
-  "Cancel {0} · {1}{2}": [
+  "Cancel {0} · {1}{2}{3}": [
+   "Cancel {0} · {1} · {2} · unpaid hold released",
+   "Cancel {0} · {1} · {2} · fee waived",
+   "Cancel {0} · {1} · {2} · one night charged",
    "Cancel {0} · {1} · unpaid hold released",
    "Cancel {0} · {1} · fee waived",
    "Cancel {0} · {1} · one night charged",
    "Cancel {0} · {1}"
+  ],
+  "New task: {0}": [
+   "New task: {0} - Room {1}",
+   "New task: {0}"
+  ],
+  "{0} extra beds": [
+   "{0} extra beds - Room {1}",
+   "{0} extra beds",
+   "Extra bed - Room {0}"
+  ],
+  "Extra bed no longer needed": [
+   "Extra bed no longer needed - Room {0}",
+   "Extra bed no longer needed"
+  ],
+  "Extra bed for an arrival today, room not chosen yet": [
+   "Extra bed for an arrival today, room not chosen yet - {0}"
   ]
  },
  "inside": [
@@ -1033,15 +1061,19 @@
   "High",
   "Urgent",
   "Medium",
-  "Low"
+  "Low",
+  "added",
+  "removed"
  ],
  "journal_by_hand": [
   "{0} off RES-{1}: {2}",
   "{0} from RES-{1} to RES-{2}: {3}",
   "Changed access for {0}",
-  "Added {0}",
   "WhatsApp inbound: {0}",
-  "WhatsApp inbound"
+  "WhatsApp inbound",
+  "Payment link {0} ({1}) is on the folio but not in the ledger: post it by hand",
+  "Reservation {0} moved to {1}",
+  "Voided {0} {1} {2}{3}"
  ],
  "journal": {
   "Accepted request {0} for {1}: {2} {3}→{4}{5}": [],
@@ -1122,8 +1154,6 @@
   "Onboarded {0} ({1}): {2} room types, {3} rooms": [],
   "Outbound failed via {0}: {1}": [],
   "owner released {0}": [],
-  "Owner: {0} {1}→{2}": [],
-  "Payment link {0} ({1}) is on the folio but not in the ledger: post it by hand": [],
   "Personal data erased ({0}); financial records kept for the books": [],
   "Personal MCP connector credentials (re)generated": [],
   "Phone from {0} kept as typed: {1}. Check it on the guest profile.": [],
@@ -1131,7 +1161,6 @@
   "PIN reset for {0} by {1}": [],
   "Posted {0} room nights, flagged {1} no-shows, held {2} late arrivals for {3}; business date → {4}": [],
   "Promoted from waitlist{0}": [],
-  "Quote v{0} for {1}: {2} ({3} lines)": [],
   "Quote v{0} sent via {1} to {2}": [],
   "Rebuilt audit pack for {0}": [],
   "Recovered stuck business date {0} → {1} (audit {2} already completed)": [],
@@ -1141,7 +1170,6 @@
   "released {0}": [],
   "Reply to a {0} review sent through {1}": [],
   "Resent {0} ({1})": [],
-  "Reservation {0} moved to {1}": [],
   "Reversed {0}'s payment {1} of {2}: {3}": [],
   "Reverted: {0}": [],
   "Revoked {0}": [],
@@ -1149,7 +1177,6 @@
   "room extensions made: {0}": [],
   "Room type {0} -> {1}, {2}": [],
   "Room {0} to {1}: {2}": [],
-  "Room {0}: {1} (owner {2})": [],
   "Rooms import: {0} new, {1} updated, {2} skipped": [],
   "Self check-in link {0}": [],
   "Sending requests {0}": [],
@@ -1173,7 +1200,6 @@
   "unsigned apps {0}, {1} trusted key(s)": [],
   "Updated package {0} ({1})": [],
   "Voided {0} {1} by {2} ({3}): {4}": [],
-  "Voided {0} {1} {2}{3}": [],
   "Withheld {0}: {1}": [],
   "Wrote off {0} of {1} ({2}): {3}": [],
   "{0} ({1}) acknowledged for {2}: {3}": [],
@@ -1181,14 +1207,12 @@
   "{0} ({1}) released at {2}: not guaranteed": [],
   "{0} booking {1} to {2} via iCal": [],
   "{0} booking {1} via {2}": [],
-  "{0} closed out - {1} actual pax, {2} damages, {3} returned": [],
   "{0} closed out again after a reopen - {1} actual pax": [],
   "{0} confirmed the unverified QR room order for {1} with the room before charging it": [],
   "{0} copied from {1}{2}": [],
   "{0} credit days": [],
   "{0} declined {1} {2}: {3}": [],
   "{0} departed": [],
-  "{0} deposit refund {1}": [],
   "{0} deposit {1} on {2}": [],
   "{0} enquiry for {1} ({2} pax) on {3}": [],
   "{0} extra MCP redirect address(es)": [],
@@ -1219,7 +1243,6 @@
   "{0} picked up a {1} from block {2}": [],
   "{0} read by Kamra Verify; filled {1}": [],
   "{0} received by payment link for {1}": [],
-  "{0} refunded ({1}) - {2}; approved by {3}": [],
   "{0} security deposit {1} held for {2}": [],
   "{0} settings: {1}": [],
   "{0} stock line(s) cancelled - {1}": [],
@@ -1256,7 +1279,6 @@
    "Security Deposit {0} by {1}",
    "Refund {0} by {1}"
   ],
-  "{0} {1} of {2} made at {3}": [],
   "{0} {1} rate {2} for {3}→{4}{5}": [
    "Updated {0} rate {1} for {2}→{3}{4}",
    "Set {0} rate {1} for {2}→{3}{4}"
@@ -1291,7 +1313,114 @@
   "{0}: {1} → {2}, threshold {3}": [],
   "{0}; approved by {1}; {2}; total {3} to {4}": [],
   "{0}{1}: {2} Overridden by {3} for {4}: {5}": [],
-  "{0}{1}: {2} Went ahead (policy Warn).": []
+  "{0}{1}: {2} Went ahead (policy Warn).": [],
+  "A new API key; the old one stopped working": [],
+  "{0}: {1} → Confirmed, total {2}": [],
+  "Photo or video removed": [],
+  "{0} took {1}, room {2}": [],
+  "{0} accepted {1}, room {2}": [],
+  "Added {0}": [],
+  "Details of the guests in the room updated": [],
+  "{0} bill opened for {1}": [],
+  "Empty {0} bill {1} deleted": [],
+  "Group bill opened for {0}": [],
+  "{0}: new charges go to {1}": [
+   "{0}: new charges go to the room's own bill",
+   "{0}: new charges go to the main room's bill"
+  ],
+  "Interim invoice {0}; the stay goes on with {1}": [],
+  "ID picture of {0} deleted": [],
+  "{0} of occupant {1} deleted": [
+   "ID picture of occupant {0} deleted",
+   "Photo of occupant {0} deleted"
+  ],
+  "Proof of address": [],
+  "{0}: arrival {1}, departure {2}": [],
+  "Set a new cashier PIN of their own": [],
+  "{0}: room {1}": [],
+  "Quote v{0} for {1}: {2} ({3} lines){4}": [],
+  "{0} closed out - {1} actual pax, {2} damages, {3} returned{4}": [],
+  "{0} dish(es): {1}": [],
+  "{0}: opening float {1}": [],
+  "{0}: counted {1}, expected {2}, difference {3}{4}": [],
+  "{0} paid out{1}": [],
+  "{0} dropped to {1}": [],
+  "{0} to {1} ({2})": [],
+  "Petty cash float {0} → {1}": [],
+  "{0} from {1} received in {2}": [],
+  "{0} taken to the bank{1}": [],
+  "{0}: difference {1} approved{2}": [],
+  "{0} new, {1} updated, {2} not matched": [],
+  "{0} deposit refund {1}{2}": [],
+  "{0}: became {1}": [],
+  "{0}: {1}, {2} guest(s), {3}{4}": [],
+  "{0} {1} on floor {2}: {3}{4}": [],
+  "Voided {0} {1} {2} - {3}": [],
+  "{0} deleted from the guest's profile": [
+   "Photo deleted from the guest's profile",
+   "ID picture deleted from the guest's profile",
+   "Address proof deleted from the guest's profile",
+   "Visa picture deleted from the guest's profile"
+  ],
+  "Draft reply to a guest review saved": [],
+  "Message sent to the guest of booking {0}": [],
+  "{0}: ordering by QR code {1}": [
+   "{0}: ordering by QR code on",
+   "{0}: ordering by QR code off"
+  ],
+  "{0}; total {1}": [],
+  "{0}; total {1}{2}": [],
+  "Message to a guest approved: {0}": [],
+  "Message to a guest not sent": [],
+  "Room {0}: {1} (owner {2}){3}": [],
+  "Room {0}: {1} {2}": [
+   "Room {0}: {1} ticked",
+   "Room {0}: {1} unticked"
+  ],
+  "{0} {1} of {2} made at {3}{4}": [],
+  "{0}: low-stock level {1} → {2}": [],
+  "{0} new, {1} updated": [],
+  "{0}: {1} night(s) charged in advance, {2} to {3}, {4}": [],
+  "Proforma {0}: total {1}{2}": [],
+  "Credit note {0} on invoice {1}: {2}": [],
+  "{0}{1}, print {2}": [],
+  "{0} {1} {2} at {3}: {4}": [
+   "Buy {0} {1} at {2}: {3}",
+   "Sell {0} {1} at {2}: {3}"
+  ],
+  "{0} reports {1} paid for {2}, but it was not posted: the notice does not match this hotel's payment gateway settings. Check Settings, Payments and post it by hand": [],
+  "{0} reports {1} partly refunded. Record the refund on the bill if it is not there yet": [],
+  "Owner: {0} {1}→{2}{3}": [],
+  "bill to go on room {0}": [],
+  "{0} moved to a new bill {1}{2}": [],
+  "added {0}; total {1}": [
+   "{0}: added {1}; total {2}"
+  ],
+  "order confirmed": [],
+  "waiter {0} → {1}": [],
+  "{0}: waiter {1} {2}": [
+   "{0}: waiter {1} on the list",
+   "{0}: waiter {1} taken off the list"
+  ],
+  "{0} paid by {1}": [],
+  "complimentary, authorised by {0}": [],
+  "no longer complimentary": [],
+  "{0} refused to {1}, asked for because: {2}": [
+   "{0} refused to cancel the bill, asked for because: {1}",
+   "{0} refused to void a line, asked for because: {1}"
+  ],
+  "{0} taken off before the kitchen had it": [],
+  "guest taken off the bill": [],
+  "bill for {0}": [],
+  "{0} refunded ({1}) - {2}{3}; approved by {4}": [],
+  "{0}: {1} to {2}, {3} {4}{5}": [],
+  "{0}: {1}{2}, runs to {3}{4}": [],
+  "{0} × {1} in {2} room(s): {3}": [],
+  "Room {0} taken off the room items sheet": [],
+  "Room {0} to be checked before check-out": [],
+  "WhatsApp message sent to a guest": [],
+  "{0} switched off": [],
+  "{0}, {1} to {2}, to {3} address(es)": []
  },
  "pieces": [
   " (already in the kitchen)",
@@ -1312,7 +1441,6 @@
   ", nothing sent to the kitchen",
   ", room {0}",
   ", {0} already in the kitchen",
-  ". Earlier than the check-in: {0}",
   "; invoices cancelled {0}",
   "; moved {0}",
   "; removed {0} listed in online check-in",
@@ -1335,6 +1463,25 @@
   "Tax exempt",
   "Taxed again",
   "{0} missing",
-  "→ room {0}. {1}"
+  "→ room {0}. {1}",
+  ". Note: {0}",
+  ". Reason: {0}",
+  ". Damage: {0}",
+  ". Earlier than the check-in: {0}",
+  ". Short: {0}",
+  " to {0}",
+  " and paid",
+  " and {0} more",
+  " (one of {0} bills)",
+  ", {0} day(s)",
+  ", discount {0}",
+  "; on {0} dish(es)",
+  "not set",
+  "the safe",
+  "the room's own bill",
+  "the main room's bill",
+  "on the list",
+  "taken off the list",
+  "{0} changed"
  ]
 }

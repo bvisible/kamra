@@ -75,7 +75,7 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   nothing. Each line opens the page of the month in the desk, without loading it again, and the lines are read again when the desk
   shows the frame again (`onFrameShownAgain`: the frame is only kept aside, nothing mounts again).
 - **French interface** (`frontend/src/i18n/locales/fr.json`, `languages.json`): upstream ships no French. Every sentence of
-  the screens (9,054 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
+  the screens (10,073 entries) is translated with the vocabulary of the Neoffice hotel space (folio = « note de client », night audit =
   « clôture du jour »). Inside the desk's frame, the application follows the desk's language (`deskLanguage` in
   `frontend/src/lib/dir.ts`, marked `//// Neoffice`). A new sentence needs its French entry in `fr.json`: `npm run french:check` reads the code
   and lists the missing ones. Upstream's `npm run i18n:coverage` does not see them all: it reads `catalog.csv`, which upstream rebuilds now
@@ -89,6 +89,9 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   (`neoffice_phrases.english`), and the screens know both (`REFUSAL` in `lib/neoffice.ts`). A merge that brings a sentence turns
   `kamra/tests/test_neoffice_french.py` red: `python -I kamra/tests/neoffice_sentences.py` lists what is missing. A French word may already
   belong to another application of the desk (`said_by_another_app`): it is left out of the PO file, or the hotel's word would show everywhere.
+  The activity log of v2.8.16 (`kamra/activity.py`) writes what changed on a record, field by field, in English for good: the row is read part by
+  part as it leaves (`Journal._record`), the label of a field from `fr.json` or from `fr.po` under « NeoHotel ». Its search looks in the text
+  as it was written: a French word finds nothing there, a name or a number does.
   Remove `neoffice_phrases` when upstream asks for the translation of what it says.
 - **A refusal is read by the person who pressed** (`withoutCode` in `lib/neoffice.ts`, marked lines in `lib/api.ts` and
   `screens/FolioView.tsx`): upstream shows the code its refusals open with (« NO_OPEN_SESSION: »), and on a note draws them at the top
@@ -196,7 +199,7 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   Health says « Based on Kamra PMS » with the engine's version. After a merge of upstream: `npm run brand:check` in `frontend/`.
 - **Upstream's agent is not offered** (Nora is the assistant of Neoffice): the screens `/assistant`, `/agents` and
   `/marketplace` lead back to Today and leave every menu (`HIDDEN_SCREENS`), the help chat and the « Ask … Agent » button of
-  End of Day are gone, the settings pages of the agent's key and of usage reporting are not listed (`HIDDEN_SETTINGS`), nor
+  End of Day are gone, the vendor's five videos of its own product are not on « Finish setting up » (`VENDOR_VIDEOS`), the settings pages of the agent's key and of usage reporting are not listed (`HIDDEN_SETTINGS`), nor
   is the paid concierge offered. The service account itself stays: the public booking page and the guest check-in act as it.
   It is marked as an app's own account (`install.py`: `neo_external_account = "service"`, a field of Neoffice's theme),
   so it takes none of the desk accounts of the subscription.

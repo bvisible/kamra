@@ -9,6 +9,8 @@ Five kinds, by the way each one reaches the screen:
              `frontend/src/i18n/locales/fr.json`;
 * journal    what the activity log says of an action (`rationale=`), and the name of the action (« post_charge », shown « post charge »): the
              first is said like the others, the screen translates the second;
+* records    what the log says of a record saved or deleted (`kamra.activity`, since v2.8.16): « menu item changed », « Price 12 → 14 ». Its
+             name and the labels of its fields are read in the doctypes themselves;
 * left       a prompt, a header, a log line, an answer written in the guest's language: listed by hand in `kamra/neoffice_phrases.json`,
              so that nothing is left out unread.
 
@@ -36,6 +38,7 @@ COUNTRY_PACK = re.compile(r"/localization/(?!__init__)\w+")
 GIVEN = ("CHARGE_TYPE_TO_CODE", "PAYMENT_CODES", "ROUNDING_CODE", "DEFAULT_REASONS")
 # The tables whose words the screens translate themselves.
 TABLES = ("settings.py", "sop.py", "custom_reports.py", "staff.py", "webhooks.py", "engines/builtin.py")
+RECORDED = ("added", "changed", "deleted")  # what `kamra.activity` says was done with a record
 QUIET_CALLS = {
 	"log_error", "sql", "get_all", "get_list", "get_value", "get_single_value", "set_value", "exists", "count", "delete",
 	"compile", "sub", "match", "search", "fullmatch", "info", "warning", "error", "debug", "exception", "print", "add_comment",
@@ -155,7 +158,13 @@ class _Reader(ast.NodeVisitor):
 			return
 		if name in QUIET_CALLS:
 			return
-		if name in ("log_action", "_log") and not self.path.endswith("whatsapp.py"):  # whose `_log` keeps a message
+		args = [arg for held in node.args for arg in ([held, held] if isinstance(held, ast.Starred) else [held])]  # `*(doctype, name)` stands for two
+		if name == "noted" or name == "log_row" and args[5:]:  # what somebody typed, behind what was done: « . Note: ask Paul first »
+			label = next((a.value for a in node.args[1:2] if name == "noted" and isinstance(a, ast.Constant)), "Note" if name == "noted" else "Reason")
+			self.found["written"].setdefault(f". {label}: {{0}}", f"{self.path}:{node.lineno}")
+			if name == "noted":
+				return
+		if name == "log_row" or name in ("log_action", "_log") and not self.path.endswith("whatsapp.py"):  # whose `_log` keeps a message
 			self._logged(node, first, name)
 			return
 		if self.table and name in ("S", "Section", "Module"):
@@ -169,11 +178,15 @@ class _Reader(ast.NodeVisitor):
 
 	def _logged(self, node, first, name):
 		"""An action in the activity log: its name, and what it says of itself."""
-		first = next((k.value for k in node.keywords if k.arg == "action_type"), first)  # by its place, or by its name
-		for word in ast.walk(first) if first is not None else ():
+		named = [k.value for k in node.keywords if k.arg == "action_type"]  # by its name, or by its place: the second one after a document
+		if not named:
+			named = [first] if name != "_log" or isinstance(first, ast.Constant) else [first, *node.args[1:2]]
+		for word in (w for value in named if value is not None and not isinstance(value, ast.JoinedStr) for w in ast.walk(value)):
 			if isinstance(word, ast.Constant) and isinstance(word.value, str) and re.fullmatch(r"[a-z][a-z_.]*[a-z]", word.value):
 				self.found["actions"].setdefault(action(word.value), f"{self.path}:{node.lineno}")
-		said = [k.value for k in node.keywords if k.arg == "rationale"] or (node.args[5:6] if name == "log_action" else node.args[1:])
+		at = {"log_action": slice(5, 6), "log_row": slice(4, 5)}.get(name, slice(1, None))
+		args = [arg for held in node.args for arg in ([held, held] if isinstance(held, ast.Starred) else [held])]  # `*(doctype, name)` stands for two
+		said = [k.value for k in node.keywords if k.arg in ("rationale", "text")] or args[at]
 		self.journal = True
 		for value in said:
 			self.visit(value)
@@ -240,6 +253,26 @@ def read(app=APP):
 	return found
 
 
+def records(app=APP):
+	"""{« menu item »: its doctype} and {« Price »: a doctype that has it}: what `kamra.activity` writes of a record somebody saved."""
+	source = ast.parse((app / "activity.py").read_text())
+	silent = next(  # SKIPPED = frozenset({...}): logs and queues, a row about them says nothing
+		{word.value for word in ast.walk(node.value) if isinstance(word, ast.Constant)}
+		for node in source.body if isinstance(node, ast.Assign) and node.targets[0].id == "SKIPPED"
+	)
+	names, labels = {}, {}
+	for path in sorted(app.glob("kamra/doctype/*/*.json")):
+		held = json.loads(path.read_text())
+		if held.get("doctype") != "DocType" or held.get("istable") or held["name"] in silent:
+			continue
+		names[held["name"].lower().replace("-", " ")] = held["name"]
+		for field in held["fields"]:
+			hidden = field.get("read_only") and field["fieldname"] != "status"
+			if field.get("label") and not hidden and field["fieldtype"] not in ("Section Break", "Column Break", "Tab Break", "HTML", "Button"):
+				labels.setdefault(field["label"], held["name"])
+	return names, labels
+
+
 def catalogue(path=CATALOGUE, context=None):
 	"""{msgid: msgstr} of a PO file, the empty and the uncertain ones left out; `context`: the entries that have this one."""
 	out = {}
@@ -292,6 +325,13 @@ def missing(app=APP):
 		out["shown by a screen, no French in fr.json"] = {
 			s: at for s, at in {**found["actions"], **found["tables"]}.items() if s not in screens and s not in placed
 		} | {s: at for s, at in found["given"].items() if s not in screens}
+		names, labels = records(app)
+		out["name of a record in the activity log, no French in fr.json"] = {
+			f"{name} {done}": at for name, at in names.items() for done in RECORDED if f"{name} {done}" not in screens
+		}
+		out["label of a field in the activity log, no French in fr.json, nor of the context NeoHotel in locale/fr.po"] = {
+			label: at for label, at in labels.items() if label not in screens and label not in catalogue(context="NeoHotel")
+		}
 	return {what: rows for what, rows in out.items() if rows}
 
 
