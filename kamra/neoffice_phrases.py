@@ -226,7 +226,10 @@ def _labels(words: dict, screens: dict) -> dict:
 	# told apart here and not by the database: its DISTINCT takes « Room type » and « Room Type » for one word
 	held = set(frappe.get_all("DocField", filters={"parent": ["in", heard], "label": ["is", "set"]}, pluck="label")) if heard else set()
 	held |= {"added", "removed"}  # the names put on, or taken off, a room's list: « added Jean, removed Paul »
-	return {label: said for label in held if (said := screens.get(label) or words.get(f"{label}:{CONTEXT}"))}
+	named = {label: said for label in held if (said := screens.get(label) or words.get(f"{label}:{CONTEXT}"))}
+	# the fields another application adds to these records (NeoHotel: where a guest lives) are said in that application's words
+	added = frappe.get_all("Custom Field", filters={"dt": ["in", heard], "label": ["is", "set"]}, pluck="label") if heard else []
+	return {label: words[label] for label in added if words.get(label)} | named
 
 
 def _lists() -> dict:

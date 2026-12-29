@@ -200,10 +200,23 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 		named = {
 			(name, field.label)
 			for name in frappe.get_all("DocType", filters={"module": "Kamra", "istable": 0}, pluck="name") if name not in activity.SKIPPED
-			for field in activity._fields(frappe.new_doc(name)) if field.label
+			for field in activity._fields(frappe.new_doc(name)) if field.label and not field.get("is_custom_field")  # said by the app that adds it
 		}
 		self.assertGreater(len(named), 600)
 		self.assertEqual(sorted((name, label) for name, label in named if label not in labels), [])
+
+	def test_a_field_another_application_adds_is_named_in_its_own_french(self):
+		"""NeoHotel adds the country of residence to a guest: the log said it in English, for no dictionary of Kamra has it."""
+		held = frappe.get_all
+
+		def rows(doctype, *args, **kwargs):
+			return ["Country of residence", "A field nobody translated"] if doctype == "Custom Field" else held(doctype, *args, **kwargs)
+
+		with patch.object(frappe, "get_all", rows):
+			labels = phrases._labels({"Country of residence": "Pays de résidence", "Status": "État"}, {})
+		self.assertEqual(labels.get("Country of residence"), "Pays de résidence")
+		self.assertNotIn("A field nobody translated", labels)
+		self.assertNotIn("Status", labels, "a field of Kamra is said in the words of the hotel only")
 
 	def test_the_night_is_closed_in_the_language_of_the_hotel(self):
 		"""Frappe runs its tasks in English, and what a night is refused for stays in the log of the audits as it was said."""
