@@ -15969,3 +15969,23 @@ msgstr "ajouté :"
 msgctxt "NeoHotel"
 msgid "removed"
 msgstr "retiré :"
+
+#: kamra/kamra/doctype/reservation/reservation.py
+#, python-brace-format
+msgid "{0}: Checked In"
+msgstr "{0} : arrivée enregistrée"
+
+#: kamra/kamra/doctype/reservation/reservation.py
+#, python-brace-format
+msgid "{0}: Checked In, room {1}"
+msgstr "{0} : arrivée enregistrée, chambre {1}"
+
+#: kamra/kamra/doctype/reservation/reservation.py
+#, python-brace-format
+msgid "{0}: Checked Out"
+msgstr "{0} : départ enregistré"
+
+#: kamra/kamra/doctype/reservation/reservation.py
+#, python-brace-format
+msgid "{0}: Checked Out, room {1}"
+msgstr "{0} : départ enregistré, chambre {1}"

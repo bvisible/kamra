@@ -159,6 +159,20 @@ class TestTheAnswerIsInTheReadersLanguage(AuditTestCase):
 			with self.subTest(written=written):
 				self.assertEqual(journal.say(written), said)
 
+	def test_the_state_of_a_stay_is_said_in_french_in_the_log(self):
+		"""v2.8.16 writes « Marie Dupont: Checked In, room 101 »: of the whole sentence, only the room had its French."""
+		french, held = sentences.catalogue(), sentences.lists()
+		logged = [s for template, said in held["journal"].items() for s in said or [template]] + held["journal_by_hand"]
+		journal = phrases.Journal([(s, french[s]) for s in logged], [(s, french[s]) for s in held["pieces"]])
+		for written, said in {
+			"Marie Dupont: Checked In, room 101": "Marie Dupont\u00a0: arrivée enregistrée, chambre 101",
+			"Marie Dupont: Checked In": "Marie Dupont\u00a0: arrivée enregistrée",
+			"Marie Dupont: Checked Out, room 101": "Marie Dupont\u00a0: départ enregistré, chambre 101",
+			"Marie Dupont: Checked Out": "Marie Dupont\u00a0: départ enregistré",
+		}.items():
+			with self.subTest(written=written):
+				self.assertEqual(journal.say(written), said)
+
 	def test_the_log_says_in_french_what_changed_on_a_record(self):
 		"""What `kamra.activity` writes of a save, field by field, and the row of a record made or deleted; a text somebody typed stays as it is."""
 		journal = phrases.Journal(

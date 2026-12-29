@@ -1073,7 +1073,11 @@
   "WhatsApp inbound",
   "Payment link {0} ({1}) is on the folio but not in the ledger: post it by hand",
   "Reservation {0} moved to {1}",
-  "Voided {0} {1} {2}{3}"
+  "Voided {0} {1} {2}{3}",
+  "{0}: Checked In",
+  "{0}: Checked In, room {1}",
+  "{0}: Checked Out",
+  "{0}: Checked Out, room {1}"
  ],
  "journal": {
   "Accepted request {0} for {1}: {2} {3}→{4}{5}": [],
