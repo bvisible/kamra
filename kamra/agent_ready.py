@@ -286,7 +286,8 @@ class AgentPageRenderer:
 		make = {"robots.txt": lambda _: robots_txt(), "hotel-sitemap.xml": sitemap, "llms.txt": llms_txt}[self.path]
 		# kept 15 minutes: a site with many hotels is slow to list, and bots come in bursts
 		key = f"kamra:agent_ready:{get_url()}:{self.path}:{sha256(','.join(names).encode()).hexdigest()[:16]}"
-		body = frappe.cache.get_value(key)
+		# //// Neoffice: expires=True, a Frappe 15 cache read of a missing key hides a later write with a lifetime (compat_v15.py)
+		body = frappe.cache.get_value(key, expires=True)
 		if not body:
 			body = make(names)
 			frappe.cache.set_value(key, body, expires_in_sec=900)
