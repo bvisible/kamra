@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     # //// Neoffice — also the fork's only branch, the one the instances pull: the screen's checks had never run on it.
-    branches: [main, develop, version-15]
+    branches: [main, develop, version-15, version-16]
   pull_request:
 
 concurrency:
