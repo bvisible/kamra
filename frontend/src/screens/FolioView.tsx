@@ -1393,7 +1393,8 @@ export default function FolioView() {
                             {/* on the guest's bill an allowance reads as a discount */}
                             <span className="font-medium">{translate(c.charge_type === "Allowance" ? "Discount" : c.extra_bed && c.charge_type === "Room" ? "Extra bed" : c.charge_type)}</span>
                             {c.description && (
-                              <span className="text-zinc-500"> - {c.extra_bed && c.charge_type === "Room" ? c.description.replace(/^Extra bed · /, "") : c.description}</span>
+                              /* //// Neoffice — the server says the line in the reader's language (neoffice_phrases.line): « Extra bed » is cut in it too */
+                              <span className="text-zinc-500"> - {c.extra_bed && c.charge_type === "Room" ? c.description.replace(/^Extra bed · /, "").replace(`${t("Extra bed")} · `, "") : c.description}</span>
                             )}
                             {voided && (
                               <span className="ml-1 rounded bg-zinc-100 px-1 text-xs text-zinc-500">{t("Voided")}</span>

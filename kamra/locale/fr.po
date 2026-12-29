@@ -15989,3 +15989,52 @@ msgstr "{0} : départ enregistré"
 #, python-brace-format
 msgid "{0}: Checked Out, room {1}"
 msgstr "{0} : départ enregistré, chambre {1}"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "extra bed"
+msgstr "lit supplémentaire"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "Extra bed"
+msgstr "Lit supplémentaire"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "{0} extra beds"
+msgstr "{0} lits supplémentaires"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "day use"
+msgstr "à la journée"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "full day"
+msgstr "journée entière"
+
+#: kamra/neoffice_phrases.json
+msgctxt "NeoHotel"
+msgid "split"
+msgstr "réparti"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "{0} × {1} adult(s)"
+msgstr "{0} × {1} adulte(s)"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "VOID: {0}"
+msgstr "Annulation : {0}"
+
+#: kamra/neoffice_phrases.json
+#, python-brace-format
+msgctxt "NeoHotel"
+msgid "Reversal: {0}"
+msgstr "Correction : {0}"

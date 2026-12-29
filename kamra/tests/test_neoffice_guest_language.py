@@ -7,7 +7,9 @@ from unittest.mock import patch
 
 import frappe
 
-from kamra import api, banquet, banquet_ops, booking_requests, guest_messages, guest_outreach, neoffice_banquet_quote, recreation, settings, statements
+from kamra import api, banquet, banquet_ops, booking_requests, desk_extras, guest_messages, guest_outreach, neoffice_banquet_quote, recreation, settings, statements
+from kamra import neoffice_phrases as phrases
+from kamra.folio import post_room_night
 from kamra.neoffice_phrases import CONTEXT
 from kamra.tests import neoffice_sentences as sentences
 from kamra.tests import test_credit_control as credit
@@ -92,6 +94,17 @@ class TestAGuestReadsTheLanguageOfTheHotel(credit.CreditControlTestCase):
 		self.assertIn('lang="fr"', page)
 		for said in ("<th>Montant</th>", "<td>28 décembre 2026</td>", "<td>Espèces</td>"):
 			self.assertIn(said, page)
+
+	def test_the_night_on_the_bill_that_is_sent(self):
+		"""« Room 101 · STD » is written so on the bill for good: the page a guest receives says « Chambre »."""
+		phrases.phrasebook.clear_cache()
+		self.addCleanup(phrases.phrasebook.clear_cache)
+		res = self.stay()
+		self.assertTrue(post_room_night(res, "2026-12-28"))
+		folio = guest_folio(res.name)
+		for page in (guest_messages.invoice_html(folio), desk_extras._invoice_html(frappe.get_doc("Folio", folio))):
+			self.assertIn("<td>Chambre ", page)
+			self.assertNotIn("Room ", page)
 
 	def test_the_answer_to_a_booking_request_whoever_gives_it(self):
 		res = self.stay()

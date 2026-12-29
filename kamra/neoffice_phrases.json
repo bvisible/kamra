@@ -661,7 +661,6 @@
   "Credit note {0}",
   "Credit note {0}: {1}",
   "Cut-off hours",
-  "day use · full day",
   "Dear {name},",
   "deposit ",
   "Desk User",
@@ -733,14 +732,11 @@
   "Recreation {0}",
   "Refunded {0}",
   "Reservation {0}",
-  "Reversal: {0}",
   "Role {0} created",
   "Role {0} deleted",
   "Room Type Code",
   "Room type name",
   "Room {0}",
-  "Room {0} · {1} · {2}",
-  "Room {0} · {1}{2}",
   "Room {0}:",
   "Room {0}: {1}",
   "Script Manager",
@@ -807,8 +803,6 @@
   "{0} {1} {2} due {3}",
   "{0} {1}: saved",
   "{0} | Review: {1}",
-  "{0} · split",
-  "{0} × {1} adult(s)",
   "{0} → ERPNext {1} ({2})",
   "{0} → {1} · via {2}{3}",
   "{0} → {1}→{2}; total {3} → {4}{5}{6}",
@@ -846,8 +840,6 @@
   "Invalid AioSell reservation payload: {0}",
   "AND ref_doctype = 'Reservation' AND docname IN %s",
   "IF(r.source='Manual' AND r.direct_source!='', r.direct_source, r.source)",
-  " · {0} extra beds",
-  "{0} · Room {1}",
   "{0}_added",
   "{0}_changed",
   "{0}_deleted",
@@ -1065,6 +1057,39 @@
   "added",
   "removed"
  ],
+ "lines": {
+  "Room {0} · {1}{2}": [
+   "Room {0}",
+   "day use"
+  ],
+  "Room {0} · {1} · {2}": [
+   "Room {0}",
+   "day use"
+  ],
+  " · {0} extra beds": [
+   "{0} extra beds",
+   "extra bed"
+  ],
+  "{0} · Room {1}": [
+   "Extra bed",
+   "{0} extra beds",
+   "Room {0}"
+  ],
+  "day use · full day": [
+   "day use",
+   "full day"
+  ],
+  "{0} × {1} adult(s)": [
+   "{0} × {1} adult(s)"
+  ],
+  "{0} · split": [
+   "split"
+  ],
+  "Reversal: {0}": [
+   "Reversal: {0}",
+   "VOID: {0}"
+  ]
+ },
  "journal_by_hand": [
   "{0} off RES-{1}: {2}",
   "{0} from RES-{1} to RES-{2}: {3}",

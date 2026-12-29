@@ -291,7 +291,7 @@ def catalogue(path=CATALOGUE, context=None):
 
 
 def lists():
-	empty = {"said": [], "asked_by_name": [], "left": [], "said_by_another_app": [], "spelled": {}, "inside": [], "journal": {}, "journal_by_hand": [], "pieces": []}
+	empty = {"said": [], "asked_by_name": [], "left": [], "said_by_another_app": [], "spelled": {}, "inside": [], "lines": {}, "journal": {}, "journal_by_hand": [], "pieces": []}
 	return {**empty, **(json.loads(LISTS.read_text()) if LISTS.exists() else {})}
 
 
@@ -299,7 +299,7 @@ def missing(app=APP):
 	"""What has no French, or is in no list: {what is wrong: {sentence: where}}."""
 	found, held, french = read(app), lists(), catalogue()
 	screens = json.loads(SCREENS.read_text()) if SCREENS.exists() else None
-	placed = {s for name in ("said", "asked_by_name", "left", "spelled", "journal", "pieces") for s in held[name]}
+	placed = {s for name in ("said", "asked_by_name", "left", "spelled", "lines", "journal", "pieces") for s in held[name]}
 	spelled = [s for sentences in held["spelled"].values() for s in sentences]
 	journal = [s for template, sentences in held["journal"].items() for s in sentences or [template]]
 	# a word another application of the desk says already stays empty in the catalogue: the last one loaded would speak for all of them
@@ -315,7 +315,7 @@ def missing(app=APP):
 			if s not in french and s not in held["said_by_another_app"]
 		},
 		"inside a sentence, no French of the context NeoHotel in locale/fr.po": {
-			s: LISTS.name for s in held["inside"] if s not in catalogue(context="NeoHotel")
+			s: LISTS.name for s in [*held["inside"], *(s for pieces in held["lines"].values() for s in pieces)] if s not in catalogue(context="NeoHotel")
 		},
 		"in a list, no longer in the code": {
 			s: LISTS.name for s in placed if not any(s in kind for kind in found.values())

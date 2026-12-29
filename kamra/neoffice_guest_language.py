@@ -12,7 +12,7 @@ from frappe import _
 from frappe.translate import print_language
 from frappe.utils import get_datetime
 
-from kamra.neoffice_phrases import CONTEXT
+from kamra.neoffice_phrases import CONTEXT, line_in
 
 A_TEXT_FOR_GUESTS = re.compile(r"(msg_\w+|rec_expiry)_(subject|text)")
 
@@ -34,8 +34,12 @@ def guest_day(property: str, day, hour: bool = False) -> str:
 	return said.replace("1 ", "1er ", 1) if language == "fr" and said.startswith("1 ") else said
 
 
-def guest_table(property: str, table: dict) -> dict:
-	"""The lines of a bill as a guest reads them: the day written out, and the kind of a charge or of a payment by its word, not its key."""
+def guest_table(property: str, table: dict, charges=()) -> dict:
+	"""The lines of a bill as a guest reads them: the day written out, the kind of a charge or of a payment by its word, not its key, and what
+	the hotel wrote itself on the line (`charges`: the lines of the bill, in the order of the table)."""
+	for row, charge in zip(table["rows"], charges, strict=False):  # the table ends with its total
+		if charge.description:
+			row["description"] = line_in(guest_language(property), charge)
 	kinds = frappe.get_meta("Folio Charge").get_options("charge_type").split("\n")
 	for row in table["rows"]:
 		row["date"] = guest_day(property, row.get("date"))
