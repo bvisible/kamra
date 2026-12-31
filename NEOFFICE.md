@@ -220,15 +220,13 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
 
 ## Tests and linters
 
-At every push to `version-15`:
+At every push to `version-16`, the branch the work goes on since 29.12.2026:
 
-- `tests.yml`: the fleet's app CI (`bvisible/neoffice-ci`): our Frappe 15, payments, this commit,
-  `bench run-tests --app kamra`. No ERPNext there: upstream's suite is written for a site with no company.
+- `tests-16.yml`: the suite of the app on our Frappe 16, with ERPNext; also at night and by hand. `tests.yml` is what version-15 had.
 - `fork-markers.yml`: the `//// Neoffice` markers and the contracts of `NEOFFICE_FORK_MARKERS.md`.
-- `ci.yml`, job `frontend`: the screen's checks, upstream's own list. Its Frappe 16 job is left out on this branch.
+- `ci.yml`, job `frontend`: the screen's checks, upstream's own list. Its job « Backend eval harness » is left out on our branches:
+  it is written for a hotel in India on a site of its own, and 27 of its 404 checks ask for what this fork took out on purpose.
 - `linters.yml`: semgrep and the marketplace install simulation.
-
-At night and by hand, `tests-16.yml`: the branch `version-16` on our Frappe 16, with ERPNext.
 
 Some tests are skipped, each with its reason above it: `grep -rn "unittest.skip" kamra/tests`. A skipped check guards
 nothing: look at the list again at each upstream merge.

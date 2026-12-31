@@ -201,9 +201,11 @@ jobs:
 
   evals:
     name: Backend eval harness
-    # //// Neoffice — this job installs Frappe 16, which no instance of ours runs. On version-15 the server side is
-    # //// tested on our Frappe 15 by tests.yml. Remove this line when the fleet runs Frappe 16.
-    if: github.ref != 'refs/heads/version-15'
+    # //// Neoffice — upstream's harness is written for a hotel in India on a site of its own: 27 of its 404 checks ask for what this
+    # //// fork took out on purpose (18 % GST, UPI and Aadhaar as defaults, a plan that locks the modules, the sign-in of the whole
+    # //// site: NEOFFICE.md). On our branches the server side is tested on our own Frappe by tests-16.yml (tests.yml on version-15).
+    # //// Remove this line when the harness reads the pack of the hotel's country.
+    if: github.ref != 'refs/heads/version-15' && github.ref != 'refs/heads/version-16'
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
