@@ -57,6 +57,7 @@ Read by `neoffice-ci/scripts/fork_contracts.py`. Why each one: `NEOFFICE.md`, «
 | `kamra/banquet.py` | present | `from kamra\.neoffice_banquet_terms import due_line, settle` | a banquet paid in full would ask for its three milestones again |
 | `kamra/kamra/doctype/venue_booking/venue_booking.py` | present | `from kamra\.neoffice_banquet_terms import close_to_the_cent, settle` | the schedule of a banquet follows the money received, also when some is given back |
 | `kamra/hooks.py` | present | `"kamra\.neoffice_phrases\.after_request"` | the refusals and the answers upstream writes without `_()` would be in English again |
+| `kamra/hooks.py` | present | `"kamra\.neoffice_app_door\.has_app_permission"` | the tile of the hotel would stand in the menu of people whom the page refuses |
 | `kamra/desk_extras.py` | present | `lines, folio\.charges\)` | the bill sent by the desk would say « Room 101 » to a guest who reads French |
 | `kamra/guest_messages.py` | present | `lines, f\.charges\)` | the bill sent at check-out would say « Room 101 » to a guest who reads French |
 | `kamra/owners.py` | present | `english\(exc\)\.lower\(\)` | upstream reads the English words of a refusal: said in another language, it would go out as it is |

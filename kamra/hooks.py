@@ -30,6 +30,8 @@ add_to_apps_screen = [
 		"logo": "/assets/kamra/frontend/neoffice-icon.svg",  # //// Neoffice: the product's mark and name
 		"title": "NeoHôtel",
 		"route": "/kamra",
+		# //// Neoffice: upstream gives the tile to every person with a desk, and the page refuses who has no role of the hotel
+		"has_permission": "kamra.neoffice_app_door.has_app_permission",
 	}
 ]
 

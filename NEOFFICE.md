@@ -47,6 +47,9 @@ Every change carries a `//// Neoffice` comment with its reason: `grep -rn "////"
   the hotel's staff: the end of the API key and of the mobile application's sign-in when a password changes
   (`kamra/mcp_oauth.py`, `revoke_on_password_change`). Tests: `kamra/tests/test_neoffice_shared_site.py`. The
   contracts in `NEOFFICE_FORK_MARKERS.md` turn red if a merge brings them back. Remove when Kamra is installed only where a hotel is.
+- **The tile of the application is for whom the page lets in** (`kamra/neoffice_app_door.py`, added; `kamra/hooks.py`, marked): upstream
+  gives it to every person with a desk; here a person without a role of the hotel is refused by the page (`neohotel/activation.py`), so
+  the tile asks the same rule. Remove when upstream declares a rule of its own that reads the roles of its staff.
 - **No plan locks a module, nothing goes to the vendor by itself** (`kamra/api.py`, `plan_modules`; `kamra/hooks.py`; `kamra/marketplace.py`,
   `sending_on`, marked): upstream reads in the site config the plan sold by Kamra Cloud, hides the modules outside it behind « Unlock »
   and switches them on every five minutes after an upgrade; here every hotel runs every module and only its own choice switches one off. A
