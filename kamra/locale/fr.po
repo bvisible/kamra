@@ -16038,3 +16038,539 @@ msgstr "Annulation : {0}"
 msgctxt "NeoHotel"
 msgid "Reversal: {0}"
 msgstr "Correction : {0}"
+
+#: kamra/i18n_anchors.py:15
+msgid "App Admin"
+msgstr "Accès à l'administration"
+
+#: kamra/i18n_anchors.py:16
+msgid "App Booking Engine"
+msgstr "Accès au moteur de réservation"
+
+#: kamra/i18n_anchors.py:17
+msgid "App Events"
+msgstr "Accès aux événements"
+
+#: kamra/i18n_anchors.py:18
+msgid "App Finance"
+msgstr "Accès à la finance"
+
+#: kamra/i18n_anchors.py:19
+msgid "App Fnb"
+msgstr "Accès à la restauration"
+
+#: kamra/i18n_anchors.py:20
+msgid "App Front Desk"
+msgstr "Accès à la réception"
+
+#: kamra/i18n_anchors.py:21
+msgid "App Housekeeping"
+msgstr "Accès au ménage"
+
+#: kamra/i18n_anchors.py:22
+msgid "App Operations"
+msgstr "Accès aux opérations"
+
+#: kamra/i18n_anchors.py:23
+msgid "App Phones"
+msgstr "Accès à la téléphonie"
+
+#: kamra/i18n_anchors.py:24
+msgid "App Revenue"
+msgstr "Accès aux revenus"
+
+#: kamra/i18n_anchors.py:25
+msgid "Approve Bills"
+msgstr "Approuver les factures fournisseur"
+
+#: kamra/i18n_anchors.py:26
+msgid "Approve Refunds"
+msgstr "Approuver les remboursements"
+
+#: kamra/i18n_anchors.py:27
+msgid "Approve Voids"
+msgstr "Approuver les annulations"
+
+#: kamra/i18n_anchors.py:28
+msgid "Ask Agent"
+msgstr "Interroger l'agent IA"
+
+#: kamra/i18n_anchors.py:29
+msgid "Ask Help"
+msgstr "Demander de l'aide à l'assistant"
+
+#: kamra/i18n_anchors.py:30
+msgid "Audit Voids"
+msgstr "Contrôler les annulations"
+
+#: kamra/i18n_anchors.py:31
+msgid "Bill Functions"
+msgstr "Facturer les banquets"
+
+#: kamra/i18n_anchors.py:32
+msgid "Bill Group"
+msgstr "Facturer le groupe"
+
+#: kamra/i18n_anchors.py:33
+msgid "Book Group"
+msgstr "Réserver pour un groupe"
+
+#: kamra/i18n_anchors.py:34
+msgid "Cancel Stock"
+msgstr "Annuler les mouvements de stock"
+
+#: kamra/i18n_anchors.py:35
+msgid "Check In Out"
+msgstr "Pointer les arrivées et les départs"
+
+#: kamra/i18n_anchors.py:36
+msgid "Configure Engines"
+msgstr "Configurer les moteurs"
+
+#: kamra/i18n_anchors.py:37
+msgid "Configure Printers"
+msgstr "Configurer les imprimantes de cuisine"
+
+#: kamra/i18n_anchors.py:38
+msgid "Correct Charges"
+msgstr "Corriger les imputations"
+
+#: kamra/i18n_anchors.py:39
+msgid "Delete Catalogue"
+msgstr "Supprimer les catalogues de banquet"
+
+#: kamra/i18n_anchors.py:40
+msgid "Delete Id Picture"
+msgstr "Supprimer la photo de pièce d'identité"
+
+#: kamra/i18n_anchors.py:41
+msgid "Delete Rates"
+msgstr "Supprimer les tarifs de blanchisserie"
+
+#: kamra/i18n_anchors.py:42
+msgid "Do Housekeeping"
+msgstr "Effectuer les tâches de ménage"
+
+#: kamra/i18n_anchors.py:43
+msgid "E Invoicing"
+msgstr "Émettre la facturation électronique"
+
+#: kamra/i18n_anchors.py:44
+msgid "Edit Catalogue"
+msgstr "Modifier les catalogues de banquet"
+
+#: kamra/i18n_anchors.py:45
+msgid "Edit Menu"
+msgstr "Modifier les menus"
+
+#: kamra/i18n_anchors.py:46
+msgid "Edit Settings"
+msgstr "Modifier les réglages"
+
+#: kamra/i18n_anchors.py:47
+msgid "Enter Bills"
+msgstr "Saisir les factures fournisseur"
+
+#: kamra/i18n_anchors.py:48
+msgid "Exempt Tax"
+msgstr "Exonérer de la taxe"
+
+#: kamra/i18n_anchors.py:49
+msgid "Export Books"
+msgstr "Exporter les écritures des notes"
+
+#: kamra/i18n_anchors.py:50
+msgid "Find Invoices"
+msgstr "Rechercher les factures"
+
+#: kamra/i18n_anchors.py:51
+msgid "Follow Instructions"
+msgstr "Suivre les instructions d'une réservation"
+
+#: kamra/i18n_anchors.py:52
+msgid "Give Discount"
+msgstr "Accorder une remise"
+
+#: kamra/i18n_anchors.py:53
+msgid "Guided Check In"
+msgstr "Utiliser l'arrivée pas à pas"
+
+#: kamra/i18n_anchors.py:54
+msgid "Handle Allowances"
+msgstr "Traiter les rabais sur la note"
+
+#: kamra/i18n_anchors.py:55
+msgid "Handle Guests"
+msgstr "Traiter les clients"
+
+#: kamra/i18n_anchors.py:56
+msgid "Handle Laundry"
+msgstr "Traiter la blanchisserie"
+
+#: kamra/i18n_anchors.py:57
+msgid "Handle Requests"
+msgstr "Traiter les tickets de service"
+
+#: kamra/i18n_anchors.py:58
+msgid "Handle Room Phones"
+msgstr "Traiter les téléphones des chambres"
+
+#: kamra/i18n_anchors.py:59
+msgid "Handle Stays"
+msgstr "Traiter les séjours"
+
+#: kamra/i18n_anchors.py:60
+msgid "Issue Indent"
+msgstr "Délivrer les bons de sortie"
+
+#: kamra/i18n_anchors.py:61
+msgid "Keep Conversations"
+msgstr "Conserver les conversations"
+
+#: kamra/i18n_anchors.py:62
+msgid "Manage Accounts"
+msgstr "Gérer les comptes débiteurs"
+
+#: kamra/i18n_anchors.py:63
+msgid "Manage Blocks"
+msgstr "Gérer les blocages de chambres"
+
+#: kamra/i18n_anchors.py:64
+msgid "Manage Cash Office"
+msgstr "Gérer le bureau de caisse"
+
+#: kamra/i18n_anchors.py:65
+msgid "Manage Functions"
+msgstr "Gérer les banquets et événements"
+
+#: kamra/i18n_anchors.py:66
+msgid "Manage Group"
+msgstr "Gérer le groupe"
+
+#: kamra/i18n_anchors.py:67
+msgid "Manage Hurdles"
+msgstr "Gérer les tarifs plancher"
+
+#: kamra/i18n_anchors.py:68
+msgid "Manage Outlet"
+msgstr "Gérer le point de vente"
+
+#: kamra/i18n_anchors.py:69
+msgid "Manage Phones"
+msgstr "Gérer les postes téléphoniques"
+
+#: kamra/i18n_anchors.py:70
+msgid "Manage Rates"
+msgstr "Gérer les tarifs téléphoniques"
+
+#: kamra/i18n_anchors.py:71
+msgid "Manage Vendors"
+msgstr "Gérer les fournisseurs"
+
+#: kamra/i18n_anchors.py:72
+msgid "Manage Waiters"
+msgstr "Gérer les serveurs"
+
+#: kamra/i18n_anchors.py:73
+msgid "Operate Till"
+msgstr "Tenir la caisse"
+
+#: kamra/i18n_anchors.py:74
+msgid "Override Credit"
+msgstr "Outrepasser la limite de crédit"
+
+#: kamra/i18n_anchors.py:75
+msgid "Override Group Bill"
+msgstr "Outrepasser la note du groupe"
+
+#: kamra/i18n_anchors.py:76
+msgid "Pay Bills"
+msgstr "Payer les factures fournisseur"
+
+#: kamra/i18n_anchors.py:77
+msgid "Plan Stays"
+msgstr "Planifier les séjours"
+
+#: kamra/i18n_anchors.py:78
+msgid "Post From Pos"
+msgstr "Imputer les ventes de la caisse"
+
+#: kamra/i18n_anchors.py:79
+msgid "Price Laundry"
+msgstr "Tarifer la blanchisserie"
+
+#: kamra/i18n_anchors.py:80
+msgid "Print Tickets"
+msgstr "Imprimer les tickets de cuisine"
+
+#: kamra/i18n_anchors.py:81
+msgid "Read Sops"
+msgstr "Lire les procédures internes"
+
+#: kamra/i18n_anchors.py:82
+msgid "Recover Date"
+msgstr "Rattraper la date d'exploitation"
+
+#: kamra/i18n_anchors.py:83
+msgid "Refund Deposit"
+msgstr "Rembourser le dépôt de garantie"
+
+#: kamra/i18n_anchors.py:84
+msgid "Reinstate Checkout"
+msgstr "Rétablir le séjour après un départ"
+
+#: kamra/i18n_anchors.py:85
+msgid "Reopen Function"
+msgstr "Rouvrir un banquet"
+
+#: kamra/i18n_anchors.py:86
+msgid "Reply Messages"
+msgstr "Répondre aux messages WhatsApp"
+
+#: kamra/i18n_anchors.py:87
+msgid "Report Events"
+msgstr "Signaler les événements d'appel"
+
+#: kamra/i18n_anchors.py:88
+msgid "Rooming Template"
+msgstr "Utiliser le modèle de rooming"
+
+#: kamra/i18n_anchors.py:89
+msgid "Run Audit"
+msgstr "Lancer la clôture de nuit"
+
+#: kamra/i18n_anchors.py:90
+msgid "Run Reports"
+msgstr "Lancer les rapports personnalisés"
+
+#: kamra/i18n_anchors.py:91
+msgid "Schedule Audit"
+msgstr "Programmer la clôture de nuit"
+
+#: kamra/i18n_anchors.py:92
+msgid "Send Statements"
+msgstr "Envoyer les relevés"
+
+#: kamra/i18n_anchors.py:93
+msgid "Set Budget"
+msgstr "Fixer le budget"
+
+#: kamra/i18n_anchors.py:94
+msgid "Set Credit"
+msgstr "Fixer le crédit"
+
+#: kamra/i18n_anchors.py:95
+msgid "Set Float"
+msgstr "Fixer le fonds de caisse"
+
+#: kamra/i18n_anchors.py:96
+msgid "Set Rates"
+msgstr "Fixer les taux de change et tarifs"
+
+#: kamra/i18n_anchors.py:97
+msgid "Set Room Charges"
+msgstr "Fixer les frais de chambre"
+
+#: kamra/i18n_anchors.py:98
+msgid "Settle Account"
+msgstr "Régler le compte"
+
+#: kamra/i18n_anchors.py:99
+msgid "Settle Calls"
+msgstr "Régler les appels téléphoniques"
+
+#: kamra/i18n_anchors.py:100
+msgid "Skip Room Check"
+msgstr "Dispenser du contrôle de chambre"
+
+#: kamra/i18n_anchors.py:101
+msgid "Supervise"
+msgstr "Superviser le ménage"
+
+#: kamra/i18n_anchors.py:102
+msgid "Sync Channels"
+msgstr "Synchroniser les canaux"
+
+#: kamra/i18n_anchors.py:103
+msgid "Take Orders"
+msgstr "Prendre les commandes"
+
+#: kamra/i18n_anchors.py:104
+msgid "Update Rooms"
+msgstr "Mettre à jour les chambres"
+
+#: kamra/i18n_anchors.py:105
+msgid "Use Console"
+msgstr "Utiliser la console de la réception"
+
+#: kamra/i18n_anchors.py:106
+msgid "Use Currency Desk"
+msgstr "Utiliser le bureau de change"
+
+#: kamra/i18n_anchors.py:107
+msgid "Use Pin"
+msgstr "Utiliser le code PIN du caissier"
+
+#: kamra/i18n_anchors.py:108
+msgid "Use Settings"
+msgstr "Utiliser les réglages"
+
+#: kamra/i18n_anchors.py:109
+msgid "Verify Id"
+msgstr "Vérifier la pièce d'identité"
+
+#: kamra/i18n_anchors.py:110
+msgid "Verify Tax Id"
+msgstr "Vérifier le numéro d'identification fiscale"
+
+#: kamra/i18n_anchors.py:111
+msgid "View Account"
+msgstr "Voir le compte"
+
+#: kamra/i18n_anchors.py:112
+msgid "View Activity"
+msgstr "Voir l'activité"
+
+#: kamra/i18n_anchors.py:113
+msgid "View Availability"
+msgstr "Voir les disponibilités"
+
+#: kamra/i18n_anchors.py:114
+msgid "View Board"
+msgstr "Voir le tableau des chambres"
+
+#: kamra/i18n_anchors.py:115
+msgid "View Briefing"
+msgstr "Voir le point du jour"
+
+#: kamra/i18n_anchors.py:116
+msgid "View Calls"
+msgstr "Voir les appels"
+
+#: kamra/i18n_anchors.py:117
+msgid "View Cash Summary"
+msgstr "Voir le résumé de caisse"
+
+#: kamra/i18n_anchors.py:118
+msgid "View Channels"
+msgstr "Voir les canaux"
+
+#: kamra/i18n_anchors.py:119
+msgid "View Codes"
+msgstr "Voir les codes de motif"
+
+#: kamra/i18n_anchors.py:120
+msgid "View Credit"
+msgstr "Voir la limite de crédit"
+
+#: kamra/i18n_anchors.py:121
+msgid "View Dashboard"
+msgstr "Voir le tableau de bord"
+
+#: kamra/i18n_anchors.py:122
+msgid "View Decisions"
+msgstr "Voir les décisions de l'agent"
+
+#: kamra/i18n_anchors.py:123
+msgid "View Emergencies"
+msgstr "Voir les appels d'urgence"
+
+#: kamra/i18n_anchors.py:124
+msgid "View Financials"
+msgstr "Voir la situation financière"
+
+#: kamra/i18n_anchors.py:125
+msgid "View Flash"
+msgstr "Voir le rapport flash"
+
+#: kamra/i18n_anchors.py:126
+msgid "View Folio"
+msgstr "Voir la note de client"
+
+#: kamra/i18n_anchors.py:127
+msgid "View Functions"
+msgstr "Voir les banquets et événements"
+
+#: kamra/i18n_anchors.py:128
+msgid "View Laundry"
+msgstr "Voir la blanchisserie"
+
+#: kamra/i18n_anchors.py:129
+msgid "View Locale"
+msgstr "Voir la langue et la région"
+
+#: kamra/i18n_anchors.py:130
+msgid "View Menu Lists"
+msgstr "Voir les listes de menus"
+
+#: kamra/i18n_anchors.py:131
+msgid "View Modules"
+msgstr "Voir les modules"
+
+#: kamra/i18n_anchors.py:132
+msgid "View Payables"
+msgstr "Voir les dettes fournisseurs"
+
+#: kamra/i18n_anchors.py:133
+msgid "View Performance"
+msgstr "Voir la performance"
+
+#: kamra/i18n_anchors.py:134
+msgid "View Phones"
+msgstr "Voir les postes téléphoniques"
+
+#: kamra/i18n_anchors.py:135
+msgid "View Presets"
+msgstr "Voir les préréglages"
+
+#: kamra/i18n_anchors.py:136
+msgid "View Rates"
+msgstr "Voir les tarifs"
+
+#: kamra/i18n_anchors.py:137
+msgid "View Recipes"
+msgstr "Voir les recettes"
+
+#: kamra/i18n_anchors.py:138
+msgid "View Refunds"
+msgstr "Voir les restitutions de dépôt"
+
+#: kamra/i18n_anchors.py:139
+msgid "View Rooms"
+msgstr "Voir les chambres"
+
+#: kamra/i18n_anchors.py:140
+msgid "View Sign Ins"
+msgstr "Voir les connexions des utilisateurs"
+
+#: kamra/i18n_anchors.py:141
+msgid "View Snapshot"
+msgstr "Voir la vue d'ensemble"
+
+#: kamra/i18n_anchors.py:142
+msgid "View Stays"
+msgstr "Voir les séjours"
+
+#: kamra/i18n_anchors.py:143
+msgid "View Stock"
+msgstr "Voir le stock"
+
+#: kamra/i18n_anchors.py:144
+msgid "View Tape"
+msgstr "Voir le planning en frise"
+
+#: kamra/i18n_anchors.py:145
+msgid "View Terms"
+msgstr "Voir les conditions convenues"
+
+#: kamra/i18n_anchors.py:146
+msgid "View Tills"
+msgstr "Voir les caisses"
+
+#: kamra/i18n_anchors.py:147
+msgid "View Trips"
+msgstr "Voir les itinéraires"
+
+#: kamra/i18n_anchors.py:148
+msgid "Work Requests"
+msgstr "Exécuter les demandes des clients"
