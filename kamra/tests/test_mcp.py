@@ -585,8 +585,7 @@ class TestRemoteMCP(IntegrationTestCase):
 			frappe.local.request = None
 
 	def test_patch_ends_connector_keys_issued_before_the_mcp_prefix(self):
-		from frappe.utils.password import get_decrypted_password
-
+		# //// Neoffice — upstream reads the secrets back; asked below whether one is kept
 		from kamra.patches.v49 import end_old_connector_keys
 		from kamra.savings import log_action
 		old, new, admin = "mcp.oldkey@test.local", "mcp.newkey@test.local", "mcp.itadmin@test.local"
@@ -598,9 +597,12 @@ class TestRemoteMCP(IntegrationTestCase):
 		for email in (old, new, admin):
 			log_action("connector_key_issued", "User", email, rationale="ut")
 		end_old_connector_keys.execute()
-		self.assertIsNone(get_decrypted_password("User", old, "api_secret", raise_exception=False))
-		self.assertTrue(get_decrypted_password("User", new, "api_secret", raise_exception=False))
-		self.assertTrue(get_decrypted_password("User", admin, "api_secret", raise_exception=False))
+		# //// Neoffice — whether a secret is kept, not what it is: Frappe 16.69 keeps a hash of it
+		def kept(user):
+			return frappe.db.exists("__Auth", {"doctype": "User", "name": user, "fieldname": "api_secret"})
+		self.assertFalse(kept(old))
+		self.assertTrue(kept(new))
+		self.assertTrue(kept(admin))
 		self.assertTrue(frappe.db.exists("Agent Action Log", {
 			"action_type": "connector_key_ended", "reference_name": old}))
 		self.assertFalse(frappe.db.exists("Agent Action Log", {

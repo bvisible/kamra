@@ -10,12 +10,12 @@ import json
 from unittest.mock import patch
 
 import frappe
-from frappe.utils.password import get_decrypted_password
 from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request, Response
 
 from kamra import api, compat_v15, guest_contact, marketplace, roles, session_guard
 from kamra.authz import act_as
+from kamra.mcp_http import _key_user
 from kamra.tests.audit_fixtures import PROP_A, TODAY, AuditTestCase, d, ensure_user, make_guest, make_property, make_reservation, make_room_type
 
 PHONE = "+41 79 123 45 67"
@@ -154,8 +154,7 @@ class TestTheErpAnswersAsBefore(AuditTestCase):
 			doc = frappe.get_doc("User", user)
 			doc.new_password = "Changed-pass-" + frappe.generate_hash(length=8)
 			doc.save(ignore_permissions=True)
-			held = get_decrypted_password("User", user, "api_secret", raise_exception=False)
-			self.assertEqual(held, None if ends else "ut-secret-of-an-integration", user)
+			self.assertEqual(_key_user(doc.api_key, "ut-secret-of-an-integration"), None if ends else user)
 			self.assertEqual(frappe.db.get_value("OAuth Bearer Token", token.name, "status"), "Revoked" if ends else "Active", user)
 
 

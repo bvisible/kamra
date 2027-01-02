@@ -349,10 +349,17 @@ def _key_user(key: str, secret: str) -> str | None:
 	user = frappe.db.get_value("User", {"api_key": key, "enabled": 1}, "name")
 	if not user:
 		return None
-	from frappe.utils.password import get_decrypted_password
-	stored = get_decrypted_password("User", user, "api_secret",
-	                                raise_exception=False)
-	return user if stored and hmac.compare_digest(stored, secret) else None
+	# //// Neoffice — asked to Frappe: since 16.69 it keeps the API secret of a user as a hash (frappe/frappe#50035), and
+	# //// upstream's comparison with the decrypted value refused every key. The second half is for a Frappe before, which
+	# //// seals it: to be removed when no instance runs one, or when upstream asks Frappe too.
+	try:
+		from frappe.utils.password import check_api_secret
+	except ImportError:
+		from frappe.utils.password import get_decrypted_password
+		stored = get_decrypted_password("User", user, "api_secret",
+		                                raise_exception=False)
+		return user if stored and hmac.compare_digest(stored.encode(), secret.encode()) else None
+	return user if check_api_secret(user, secret) else None
 
 
 def _forbidden(message: str) -> Response:

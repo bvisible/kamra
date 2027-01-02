@@ -74,9 +74,10 @@ def ensure_agent_user():
 	api_key = user.api_key or frappe.generate_hash(length=15)
 	api_secret = frappe.generate_hash(length=15)
 	user.api_key = api_key
+	# //// Neoffice — through the document: Frappe 16.69 keeps a hash of the secret, and one written by
+	# //// `set_encrypted_password`, as upstream does, opens nothing. The document writes it as this Frappe keeps it.
+	user.api_secret = api_secret
 	user.save(ignore_permissions=True)
-	from frappe.utils.password import set_encrypted_password
-	set_encrypted_password("User", AGENT_EMAIL, api_secret, "api_secret")
 	# never print the secret: terminal scrollback and CI logs outlive it.
 	# Write it to a private, owner-only file in the site instead.
 	import os
